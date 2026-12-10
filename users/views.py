@@ -110,4 +110,15 @@ def learn_view(request):
 
 @login_required
 def app_view(request):
-    return render(request, 'users/app.html')
+    language_codes = {
+        'tg': 'tgk',
+        'fa': 'fas',
+        'rush': 'rut',
+    }
+    active_course = request.session.get('learning_language', 'sgh')
+    active_course_iso = language_codes.get(active_course, active_course)
+    return render(
+        request,
+        'users/app.html',
+        {'active_course_iso': active_course_iso},
+    )

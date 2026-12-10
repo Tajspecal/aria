@@ -1,0 +1,444 @@
+    :root {
+      --grad: linear-gradient(180deg, #35BDF8 0%, #5865F2 52%, #7E42F5 100%);
+      --grad-diag: linear-gradient(150deg, #35BDF8 0%, #5865F2 55%, #7E42F5 100%);
+      --paper: #f5f4fb;
+      --surface: #ffffff;
+      --ink: #16133a;
+      --ink-2: #4b4870;
+      --muted: #8583a3;
+      --line: #e6e4f2;
+      --soft: #eeeafd;
+      --amber: #e67e22;
+      --shadow: 0 18px 40px -22px rgba(60, 40, 140, .32);
+      --nav-shadow: 0 -10px 30px -18px rgba(60, 40, 140, .22);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; min-height: 100%; background: var(--paper); }
+
+    body {
+      color: var(--ink);
+      font: 15px/1.5 Manrope, Vazirmatn, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+
+    /* Мобильный контейнер внутреннего приложения */
+    .app-shell {
+      max-width: 440px;
+      min-height: 100vh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: var(--paper);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 640px) {
+      body { padding: 24px 0; background: #eceaf7; }
+      .app-shell {
+        min-height: 840px;
+        border-radius: 32px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--line);
+      }
+    }
+
+    /* 1. ВЕРХНЯЯ ПАНЕЛЬ (STICKY TOP BAR) */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, .94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: block;
+      flex: none;
+      box-shadow: 0 6px 14px -6px rgba(88, 101, 242, .65);
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -.02em;
+      color: var(--ink);
+    }
+
+    /* Селектор активного курса */
+    .course-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: #fbfaff;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink);
+      transition: border-color .15s, background .15s;
+      max-width: 175px;
+    }
+
+    .course-pill:hover,
+    .course-pill[aria-expanded="true"] {
+      border-color: #7E42F5;
+      background: var(--soft);
+    }
+
+    .course-iso {
+      background: var(--grad-diag);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 7px;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+      flex: none;
+    }
+
+    .course-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Счётчики серии и опыта */
+    .stats-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: none;
+    }
+
+    .stat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .stat-badge.streak { color: #d96b14; background: #fff8f1; border-color: #fce4cc; }
+    .stat-badge.xp { color: #5865F2; background: var(--soft); border-color: #dfd9fa; }
+
+    /* Переключатель языков интерфейса RU / TJ / EN / FA */
+    .lang-seg {
+      display: inline-flex;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .lang-seg button {
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      padding: 3px 7px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      transition: background .15s, color .15s;
+    }
+
+    .lang-seg button[aria-pressed="true"] {
+      background: var(--grad-diag);
+      color: #fff;
+    }
+
+    /* Выпадающая панель выбора из 62 языков */
+    .course-drawer {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: dropIn .18s ease;
+    }
+
+    @keyframes dropIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .course-search {
+      height: 38px;
+      width: 100%;
+      border-radius: 11px;
+      border: 1.5px solid var(--line);
+      background: #fbfaff;
+      padding: 0 12px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .course-search:focus {
+      border-color: #7E42F5;
+      background: #fff;
+    }
+
+    .course-list {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .course-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: #faf9fe;
+      text-align: start;
+      transition: all .15s;
+    }
+
+    .course-item:hover { border-color: #d6d0f5; background: var(--soft); }
+    .course-item.active { border-color: #7E42F5; background: var(--soft); }
+
+    .course-item-main {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .course-item-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .course-item-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* 2. ЦЕНТРАЛЬНАЯ ОБЛАСТЬ (КАРТОЧКА-ЗАГЛУШКА РАЗДЕЛА) */
+    .main-stage {
+      flex: 1;
+      padding: 22px 18px 104px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .stage-card {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 32px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+      animation: fadeUp .22s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .stage-emblem {
+      width: 96px;
+      height: 96px;
+      border-radius: 24px;
+      box-shadow: 0 16px 32px -14px rgba(88, 101, 242, .65);
+    }
+
+    .stage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: #5865F2;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .stage-title {
+      margin: 2px 0 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -.01em;
+      color: var(--ink);
+    }
+
+    .stage-course-box {
+      width: 100%;
+      margin-top: 4px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .stage-hint {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+      max-width: 290px;
+    }
+
+    /* 3. НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ (5 ВКЛАДОК) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      z-index: 30;
+      background: rgba(255, 255, 255, .96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line);
+      box-shadow: var(--nav-shadow);
+      padding: 7px 6px 9px;
+    }
+
+    @media (min-width: 640px) {
+      .bottom-nav {
+        border-radius: 0 0 32px 32px;
+        border-left: 1px solid var(--line);
+        border-right: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+      }
+    }
+
+    .bnav-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: end;
+      gap: 2px;
+    }
+
+    .bnav-btn {
+      border: 0;
+      background: transparent;
+      padding: 2px 2px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--muted);
+      transition: color .15s, transform .12s;
+    }
+
+    .bnav-btn:active { transform: scale(.95); }
+
+    .bnav-pill {
+      width: 46px;
+      height: 30px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      transition: background .18s, color .18s, box-shadow .18s;
+    }
+
+    .bnav-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .bnav-text {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    /* Активная вкладка */
+    .bnav-btn.active {
+      color: #5865F2;
+    }
+
+    .bnav-btn.active .bnav-pill {
+      background: var(--grad-diag);
+      color: #fff;
+      box-shadow: 0 8px 16px -8px rgba(88, 101, 242, .85);
+    }
+
+    .bnav-btn.active .bnav-text {
+      font-weight: 800;
+    }
+
+    /* Центральная выделенная кнопка «Словарь» */
+    .bnav-btn.center-tab .bnav-pill {
+      width: 52px;
+      height: 34px;
+      border-radius: 14px;
+      background: var(--soft);
+      color: #5865F2;
+    }
+
+    .bnav-btn.center-tab.active .bnav-pill {
+      background: var(--grad-diag);
+      color: #fff;
+      box-shadow: 0 10px 20px -8px rgba(126, 66, 245, .85);
+    }

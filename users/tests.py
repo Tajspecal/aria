@@ -10,6 +10,23 @@ class AuthenticationTests(TestCase):
         self.assertNotContains(response, 'TikTok')
         self.assertNotContains(response, 'Facebook')
 
+    def test_internal_app_requires_authentication(self):
+        response = self.client.get(reverse('app'))
+        self.assertRedirects(response, f"{reverse('login')}?next={reverse('app')}")
+
+    def test_internal_app_uses_selected_learning_language(self):
+        user = User.objects.create_user(username='aria_user', password='simple')
+        self.client.force_login(user)
+        session = self.client.session
+        session['learning_language'] = 'fa'
+        session.save()
+
+        response = self.client.get(reverse('app'))
+
+        self.assertContains(response, 'data-active-course="fas"')
+        self.assertContains(response, 'css/app.css')
+        self.assertContains(response, 'js/app.js')
+
     def test_registration_creates_user_and_opens_language_step(self):
         response = self.client.post(reverse('register'), {
             'username': 'aria_user',

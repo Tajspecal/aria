@@ -1,0 +1,1727 @@
+id,meaning_en,category_code,part_of_speech,difficulty_level
+1,What are you doing?,greetings_basics,phrase,1
+2,How are you?,greetings_basics,phrase,1
+3,Okay,greetings_basics,phrase,1
+4,Hi! Hello!,greetings_basics,phrase,1
+5,Let's start,greetings_basics,phrase,1
+6,Do you know?,greetings_basics,phrase,1
+7,What is your name?,greetings_basics,phrase,1
+8,Reply to Hi!,greetings_basics,phrase,1
+9,Three,numbers_quantities,numeral,1
+10,Four,numbers_quantities,numeral,1
+11,Thousand,numbers_quantities,numeral,1
+12,Fifty,numbers_quantities,numeral,1
+13,Five,numbers_quantities,numeral,1
+14,Hundred,numbers_quantities,numeral,1
+15,Eight,numbers_quantities,numeral,1
+16,Seven,numbers_quantities,numeral,1
+17,Six,numbers_quantities,numeral,1
+18,One,numbers_quantities,numeral,1
+19,Ten,numbers_quantities,numeral,1
+20,Two,numbers_quantities,numeral,1
+21,How,pronouns_particles,pronoun,1
+22,Who,pronouns_particles,pronoun,1
+23,What,pronouns_particles,pronoun,1
+24,You alright ?,pronouns_particles,pronoun,1
+25,Where,pronouns_particles,pronoun,1
+26,We,pronouns_particles,pronoun,1
+27,You (plural),pronouns_particles,pronoun,1
+28,You,pronouns_particles,pronoun,1
+29,They,pronouns_particles,pronoun,1
+30,I,pronouns_particles,pronoun,1
+31,He; she; it,pronouns_particles,pronoun,1
+32,Aunt (father's sister),family_kinship,noun,1
+33,Uncle (father's brother),family_kinship,noun,1
+34,Neighbour,family_kinship,noun,1
+35,Children,family_kinship,noun,1
+36,Grandfather,family_kinship,noun,1
+37,Stepfather,family_kinship,noun,1
+38,Wet nurse; midwife,family_kinship,noun,1
+39,Son-in-law,family_kinship,noun,1
+40,Child,family_kinship,noun,1
+41,People; relatives,family_kinship,noun,1
+42,Grandmother,family_kinship,noun,1
+43,Mother,family_kinship,noun,1
+44,Son,family_kinship,noun,1
+45,Daughter; wife,family_kinship,noun,1
+46,Owner; master; husband,family_kinship,noun,1
+47,Host; head of household,family_kinship,noun,1
+48,Father,family_kinship,noun,1
+49,Brother,family_kinship,noun,1
+50,Relative; kinsman,family_kinship,noun,1
+51,Chin; beard,human_body,noun,1
+52,Eye,human_body,noun,1
+53,Eye (poetic); tear,human_body,noun,1
+54,Heart,human_body,noun,1
+55,Ear,human_body,noun,1
+56,Mouth,human_body,noun,1
+57,Head,human_body,noun,1
+58,Nose,human_body,noun,1
+59,Heel,human_body,noun,1
+60,Rib,human_body,noun,1
+61,Foot; leg,human_body,noun,1
+62,Breast,human_body,noun,1
+63,Temple (of the head),human_body,noun,1
+64,Chest; embrace,human_body,noun,1
+65,Blood,human_body,noun,1
+66,Tongue,human_body,noun,1
+68,Tooth,human_body,noun,1
+69,Hand,human_body,noun,1
+70,Small; little,adjectives_qualities,adjective,1
+71,Bad,adjectives_qualities,adjective,1
+72,Warm; hot,adjectives_qualities,adjective,1
+73,Old (things),adjectives_qualities,adjective,1
+74,New,adjectives_qualities,adjective,1
+75,Old (person); elder,adjectives_qualities,adjective,1
+76,Light; bright,adjectives_qualities,adjective,1
+77,True; right,adjectives_qualities,adjective,1
+78,Red,adjectives_qualities,adjective,1
+79,White,adjectives_qualities,adjective,1
+80,Green,adjectives_qualities,adjective,1
+81,Black; dark,adjectives_qualities,adjective,1
+82,Sharp; fast,adjectives_qualities,adjective,1
+83,Dark,adjectives_qualities,adjective,1
+84,Good; well,adjectives_qualities,adjective,1
+85,Beautiful,adjectives_qualities,adjective,1
+86,Cold,adjectives_qualities,adjective,1
+87,Big; large; great,adjectives_qualities,adjective,1
+88,Yellow,adjectives_qualities,adjective,1
+89,To do; to make,verbs_actions,verb,1
+90,To give,verbs_actions,verb,1
+91,To know; to understand,verbs_actions,verb,1
+92,Do,verbs_actions,verb,1
+93,Let; Yes,verbs_actions,verb,1
+94,To say; to speak,verbs_actions,verb,1
+95,Don't do,verbs_actions,verb,1
+96,Don't let,verbs_actions,verb,1
+97,Don't go,verbs_actions,verb,1
+98,To cry; to weep,verbs_actions,verb,1
+99,To cook; to boil,verbs_actions,verb,1
+100,To dance,verbs_actions,verb,1
+101,Go,verbs_actions,verb,1
+102,To laugh,verbs_actions,verb,1
+103,To throw,verbs_actions,verb,1
+104,To sit; to stay,verbs_actions,verb,1
+105,To go; to leave,verbs_actions,verb,1
+106,To see; to look,verbs_actions,verb,1
+107,To stand; to rise,verbs_actions,verb,1
+109,To sleep; to lie down,verbs_actions,verb,1
+110,To eat,verbs_actions,verb,1
+111,To come,verbs_actions,verb,1
+112,To take,verbs_actions,verb,1
+113,To run,verbs_actions,verb,1
+114,Plum,food_drinks,noun,1
+115,Cheese,food_drinks,noun,1
+116,Grape,food_drinks,noun,1
+117,Porridge; gruel,food_drinks,noun,1
+118,Peach,food_drinks,noun,1
+119,Bread,food_drinks,noun,1
+120,Bread; food,food_drinks,noun,1
+121,Potato,food_drinks,noun,1
+122,Millet flatbread,food_drinks,noun,1
+123,Butter,food_drinks,noun,1
+124,Fruit,food_drinks,noun,1
+125,Onion,food_drinks,noun,1
+126,Large round loaf of bread,food_drinks,noun,1
+127,Clarified butter; cooking oil,food_drinks,noun,1
+128,Mulberry,food_drinks,noun,1
+129,Melon,food_drinks,noun,1
+130,Walnut-flour soup with bread,food_drinks,noun,1
+131,Milk,food_drinks,noun,1
+132,Spring; source,nature_landscape,noun,1
+133,River,nature_landscape,noun,1
+134,Rain; world,nature_landscape,noun,1
+135,Tree,nature_landscape,noun,1
+136,Forest; grove,nature_landscape,noun,1
+137,Settlement; homeland,nature_landscape,noun,1
+138,Mountain,nature_landscape,noun,1
+139,Road,nature_landscape,noun,1
+140,Cliff; gorge; ravine,nature_landscape,noun,1
+141,Grass; hay,nature_landscape,noun,1
+142,Meadow; field,nature_landscape,noun,1
+143,Water,nature_landscape,noun,1
+144,Dust; earth; soil,nature_landscape,noun,1
+145,Evening/night,nature_landscape,noun,1
+146,Wind,nature_landscape,noun,1
+147,Fire; flame,nature_landscape,noun,1
+148,Snow,nature_landscape,noun,1
+149,House; home,house_dwelling,noun,1
+150,Fireplace; hearth,house_dwelling,noun,1
+151,Door,house_dwelling,noun,1
+152,Wall,house_dwelling,noun,1
+153,Roof,house_dwelling,noun,1
+154,Inkwell,house_dwelling,noun,1
+155,Village; settlement,house_dwelling,noun,1
+156,Week,time_seasons,noun,1
+157,March,time_seasons,noun,1
+158,Always,time_seasons,adverb,1
+159,Every day; daily,time_seasons,adverb,1
+160,Spring,time_seasons,noun,1
+161,Monday,time_seasons,noun,1
+162,Month; moon,time_seasons,noun,1
+163,Day,time_seasons,noun,1
+165,Afternoon,time_seasons,adverb,1
+166,In the morning,time_seasons,adverb,1
+167,Year,time_seasons,noun,1
+168,In the evening,time_seasons,adverb,1
+169,Night,time_seasons,noun,1
+170,At night,time_seasons,adverb,1
+171,Hoopoe bird,animals_birds,noun,1
+172,Dragon,animals_birds,noun,1
+173,Grain storehouse,agriculture,noun,1
+174,Hen; chicken,agriculture,noun,1
+175,Young she-goat,animals_birds,noun,1
+176,Snake,animals_birds,noun,1
+177,Livestock; cattle,agriculture,noun,1
+178,Fox,animals_birds,noun,1
+179,Goat,agriculture,noun,1
+180,Horse,agriculture,noun,1
+181,Wolf,animals_birds,noun,1
+182,Ox (for ploughing),agriculture,noun,1
+183,Camel,agriculture,noun,1
+184,Bear,animals_birds,noun,1
+185,Partridge,animals_birds,noun,1
+186,Wheat,agriculture,noun,1
+187,Cow; bull; ox,agriculture,noun,1
+188,Bright red cotton cloth,clothing_appearance,noun,1
+189,Velvet,clothing_appearance,noun,1
+190,Stockings; socks,clothing_appearance,noun,1
+191,Shirt,clothing_appearance,noun,1
+192,Clothes,clothing_appearance,noun,1
+193,Trousers,clothing_appearance,noun,1
+194,High soft boots,clothing_appearance,noun,1
+195,Skullcap,clothing_appearance,noun,1
+196,Gold embroidery,clothing_appearance,noun,1
+197,Pincers; tongs; pliers,household_tools,noun,1
+198,Tie; rope; knot,household_tools,noun,1
+199,Drill; auger,household_tools,noun,1
+200,Knife,household_tools,noun,1
+201,Wooden shovel,household_tools,noun,1
+202,Matches,household_tools,noun,1
+203,Whip; lash,household_tools,noun,1
+204,Scissors,household_tools,noun,1
+205,Pen,household_tools,noun,1
+206,Spit; skewer; rod,household_tools,noun,1
+207,Glass; cup,household_tools,noun,1
+208,Household belongings; luggage,household_tools,noun,1
+209,Holiday,society_rituals,noun,1
+210,Man,society_rituals,noun,1
+211,Woman,society_rituals,noun,1
+212,Guest,society_rituals,noun,1
+213,Friend,society_rituals,noun,1
+214,Wedding; feast,society_rituals,noun,1
+215,Price; cost,trade_money,noun,1
+216,Shop; bazaar,trade_money,noun,1
+217,Noise,emotions_states,noun,1
+218,Sadness; grief,emotions_states,noun,1
+219,Sorrow; worry,emotions_states,noun,1
+220,Fear,emotions_states,noun,1
+221,Joy; happiness,emotions_states,noun,1
+222,Love,emotions_states,noun,1
+223,Pain,health_diseases,noun,1
+224,Medicine,health_diseases,noun,1
+225,Smallpox,health_diseases,noun,1
+226,Sick; ill,health_diseases,adjective,1
+227,Blind,health_diseases,adjective,1
+228,To drive; to chase,movement_travel,verb,1
+229,Road; path,movement_travel,noun,1
+230,Run; running,movement_travel,verb,1
+231,Bite,movement_travel,verb,1
+232,Talk; conversation,speech_communication,noun,1
+233,Book,speech_communication,noun,1
+234,Name,speech_communication,noun,1
+235,Letter (written),speech_communication,noun,1
+236,Good manners; courtesy,description_abstractions,noun,1
+237,Justice; fairness,description_abstractions,noun,1
+238,Endurance; patience,description_abstractions,noun,1
+239,Enemy; foe,war_conflicts,noun,1
+240,Fight,war_conflicts,noun,1
+241,yes,general,phrase,1
+242,no,general,phrase,1
+243,thank you,general,phrase,1
+244,I'm sorry,general,phrase,1
+245,you're welcome,general,phrase,1
+246,please (request),general,phrase,1
+247,goodbye,general,phrase,1
+248,I don't understand,general,phrase,1
+249,much / many,general,phrase,1
+250,little,general,phrase,1
+251,I'm from Russia,general,phrase,1
+252,my name is,general,phrase,1
+253,I work for,general,phrase,1
+254,do you understand Shughni,general,phrase,1
+255,I understand,general,phrase,1
+256,I speak,general,phrase,1
+257,I don't speak Tajik,general,phrase,1
+258,repeat please,general,phrase,1
+259,speak slower,general,phrase,1
+260,how much does it cost,general,phrase,1
+261,where is it,general,phrase,1
+262,I'm hungry,health,phrase,1
+263,I'm thirsty,health,phrase,1
+264,I'm sleepy,health,phrase,1
+265,I feel sick,health,phrase,1
+266,help!,general,phrase,1
+267,where am I,general,phrase,1
+268,I've lost passport,general,phrase,1
+269,I'm lost,general,phrase,1
+270,go away!,general,phrase,1
+271,where is police,general,phrase,1
+272,call police,general,phrase,1
+273,don't touch me,general,phrase,1
+274,can you give me lift,general,phrase,1
+275,"hurry up, I can miss plane",general,phrase,1
+276,I've missed plane,general,phrase,1
+277,can I use your phone,general,phrase,1
+278,I need help,health,phrase,1
+279,call doctor,health,phrase,1
+281,I'm tired,general,phrase,1
+282,is it safe here,general,phrase,1
+283,lake,nature,phrase,1
+284,watch out!,general,phrase,1
+285,donkey,nature,phrase,1
+286,can I swim here,general,phrase,1
+287,there is cliff!,general,phrase,1
+288,what is altitude,general,phrase,1
+289,is it edible,general,phrase,1
+290,let's make camp,general,phrase,1
+291,I am out of breath,general,phrase,1
+292,let's go there,general,phrase,1
+293,are there wolves,general,phrase,1
+294,I'm cold,general,phrase,1
+295,how beautiful!,general,phrase,1
+296,tent,nature,phrase,1
+297,fire / bonfire,nature,phrase,1
+298,gloves,nature,phrase,1
+300,boots,nature,phrase,1
+301,backpack,nature,phrase,1
+302,map,nature,phrase,1
+303,bridge,nature,phrase,1
+305,is it hot today,general,phrase,1
+306,rain,nature,phrase,1
+307,sunny,nature,phrase,1
+308,I feel ill,health,phrase,1
+309,bring water,health,phrase,1
+310,it hurts here,health,phrase,1
+311,I broke arm,health,phrase,1
+312,we need hospital,health,phrase,1
+313,how do I get to,general,phrase,1
+314,straight,general,phrase,1
+315,to the right,general,phrase,1
+316,to the left,general,phrase,1
+317,drive faster,general,phrase,1
+318,good evening!,general,phrase,1
+319,congratulations!,general,phrase,1
+320,happy Nowruz!,general,phrase,1
+323,dog,animals,noun,1
+325,grandchild,family,noun,1
+327,leaf,nature,noun,1
+328,if,general,conjunction,1
+329,foam,nature,noun,1
+330,nest,nature,noun,1
+331,plow,general,noun,1
+332,lip,body,noun,1
+334,sun,nature,noun,1
+335,lamb,animals,noun,1
+336,foot,body,noun,1
+337,chin,body,noun,1
+338,firewood,general,noun,1
+339,sweet,qualities,adjective,1
+340,girl,general,noun,1
+341,house,general,noun,1
+342,needle,general,noun,1
+343,spoon,general,noun,1
+345,apple,food,noun,1
+348,stone,nature,noun,1
+349,canal,nature,noun,1
+351,earth,nature,noun,1
+353,rope,general,noun,1
+355,beard,body,noun,1
+358,sleep,actions,verb,1
+359,carry,actions,verb,1
+360,look for,actions,verb,1
+361,give,actions,verb,1
+362,see,actions,verb,1
+363,buy,actions,verb,1
+364,my child,family,noun,1
+365,cow,animals,noun,1
+366,column,general,noun,1
+367,hair,body,noun,1
+368,weave,actions,verb,1
+369,salt,food,noun,1
+370,sky,nature,noun,1
+371,columns,general,noun,1
+372,socks,general,noun,1
+373,apricot,food,noun,1
+374,star,nature,noun,1
+375,nothing,general,adverb,1
+376,fall,actions,verb,1
+377,bushes,nature,noun,1
+378,brown,qualities,adjective,1
+379,apricots,food,noun,1
+380,gown (traditional),general,noun,1
+381,sister,family,noun,1
+382,cows,animals,noun,1
+383,pail,general,noun,1
+384,fire,nature,noun,1
+385,ice,nature,noun,1
+386,grass,nature,noun,1
+387,threshing place,general,noun,1
+388,must,general,verb,1
+389,now,general,adverb,1
+390,can,general,verb,1
+391,thirteen,general,numeral,1
+392,stars,nature,noun,1
+393,family,family,noun,1
+394,ask,actions,verb,1
+395,meat,food,noun,1
+396,eleven,general,numeral,1
+397,laugh,actions,verb,1
+398,twelve,general,numeral,1
+399,stallion,animals,noun,1
+400,oil,food,noun,1
+401,hat,general,noun,1
+402,slowly,general,adverb,1
+403,time,general,noun,1
+404,pitcher (metal),general,noun,1
+405,help,actions,verb,1
+406,cook,actions,verb,1
+407,mare,animals,noun,1
+408,blue,qualities,adjective,1
+409,black,qualities,adjective,1
+410,cushion (long),general,noun,1
+411,food,food,noun,1
+412,sugar,food,noun,1
+413,apricot pit,food,noun,1
+414,eat,actions,verb,1
+415,may,general,verb,1
+416,moon,nature,noun,1
+417,quickly,general,adverb,1
+418,outfit (traditional),general,noun,1
+419,gradually,general,adverb,1
+420,finger,body,noun,1
+421,doll,general,noun,1
+422,nine,general,numeral,1
+423,home,general,noun,1
+424,soup (traditional),food,noun,1
+425,bell,general,noun,1
+426,arm,body,noun,1
+427,finger nail,body,noun,1
+428,"speak, to sing",actions,verb,1
+429,"mow, to harvest",actions,verb,1
+430,drill,actions,verb,1
+431,"get stuck, to pierce",actions,verb,1
+432,dig,actions,verb,1
+433,"ask, question",actions,verb,1
+434,"light, cause light up",actions,verb,1
+435,ascend,actions,verb,1
+436,fall ill again,actions,verb,1
+437,speak,actions,verb,1
+438,"drag, to pull",actions,verb,1
+439,be pulled out,actions,verb,1
+440,sing (about birds),actions,verb,1
+441,"beat, to bruise",actions,verb,1
+442,stretch the base for the weaving,actions,verb,1
+443,call,actions,verb,1
+444,stream down,actions,verb,1
+445,knead,actions,verb,1
+446,beat (about heart),actions,verb,1
+447,"order, to command",actions,verb,1
+448,have,actions,verb,1
+449,"shiver of cold, to run one's fingers over the strings",actions,verb,1
+450,mix,actions,verb,1
+451,thread (beads),actions,verb,1
+452,plunge into,actions,verb,1
+453,"push someone off the animal's skin (in pamir, people take skin of an animal off, sew it, inflate it and use it to cross the mountainous rivers)",actions,verb,1
+454,make burn,actions,verb,1
+455,light something,actions,verb,1
+456,"take off, to unstick",actions,verb,1
+457,blow,actions,verb,1
+458,make clang,actions,verb,1
+459,grab,actions,verb,1
+460,tear apart,actions,verb,1
+461,bleat,actions,verb,1
+462,squeak,actions,verb,1
+463,moo,actions,verb,1
+464,shave,actions,verb,1
+465,limp,actions,verb,1
+466,"drown, to honk",actions,verb,1
+467,"whine, to whimper (about a dog)",actions,verb,1
+468,slam,actions,verb,1
+469,choke up (about weeds),actions,verb,1
+470,"rush at, throw oneself at (about animals)",actions,verb,1
+471,suckle (intrans),actions,verb,1
+472,burn,actions,verb,1
+473,"trim, to shave",actions,verb,1
+474,grumble,actions,verb,1
+475,discharge gases,actions,verb,1
+476,"blacken, to calumniate",actions,verb,1
+477,pant,actions,verb,1
+478,"hatch, incubate",actions,verb,1
+479,"tease, make cry",actions,verb,1
+480,"begin, to start",actions,verb,1
+481,puff,actions,verb,1
+482,move something,actions,verb,1
+483,"reproach, to scold",actions,verb,1
+484,plough,actions,verb,1
+485,make sit,actions,verb,1
+486,dung,actions,verb,1
+487,"break something, to become broken",actions,verb,1
+488,"stun, to slaughter",actions,verb,1
+489,"pasture, take care of",actions,verb,1
+490,melt butter,actions,verb,1
+491,splash,actions,verb,1
+492,trace,actions,verb,1
+493,"strew, to powder",actions,verb,1
+494,become untwisted,actions,verb,1
+495,"drizzle, to rustle",actions,verb,1
+496,show,actions,verb,1
+497,take out apricots' stones,actions,verb,1
+498,pull,actions,verb,1
+499,roll up one's sleeves,actions,verb,1
+500,"look for, seek",actions,verb,1
+501,fan (grain),actions,verb,1
+502,"slide down, fall into water",actions,verb,1
+503,give milk (about cows),actions,verb,1
+504,build,actions,verb,1
+505,tear something,actions,verb,1
+506,chat,actions,verb,1
+507,"move, shift (intrans)",actions,verb,1
+508,excite,actions,verb,1
+509,make animal to milk,actions,verb,1
+510,be hungry,actions,verb,1
+511,miss,actions,verb,1
+512,bring,actions,verb,1
+513,break,actions,verb,1
+514,sweep,actions,verb,1
+515,be fried,actions,verb,1
+516,"strum, to scrape",actions,verb,1
+517,"be ill, to suffer",actions,verb,1
+518,cough,actions,verb,1
+519,blow nose,actions,verb,1
+520,make milk sour,actions,verb,1
+521,lift oneself,actions,verb,1
+522,give birth,actions,verb,1
+523,take out the apricots' stones,actions,verb,1
+524,"leave, to go out",actions,verb,1
+525,"scratch something, to scratch oneself",actions,verb,1
+526,gasp,actions,verb,1
+527,slide down,actions,verb,1
+528,make a smacking sound,actions,verb,1
+529,startle,actions,verb,1
+530,sprinkle,actions,verb,1
+531,allow to decay,actions,verb,1
+532,"tease, to call someone by some offensive names",actions,verb,1
+533,starve someone,actions,verb,1
+534,drive out,actions,verb,1
+535,peck at,actions,verb,1
+536,"seat, to offer a seat",actions,verb,1
+537,"take off, to unstick, to stick",actions,verb,1
+538,return something,actions,verb,1
+539,cackle,actions,verb,1
+540,occur,actions,verb,1
+541,"ask, demand",actions,verb,1
+542,"draw, to ladle",actions,verb,1
+543,step on something,actions,verb,1
+544,cry softly,actions,verb,1
+545,"growl, to snarl",actions,verb,1
+546,boil,actions,verb,1
+547,make fall down,actions,verb,1
+548,lick,actions,verb,1
+549,fatten,actions,verb,1
+550,"torture, to shake",actions,verb,1
+551,irrigate,actions,verb,1
+552,make shiver,actions,verb,1
+553,pour,actions,verb,1
+554,make jump,actions,verb,1
+555,"beat, to hit",actions,verb,1
+556,"be able to, can",actions,verb,1
+557,chatter (about a magpie),actions,verb,1
+558,"survive, to recover",actions,verb,1
+559,learn,actions,verb,1
+560,cut fur,actions,verb,1
+561,crack,actions,verb,1
+562,soak,actions,verb,1
+563,"peel, to clean",actions,verb,1
+564,burn (about burning sensation),actions,verb,1
+565,freeze,actions,verb,1
+566,"sift, to screen",actions,verb,1
+567,flap one's wings,actions,verb,1
+568,cut,actions,verb,1
+569,take,actions,verb,1
+570,praise,actions,verb,1
+571,"take, to receive",actions,verb,1
+572,"grieve, to mourn",actions,verb,1
+573,wander,actions,verb,1
+574,make lick,actions,verb,1
+575,address,actions,verb,1
+576,"moan, to groan",actions,verb,1
+577,torture someone,actions,verb,1
+578,crash,actions,verb,1
+579,boil (intrans),actions,verb,1
+580,cause stomach disorders,actions,verb,1
+581,"bother, to torture",actions,verb,1
+582,stammer,actions,verb,1
+583,"rustle, to scrape",actions,verb,1
+584,make drop,actions,verb,1
+585,"shout, to scream",actions,verb,1
+586,"put, to place",actions,verb,1
+587,"put into, to insert",actions,verb,1
+588,damage,actions,verb,1
+589,shine,actions,verb,1
+590,tread,actions,verb,1
+591,"separate, take away",actions,verb,1
+592,drive in (cattle),actions,verb,1
+593,tamp down,actions,verb,1
+594,"push off, make fall into water",actions,verb,1
+595,move,actions,verb,1
+596,"grimace, tease",actions,verb,1
+597,throw down (on the ground),actions,verb,1
+598,console oneself,actions,verb,1
+599,"call, yell",actions,verb,1
+600,"search, to look for",actions,verb,1
+601,knit,actions,verb,1
+602,"break, to burst",actions,verb,1
+603,finish (about knitting),actions,verb,1
+604,lose one’s strength,actions,verb,1
+605,"dawdle, to work",actions,verb,1
+606,hang,actions,verb,1
+607,light,actions,verb,1
+608,prepare sour cream,actions,verb,1
+609,open,actions,verb,1
+610,sob,actions,verb,1
+611,"make boil, ferment",actions,verb,1
+612,wash,actions,verb,1
+613,dawdle,actions,verb,1
+614,ring,actions,verb,1
+615,treat (fur),actions,verb,1
+616,"cackle, to cluck",actions,verb,1
+617,turn over,actions,verb,1
+618,play (musical instruments),actions,verb,1
+619,"shout, scream",actions,verb,1
+620,"put on, to dress",actions,verb,1
+621,link,actions,verb,1
+622,take away,actions,verb,1
+623,"graze, to pasture",actions,verb,1
+624,unlock,actions,verb,1
+625,"decay, spoil",actions,verb,1
+626,speak maliciously,actions,verb,1
+627,prepare the base for weaving,actions,verb,1
+628,"sew, to repair",actions,verb,1
+629,die,actions,verb,1
+630,sit down,actions,verb,1
+631,"beat, to cover with",actions,verb,1
+632,sell,actions,verb,1
+633,sour (milk),actions,verb,1
+634,"rot, to decay",actions,verb,1
+635,rotate something,actions,verb,1
+636,agree,actions,verb,1
+637,bark,actions,verb,1
+638,filter,actions,verb,1
+639,return (trans),actions,verb,1
+640,"throw down, bring down",actions,verb,1
+641,comfort,actions,verb,1
+642,close (eyes),actions,verb,1
+643,make a noise (about the kettle),actions,verb,1
+644,"gesticulate, to swing one's arms",actions,verb,1
+645,"increase the speed, to hurry (about a person)",actions,verb,1
+646,trot,actions,verb,1
+647,run away,actions,verb,1
+648,flow out,actions,verb,1
+649,"undergo, be trough",actions,verb,1
+650,"snore, to snort",actions,verb,1
+651,pierce,actions,verb,1
+652,"make faces, to grimace",actions,verb,1
+653,"put down, to lay down",actions,verb,1
+654,pour out,actions,verb,1
+655,squeeze out,actions,verb,1
+656,shiver,actions,verb,1
+657,pour (something dry and granular),actions,verb,1
+658,wave,actions,verb,1
+659,turn,actions,verb,1
+660,"cut, to kill",actions,verb,1
+661,urinate,actions,verb,1
+662,"mumble, to mutter",actions,verb,1
+663,close (about eyes),actions,verb,1
+664,mow,actions,verb,1
+665,clang,actions,verb,1
+666,"sweep, shovel",actions,verb,1
+667,sneeze,actions,verb,1
+668,put,actions,verb,1
+669,"splash, to spatter",actions,verb,1
+670,knock,actions,verb,1
+671,close one's eyes,actions,verb,1
+672,be finished (about the knitting),actions,verb,1
+673,"splash, to splatter",actions,verb,1
+674,deliver,actions,verb,1
+675,be destroyed,actions,verb,1
+676,bloom,actions,verb,1
+677,throw at (about an animal),actions,verb,1
+678,"rock, to swing",actions,verb,1
+679,ferment,actions,verb,1
+680,ripen,actions,verb,1
+681,entertain,actions,verb,1
+682,boil up,actions,verb,1
+683,bother,actions,verb,1
+684,"achieve, to reach",actions,verb,1
+685,make a child suckle the breast,actions,verb,1
+686,make fall ill,actions,verb,1
+687,wilt,actions,verb,1
+688,stare,actions,verb,1
+689,"squeak, to scream",actions,verb,1
+690,place (the cattle),actions,verb,1
+691,chew,actions,verb,1
+692,blow with whistle,actions,verb,1
+693,"baa, to bleat",actions,verb,1
+694,grow together,actions,verb,1
+695,survive,actions,verb,1
+696,sort wool,actions,verb,1
+697,move something apart,actions,verb,1
+698,"find something, to find oneself",actions,verb,1
+699,cook (boil),actions,verb,1
+700,throw oneself upon something,actions,verb,1
+701,croak,actions,verb,1
+702,make dough,actions,verb,1
+703,rip open,actions,verb,1
+704,pick on someone,actions,verb,1
+705,make boil,actions,verb,1
+706,"clatter, to thunder",actions,verb,1
+707,"boil, to ferment",actions,verb,1
+708,"fall, to collapse",actions,verb,1
+709,"take off, leave",actions,verb,1
+710,bypass,actions,verb,1
+711,finish the knitting,actions,verb,1
+712,"drone, to hoot",actions,verb,1
+713,walk in a heavy step,actions,verb,1
+714,make stick,actions,verb,1
+715,"become dim, to go out",actions,verb,1
+716,"weep, to cry loudly, to yell",actions,verb,1
+717,clean,actions,verb,1
+718,pasture,actions,verb,1
+719,squelch,actions,verb,1
+720,cut animal's fur,actions,verb,1
+721,break (trans),actions,verb,1
+722,"stand up, stand",actions,verb,1
+723,be,actions,verb,1
+724,peel,actions,verb,1
+725,forget,actions,verb,1
+726,light up,actions,verb,1
+727,finish with,actions,verb,1
+728,vomit,actions,verb,1
+729,stop being breastfed,actions,verb,1
+730,be ill,actions,verb,1
+731,stop breastfeeding,actions,verb,1
+732,come,actions,verb,1
+733,cross,actions,verb,1
+734,shut,actions,verb,1
+735,spread manure,actions,verb,1
+736,neigh (quietly),actions,verb,1
+737,"wish, to want",actions,verb,1
+738,understand,actions,verb,1
+739,stick something to something else,actions,verb,1
+740,"ask, to demand",actions,verb,1
+741,spit,actions,verb,1
+742,tear (trans),actions,verb,1
+743,fly,actions,verb,1
+744,write,actions,verb,1
+745,"cover, to wrap up",actions,verb,1
+746,make fight,actions,verb,1
+747,become shut,actions,verb,1
+748,aim at,actions,verb,1
+749,comb,actions,verb,1
+750,arrive,actions,verb,1
+751,send,actions,verb,1
+752,give birth (about animals),actions,verb,1
+753,"hollow, drill",actions,verb,1
+754,rock,actions,verb,1
+755,untwist,actions,verb,1
+756,make sleep,actions,verb,1
+757,"shout, scream, roar",actions,verb,1
+758,sing,actions,verb,1
+759,recognize by touch,actions,verb,1
+760,fry,actions,verb,1
+761,find,actions,verb,1
+762,scratch,actions,verb,1
+763,"press, to pinch",actions,verb,1
+764,itch,actions,verb,1
+765,cover,actions,verb,1
+766,champ,actions,verb,1
+767,stand up,actions,verb,1
+768,make boil/ ferment,actions,verb,1
+769,"drive (a herd), to turn someone out",actions,verb,1
+770,scratch (oneself),actions,verb,1
+771,"be destroyed, to collapse",actions,verb,1
+772,rinse,actions,verb,1
+773,spin,actions,verb,1
+774,feed,actions,verb,1
+775,"drive (the horse), to gallop",actions,verb,1
+776,begin to do something,actions,verb,1
+777,pinch,actions,verb,1
+778,"show, to point at",actions,verb,1
+779,slap,actions,verb,1
+780,snore,actions,verb,1
+781,"cause fall down, cause shatter",actions,verb,1
+782,melt,actions,verb,1
+783,"wind, reel",actions,verb,1
+784,sit,actions,verb,1
+785,"mutter, to grumble",actions,verb,1
+786,throw down,actions,verb,1
+787,grind,actions,verb,1
+788,"thunder, to shatter",actions,verb,1
+789,thresh,actions,verb,1
+790,stir,actions,verb,1
+791,"squeak, to drip",actions,verb,1
+792,make cry,actions,verb,1
+793,dip,actions,verb,1
+794,crush the animal's head,actions,verb,1
+795,"give, beat",actions,verb,1
+796,pull down,actions,verb,1
+797,"split, splinter",actions,verb,1
+798,"drive, to turn out",actions,verb,1
+799,give milk,actions,verb,1
+800,shake off,actions,verb,1
+801,gurgle,actions,verb,1
+802,torture,actions,verb,1
+803,swim,actions,verb,1
+804,show up,actions,verb,1
+805,"tease, to call someone with offensive names",actions,verb,1
+806,"carry, to convey",actions,verb,1
+807,pass,actions,verb,1
+808,chirp (about partridge),actions,verb,1
+809,comfort oneself,actions,verb,1
+810,"understand, to know",actions,verb,1
+811,mew,actions,verb,1
+812,swallow,actions,verb,1
+813,"do, to make",actions,verb,1
+814,"bark, to shout",actions,verb,1
+815,leave,actions,verb,1
+816,glitter,actions,verb,1
+817,achieve,actions,verb,1
+818,sup,actions,verb,1
+819,remove the weed,actions,verb,1
+820,drag,actions,verb,1
+821,"tear, break (intrans)",actions,verb,1
+822,cry,actions,verb,1
+823,"feel cold, to freeze",actions,verb,1
+824,"fix something, to set something right",actions,verb,1
+825,enter,actions,verb,1
+826,chirm,actions,verb,1
+827,leave standing,actions,verb,1
+828,"puff, to pant",actions,verb,1
+829,lead someone,actions,verb,1
+830,"ruin, to spoil",actions,verb,1
+831,milk (cow),actions,verb,1
+832,descend,actions,verb,1
+833,"cover, wrap up",actions,verb,1
+834,blow one's nose,actions,verb,1
+835,"boil, ferment",actions,verb,1
+836,sow,actions,verb,1
+837,stick something,actions,verb,1
+838,separate (something),actions,verb,1
+839,have fun,actions,verb,1
+840,"wiggle, to shake",actions,verb,1
+841,scratch oneself,actions,verb,1
+842,"sit, to sit down",actions,verb,1
+843,"show up, to appear",actions,verb,1
+844,make tremble,actions,verb,1
+845,"squeeze, to wring out",actions,verb,1
+846,fight (about dogs),actions,verb,1
+847,want,actions,verb,1
+848,"itch, burn",actions,verb,1
+849,cut branches,actions,verb,1
+850,"obtain, hold",actions,verb,1
+851,climb,actions,verb,1
+852,"try, to make efforts",actions,verb,1
+853,"eat something dry, granular",actions,verb,1
+854,sort the wool,actions,verb,1
+855,"pick, to gather",actions,verb,1
+856,lay down,actions,verb,1
+857,study,actions,verb,1
+858,be thirsty,actions,verb,1
+859,"throw, to throw oneself",actions,verb,1
+860,clean sewage,actions,verb,1
+861,decay,actions,verb,1
+862,"throw down, to stir",actions,verb,1
+863,wash oneself,actions,verb,1
+864,"look for, to search",actions,verb,1
+865,play,actions,verb,1
+866,"twist, to twirl",actions,verb,1
+867,make stand,actions,verb,1
+868,"howl, to roar",actions,verb,1
+869,cut (the log),actions,verb,1
+870,whistle,actions,verb,1
+871,"cry loudly, to weep",actions,verb,1
+872,"grab, to act",actions,verb,1
+873,touch,actions,verb,1
+874,stick to something,actions,verb,1
+875,move (trans.),actions,verb,1
+876,"grind, to mill",actions,verb,1
+877,"put out, to extinguish",actions,verb,1
+878,"slip off, to slide down",actions,verb,1
+879,"fall down, shatter",actions,verb,1
+880,be broken,actions,verb,1
+881,squeeze,actions,verb,1
+882,"chat, to speak maliciously",actions,verb,1
+883,"burn, to smart",actions,verb,1
+884,move slowly,actions,verb,1
+885,"howl, to rear (about a donkey)",actions,verb,1
+886,pick,actions,verb,1
+887,"shred, grind",actions,verb,1
+888,put out (fire),actions,verb,1
+889,fume,actions,verb,1
+890,sew,actions,verb,1
+891,"drop, to flow down",actions,verb,1
+892,"wet, to soak",actions,verb,1
+893,untwist something,actions,verb,1
+894,explain,actions,verb,1
+895,kiss someone,actions,verb,1
+896,"go out, die out",actions,verb,1
+897,breastfeed,actions,verb,1
+898,stick,actions,verb,1
+899,kill (a person),actions,verb,1
+900,tighten,actions,verb,1
+901,dance,actions,verb,1
+902,come back,actions,verb,1
+903,"affect, to touch on",actions,verb,1
+904,"work, do",actions,verb,1
+905,"put, to lean against",actions,verb,1
+906,crawl about,actions,verb,1
+907,"stand up, to ascend",actions,verb,1
+908,"take, receive",actions,verb,1
+909,swing,actions,verb,1
+910,drip,actions,verb,1
+911,"squeak, to creak",actions,verb,1
+912,"bite, tear",actions,verb,1
+913,scrape,actions,verb,1
+914,take care,actions,verb,1
+915,"split, to crack",actions,verb,1
+916,"authorize, to delegate",actions,verb,1
+917,rock the craddle,actions,verb,1
+918,drink,actions,verb,1
+919,buzz,actions,verb,1
+920,"take off, remove",actions,verb,1
+921,"return, to come back",actions,verb,1
+922,be lighted,actions,verb,1
+923,"split (intrans), burst",actions,verb,1
+924,"make a noise, to crack",actions,verb,1
+925,lie,actions,verb,1
+926,"put out, extinguish",actions,verb,1
+927,make turn,actions,verb,1
+928,run,actions,verb,1
+929,"break up, to crush",actions,verb,1
+930,"commit, entrust",actions,verb,1
+931,"squeeze out, to press out",actions,verb,1
+932,"separate, to choose",actions,verb,1
+933,growl,actions,verb,1
+934,"swell up, to fill out",actions,verb,1
+935,"stare, to gaze",actions,verb,1
+936,stay,actions,verb,1
+937,"fade, to wither",actions,verb,1
+938,"cut, to chop",actions,verb,1
+939,"lull, to make sleep",actions,verb,1
+940,fan,actions,verb,1
+941,"dangle, to swing",actions,verb,1
+942,"pick (tooth, nose)",actions,verb,1
+943,break (intrans),actions,verb,1
+944,defecate,actions,verb,1
+945,watch,actions,verb,1
+946,hear,actions,verb,1
+947,feed (animals),actions,verb,1
+948,fan (fire),actions,verb,1
+949,collapse,actions,verb,1
+950,"read, study",actions,verb,1
+951,steal,actions,verb,1
+952,separate (oneself),actions,verb,1
+953,put on (clothes),actions,verb,1
+954,slip,actions,verb,1
+955,rock the cradle,actions,verb,1
+956,"clean, to remove",actions,verb,1
+957,take out,actions,verb,1
+958,mutter,actions,verb,1
+959,"cry desperately, to mourn",actions,verb,1
+960,suckle (intrans) (about animals),actions,verb,1
+961,move squeaking,actions,verb,1
+962,"wind, to reel",actions,verb,1
+963,pour (non liquid),actions,verb,1
+964,"snort, to sniff",actions,verb,1
+965,continue,actions,verb,1
+966,kill,actions,verb,1
+967,dress an animal's skin,actions,verb,1
+968,"delegate, to invest",actions,verb,1
+969,"stand up, to stand",actions,verb,1
+970,"nurse, to breast-feed",actions,verb,1
+971,"reproach, to upbraid",actions,verb,1
+972,start doing something,actions,verb,1
+973,play off someone against someone else,actions,verb,1
+974,dry (about throat),actions,verb,1
+975,find oneself,actions,verb,1
+976,awaken,actions,verb,1
+977,unweave,actions,verb,1
+978,command,actions,verb,1
+979,roll up (sleeves),actions,verb,1
+980,make stand up,actions,verb,1
+981,"thunder, to rumble",actions,verb,1
+982,"clang, to string",actions,verb,1
+983,separate oneself,actions,verb,1
+984,"spin, to twist (threads)",actions,verb,1
+985,slaughter (animal),actions,verb,1
+986,"acquire, to take",actions,verb,1
+987,hit,actions,verb,1
+988,sew up,actions,verb,1
+989,hurry someone,actions,verb,1
+990,to,actions,verb,1
+991,"fade, wither",actions,verb,1
+992,"chew, to gnaw",actions,verb,1
+993,find oneself somewhere,actions,verb,1
+994,point at,actions,verb,1
+995,"mutter, to yell",actions,verb,1
+996,drive,actions,verb,1
+997,fan the fire,actions,verb,1
+998,stretch the leather over doyra (traditional musical instrument),actions,verb,1
+999,disappear,actions,verb,1
+1000,stick (trans),actions,verb,1
+1001,rotate,actions,verb,1
+1002,attack,actions,verb,1
+1003,"console someone, to entertain",actions,verb,1
+1004,"chirp, to twitter",actions,verb,1
+1005,move (intrans),actions,verb,1
+1006,destroy,actions,verb,1
+1007,"arrive, to come",actions,verb,1
+1008,stamp,actions,verb,1
+1009,get wet,actions,verb,1
+1010,suck,actions,verb,1
+1011,drop,actions,verb,1
+1012,make fly,actions,verb,1
+1014,twist,actions,verb,1
+1015,thunder,actions,verb,1
+1016,"remove, to take away",actions,verb,1
+1017,clean the sewage,actions,verb,1
+1018,hesitate,actions,verb,1
+1019,pull out,actions,verb,1
+1020,"split something, to crack something",actions,verb,1
+1021,suckle (trans),actions,verb,1
+1022,"begin, start",actions,verb,1
+1023,"cut off, to chop",actions,verb,1
+1024,"string, thread (a needle)",actions,verb,1
+1025,make laugh,actions,verb,1
+1026,"emit fumes, to smoke",actions,verb,1
+1027,hiss (about a goose),actions,verb,1
+1028,separate,actions,verb,1
+1029,"pass, to transfer",actions,verb,1
+1030,eat something dry and granular,actions,verb,1
+1031,"worry, miss",actions,verb,1
+1032,"crawl, sneak",actions,verb,1
+1033,take out apricots’ stones,actions,verb,1
+1034,"pull out, dig out",actions,verb,1
+1035,draw (water),actions,verb,1
+1036,"chirp, to twitter (about sparrow)",actions,verb,1
+1037,lift,actions,verb,1
+1038,be fit for,actions,verb,1
+1039,start,actions,verb,1
+1040,fall down,actions,verb,1
+1041,beat,actions,verb,1
+1042,trample down,actions,verb,1
+1043,shake oneself,actions,verb,1
+1044,jump,actions,verb,1
+1045,shake,actions,verb,1
+1046,"separate, to take off (about traditional bread)",actions,verb,1
+1047,lie (about cattle),actions,verb,1
+1048,fit,actions,verb,1
+1049,chirp,actions,verb,1
+1050,boil (trans),actions,verb,1
+1051,clang because of cold,actions,verb,1
+1052,make swim,actions,verb,1
+1053,wave one's arms,actions,verb,1
+1054,tear,actions,verb,1
+1055,"put make up on eyes, eyelashes",actions,verb,1
+1056,"cultivate, to process",actions,verb,1
+1057,return (intrans),actions,verb,1
+1058,"grumble, to sniff, to snuffle",actions,verb,1
+1059,"strain, filter",actions,verb,1
+1060,rummage,actions,verb,1
+1061,say,actions,verb,1
+1062,land,nature,noun,1
+1063,whoever,general,pronoun,1
+1064,be difficult,general,verb,1
+1065,like,general,verb,1
+1066,become,actions,verb,1
+1067,lose,actions,verb,1
+1068,feel like laughing,general,verb,1
+1069,raise,actions,verb,1
+1070,car,general,noun,1
+1071,ash,nature,noun,1
+1072,whatever,general,pronoun,1
+1073,boil (intransitive),actions,verb,1
+1074,warm,qualities,adjective,1
+1075,yesterday,general,adverb,1
+1076,however much,general,adverb,1
+1077,day before yesterday,general,adverb,1
+1078,noodles,food,noun,1
+1079,memory,general,noun,1
+1080,boil (transitive),actions,verb,1
+1081,need,general,verb,1
+1082,step on,actions,verb,1
+1083,heritage,general,noun,1
+1084,today,general,adverb,1
+1085,laughter,general,noun,1
+1086,beauty,qualities,noun,1
+1087,feel like crying,general,verb,1
+1088,difficulty,general,noun,1
+1089,recitation,general,noun,1
+1090,feel lazy,general,verb,1
+1091,crying,general,noun,1
+1092,feel sleepy,health,verb,1
+1093,bang,actions,verb,1
+1094,however,general,adverb,1
+1095,feel warm,health,verb,1
+1096,whomever,general,pronoun,1
+1097,pizza,food,noun,1
+1098,wherever,general,adverb,1
+1099,whenever,general,adverb,1
+1100,catch a cold,health,verb,1
+1101,give (hybrid),actions,verb,1
+1102,let,actions,verb,1
+1103,feel,actions,verb,1
+1104,work,general,noun,1
+1105,be able to,actions,verb,1
+1106,rise,actions,verb,1
+1107,seem beautiful,general,verb,1
+1108,homework,general,noun,1
+1109,remember,actions,verb,1
+1110,feel uncomfortable,health,verb,1
+1111,laziness,general,noun,1
+1112,father-in-law,family,noun,1
+1113,hot,qualities,adjective,1
+1114,bird,animals,noun,1
+1115,where to,general,adverb,1
+1116,teach,actions,verb,1
+1117,also,general,adverb,1
+1118,egg,food,noun,1
+1119,stand,actions,verb,1
+1120,how much,general,adverb,1
+1121,how many,general,adverb,1
+1122,close,actions,verb,1
+1123,chicken,animals,noun,1
+1124,every,general,adjective,1
+1125,shrine,general,noun,1
+1126,pillar,general,noun,1
+1127,listen,actions,verb,1
+1128,story,general,noun,1
+1129,wife,family,noun,1
+1130,contagious,health,adjective,1
+1131,accept,actions,verb,1
+1132,bowl,general,noun,1
+1133,lesson,general,noun,1
+1134,who (oblique),general,pronoun,1
+1135,not,general,adverb,1
+1136,then,general,adverb,1
+1137,happy,qualities,adjective,1
+1138,job,general,noun,1
+1139,which,general,pronoun,1
+1140,good,qualities,adjective,1
+1141,although,general,conjunction,1
+1142,tell,actions,verb,1
+1143,grave,general,noun,1
+1144,clear,qualities,adjective,1
+1145,bury,actions,verb,1
+1146,or,general,conjunction,1
+1147,scared,health,adjective,1
+1148,hoof,body,noun,1
+1149,teacher,general,noun,1
+1150,even,general,adverb,1
+1151,daughter,family,noun,1
+1152,again,general,adverb,1
+1153,escape,actions,verb,1
+1154,husband,family,noun,1
+1155,plant,actions,verb,1
+1156,bind,actions,verb,1
+1157,when,general,adverb,1
+1158,where from,general,adverb,1
+1159,read,actions,verb,1
+1160,get up,actions,verb,1
+1161,you (singular),deixis,pronoun,1
+1162,I am a small book,general,verb,1
+1163,downriver,deixis,adverb,1
+1164,went,actions,verb,1
+1165,came,actions,verb,1
+1166,to go,actions,verb,1
+1167,here,deixis,adverb,1
+1168,at,deixis,adverb,1
+1169,downhill,deixis,adverb,1
+1170,your (singular),deixis,pronoun,1
+1171,Ramadan holiday,general,noun,1
+1172,to bake,actions,verb,1
+1173,up there,deixis,adverb,1
+1174,wish,general,noun,1
+1175,to do,actions,verb,1
+1176,normal,qualities,adjective,1
+1177,my corner,general,noun,1
+1178,right,qualities,adjective,1
+1179,upwards,deixis,adverb,1
+1180,our back,body,noun,1
+1181,to show,actions,verb,1
+1182,today -2,deixis,adverb,1
+1183,behind,deixis,adverb,1
+1184,above the speaker,deixis,adverb,1
+1185,these,deixis,pronoun,1
+1186,here (opposite speaker),deixis,adverb,1
+1187,in,deixis,adverb,1
+1188,near us,deixis,adverb,1
+1189,downwards,deixis,adverb,1
+1190,he,deixis,pronoun,1
+1191,below the speaker,deixis,adverb,1
+1192,in front of,deixis,adverb,1
+1193,down there,deixis,adverb,1
+1194,his,deixis,pronoun,1
+1195,back,body,noun,1
+1196,proximal opposite the speaker,deixis,adverb,1
+1197,going,actions,verb,1
+1198,said,actions,verb,1
+1199,giving,actions,verb,1
+1200,not now,deixis,adverb,1
+1201,unknown,qualities,adjective,1
+1202,that,deixis,pronoun,1
+1203,there was much snow,nature,verb,1
+1204,there,deixis,adverb,1
+1205,up here,deixis,adverb,1
+1206,body,body,noun,1
+1207,after from,deixis,adverb,1
+1208,inland,deixis,adverb,1
+1209,near,deixis,adverb,1
+1210,beside,deixis,adverb,1
+1211,on my body,deixis,adverb,1
+1212,she,deixis,pronoun,1
+1213,to be,actions,verb,1
+1214,that one,deixis,pronoun,1
+1215,down,deixis,adverb,1
+1216,proximal beside the speaker,deixis,adverb,1
+1217,to point out,actions,verb,1
+1218,point out,actions,verb,1
+1219,saying,actions,verb,1
+1220,down to Shighnan,deixis,adverb,1
+1221,that (medial),deixis,pronoun,1
+1222,to become,actions,verb,1
+1223,toward the river,deixis,adverb,1
+1224,do you have a brother,general,verb,1
+1225,below,deixis,adverb,1
+1226,upstream,deixis,adverb,1
+1227,to stay,actions,verb,1
+1228,today +3,deixis,adverb,1
+1229,from,deixis,adverb,1
+1230,there (level),deixis,adverb,1
+1231,agreed on,general,adjective,1
+1232,mountain pass,nature,noun,1
+1233,to do a wish,actions,verb,1
+1234,tomorrow,deixis,adverb,1
+1235,above,deixis,adverb,1
+1236,upriver,deixis,adverb,1
+1237,our,deixis,pronoun,1
+1238,shop,general,noun,1
+1239,this one,deixis,pronoun,1
+1240,this,deixis,pronoun,1
+1241,bake,actions,verb,1
+1242,proximal time,deixis,adverb,1
+1243,when you call me,deixis,adverb,1
+1244,to travel,actions,verb,1
+1245,corner,general,noun,1
+1246,uphill,deixis,adverb,1
+1247,their,deixis,pronoun,1
+1248,in front of (the car),deixis,adverb,1
+1249,to wish,actions,verb,1
+1250,today +2,deixis,adverb,1
+1251,those,deixis,pronoun,1
+1252,up to Faizabad,deixis,adverb,1
+1253,book-1sg,general,noun,1
+1254,my,deixis,pronoun,1
+1255,level with the speaker,deixis,adverb,1
+1256,before from,deixis,adverb,1
+1257,to work,actions,verb,1
+1258,before,deixis,adverb,1
+1259,today -3,deixis,adverb,1
+1260,after,deixis,adverb,1
+1261,down here,deixis,adverb,1
+1262,proper,qualities,adjective,1
+1263,her,deixis,pronoun,1
+1264,on,deixis,adverb,1
+1265,downstream,deixis,adverb,1
+1266,library,general,noun,1
+1267,up,deixis,adverb,1
+1268,market,general,noun,1
+1269,and,general,conjunction,1
+1270,twenty,numbers,numeral,1
+1271,calf,animals,noun,1
+1272,cat,animals,noun,1
+1273,beautiful girl,general,noun,1
+1274,orphan,family,noun,1
+1275,king,general,noun,1
+1276,boy,family,noun,1
+1277,your,general,pronoun,1
+1278,"light skullcap, cloth under saddle",general,noun,1
+1279,"theirs, belonging to them",general,pronoun,1
+1280,"to wrap, to cover",actions,verb,1
+1281,to sneeze,actions,verb,1
+1282,"equal, same, on a par",general,adjective,1
+1283,"tie, string, knot",general,noun,1
+1284,carrot,food,noun,1
+1285,"bravo, well done",general,adverb,1
+1286,harrow of branches,general,noun,1
+1287,to come out of house,actions,verb,1
+1288,chirping of sparrows,animals,noun,1
+1289,"fang, tusk",body,noun,1
+1290,"other, another, more",general,pronoun,1
+1291,"to tuck up hem, to roll up sleeves",actions,verb,1
+1292,demonic creature harming people,general,noun,1
+1293,thing,general,noun,1
+1294,"from this, after this, then",general,adverb,1
+1295,"bleating, mooing",animals,noun,1
+1296,"to be worth, to pay off",actions,verb,1
+1297,"mottledness, spottiness",general,noun,1
+1298,demonic giant,general,noun,1
+1299,"horse, equine",general,adjective,1
+1300,I will sprinkle your hens,actions,verb,1
+1301,boots of local make,general,noun,1
+1302,"from behind, behind",general,adverb,1
+1303,birch,nature,noun,1
+1304,"flour gruel, soup",food,noun,1
+1305,"paw of predator, wrist",body,noun,1
+1306,diminutive suffix,general,noun,1
+1307,"owner, master",general,noun,1
+1308,"to gather, to peck",actions,verb,1
+1309,cry of mountain goat,animals,noun,1
+1310,"because of that, therefore",general,adverb,1
+1311,"curtain, wedding curtain",general,noun,1
+1312,flint,general,noun,1
+1313,"to grease, to smear with fat",actions,verb,1
+1314,to put into circulation,actions,verb,1
+1315,sharpen the knife,actions,verb,1
+1316,"the fox goes, she meets a wolf",animals,verb,1
+1317,"at night it rained, in the morning it became slippery",nature,verb,1
+1318,"spring, spring-sown",time,adjective,1
+1319,from above,general,adverb,1
+1320,"completely, at all",general,adverb,1
+1321,"food, meal",food,noun,1
+1322,name of plant with yellow flowers,nature,noun,1
+1323,"edible plant, mallow",food,noun,1
+1324,"why, for what",general,adverb,1
+1325,"completion, ending",general,noun,1
+1326,"bad, evil",general,adjective,1
+1327,from inside,general,adverb,1
+1328,"twig, stick, reed",nature,noun,1
+1329,"order, command",general,noun,1
+1330,"his, belonging to him",general,pronoun,1
+1331,opinion,general,noun,1
+1332,"unconscious, fainted",body,adjective,1
+1333,"hero, strongman",general,noun,1
+1334,walnut,food,noun,1
+1335,"breast, udder",body,noun,1
+1336,"for, for the sake of",general,adverb,1
+1337,"prisoner, captive",general,noun,1
+1338,"stupid, foolish",general,adjective,1
+1339,hook,general,noun,1
+1340,from behind,general,adverb,1
+1341,"paradise, heaven",general,noun,1
+1342,"cotton factory fabric, red goods",general,noun,1
+1343,stallion of violent temper,animals,noun,1
+1344,what happened to you,general,verb,1
+1345,hour of death,time,noun,1
+1346,"enough, sufficient",general,adverb,1
+1347,"to think, to suppose",actions,verb,1
+1348,big cauldron,general,noun,1
+1349,"small spade, withers of horse",general,noun,1
+1350,"very, much",general,adverb,1
+1351,"circumstances, state, condition",general,noun,1
+1352,"toilet, latrine",general,noun,1
+1353,"agreement, contract",general,noun,1
+1354,"after, behind",general,adverb,1
+1355,"Bediv, village name",general,noun,1
+1356,to chirp,animals,verb,1
+1357,"benefit, advantage",general,noun,1
+1358,"sullen, ill-tempered",general,adjective,1
+1359,"unfortunate, unlucky",general,adjective,1
+1360,"sweat, perspiration",body,noun,1
+1361,name of grass,nature,noun,1
+1362,"to end, to finish",actions,verb,1
+1363,"pleasure, enjoyment",general,noun,1
+1364,"limbs, parts of body",body,noun,1
+1365,"means, way",general,noun,1
+1366,"slave, man, person",general,noun,1
+1367,"he collects ears, dragon came collecting",actions,verb,1
+1368,girl of marriageable age,family,adjective,1
+1369,"to make noise, to shout",actions,verb,1
+1370,"higher, taller",general,adjective,1
+1371,"now, then",time,adverb,1
+1372,"my daughter touched, why do you not eat",family,verb,1
+1373,"lamp stand, lamp",general,noun,1
+1374,to sit in house,actions,verb,1
+1375,evening,time,noun,1
+1376,"dispute, argument",general,noun,1
+1377,"stupid, fool",general,adjective,1
+1378,elder sister,family,noun,1
+1379,flint stones,general,noun,1
+1380,what kind of creature are you,general,verb,1
+1381,"what kind, how, what",general,adverb,1
+1382,how many days did they sit,time,verb,1
+1383,this mountain is the highest of all,nature,verb,1
+1384,garden,nature,noun,1
+1385,nipple,body,noun,1
+1386,greasing with fat,actions,noun,1
+1387,outwards,general,adverb,1
+1388,elder brother,family,noun,1
+1389,"straight, opposite, before, near",general,adverb,1
+1390,therefore I came here,general,verb,1
+1391,"prison, dungeon",general,noun,1
+1392,spinning wheel,general,noun,1
+1393,"roar, growl, shout",general,noun,1
+1394,"child, baby",family,noun,1
+1395,without,general,adverb,1
+1396,"pretext, excuse, trick",general,noun,1
+1397,lining,general,noun,1
+1398,"envious, jealous",general,adjective,1
+1399,"he took bread from one, meat from another",food,verb,1
+1400,"measure of length, arm span",general,noun,1
+1401,saw,general,noun,1
+1402,to crawl on all fours,actions,verb,1
+1403,"how many, several",general,adverb,1
+1404,infinitive suffix,general,verb,1
+1405,"that which, whatever",general,pronoun,1
+1406,childless,family,adjective,1
+1407,someone walks in circles,actions,verb,1
+1408,"to spin, to rotate",actions,verb,1
+1409,to meet,actions,verb,1
+1410,"seam, stitch",general,noun,1
+1411,simultaneously,time,adverb,1
+1412,"turf, sod",nature,noun,1
+1413,crossroads,general,noun,1
+1414,"to tear, to rip",actions,verb,1
+1415,"a little, a bit",general,adverb,1
+1416,"wonderful, surprisingly",general,adjective,1
+1417,"small stick, splinter",general,noun,1
+1418,"flesh, meat pulp",food,noun,1
+1419,"mind, reason",general,noun,1
+1420,joyful,general,adjective,1
+1421,intention,general,noun,1
+1422,to go in circles,actions,verb,1
+1423,"blessing, abundance, happiness",general,noun,1
+1424,"with, by",general,adverb,1
+1425,then they had a son,family,verb,1
+1426,"guilty, faulty, culpable",general,adjective,1
+1427,"work, business, affair",actions,noun,1
+1428,"robe, chapans",general,noun,1
+1429,"quick, lively, efficient",general,adjective,1
+1430,type of rosehip,nature,noun,1
+1431,"left, reverse",general,adjective,1
+1432,"foothill, low mountain ridge, hills",nature,noun,1
+1433,"paternal uncle, stepfather",family,noun,1
+1434,"armless, without hands",body,adjective,1
+1435,"at all, ever",general,adverb,1
+1436,to pitch a tent,actions,verb,1
+1437,ring finger,body,noun,1
+1438,"dear, beloved",general,adjective,1
+1439,"certainly, of course",general,adverb,1
+1440,take one hair from their manes,animals,verb,1
+1441,"tent, pavilion",general,noun,1
+1442,"what kind, how",general,adverb,1
+1443,to breastfeed,actions,verb,1
+1444,particle introducing direct speech,general,adverb,1
+1445,forty,numbers,numeral,1
+1446,"tear, cut",general,noun,1
+1447,face,body,noun,1
+1448,clapping,actions,noun,1
+1449,"misfortune, trouble, clever, dexterous",general,noun,1
+1450,"evil spirit, demon, werewolf",general,noun,1
+1451,cloud,nature,noun,1
+1452,"shout, noise, commotion",general,noun,1
+1453,"deception, cunning",general,noun,1
+1454,"torment, suffering",general,noun,1
+1455,"grape, grapes",food,noun,1
+1456,to tear into pieces,actions,verb,1
+1457,to gather ears of corn,actions,verb,1
+1458,plane tree,nature,noun,1
+1459,"one of these, one of them - two went",general,verb,1
+1460,slippery,general,adjective,1
+1461,pasturing lambs,animals,noun,1
+1462,he sits in the house,actions,verb,1
+1463,"safe, safely",general,adjective,1
+1464,"quietly, softly",general,adverb,1
+1465,leather glove for left hand,general,noun,1
+1466,"here, look",general,adverb,1
+1467,"fault, defect, guilt",general,noun,1
+1468,to put money into circulation,actions,verb,1
+1469,"horseman, rider, mounted",general,noun,1
+1470,"phlegm, sputum",body,noun,1
+1471,adopted son,family,noun,1
+1472,harness,general,noun,1
+1473,sick,body,adjective,1
+1474,"towards, forward",general,adverb,1
+1475,waterfall,nature,noun,1
+1476,"building, ruins",general,noun,1
+1477,"inside, in",general,adverb,1
+1478,"thing given for safekeeping, deposit",general,noun,1
+1479,donkey in secret language,animals,noun,1
+1480,"clever, smart, cunning, fox",general,adjective,1
+1481,willow,nature,noun,1
+1482,"lamp time, evening",time,noun,1
+1483,hot flatbread with milk or butter,food,noun,1
+1484,"sanctimonious, hypocrite",general,noun,1
+1485,sparrow,animals,noun,1
+1486,"how many, how much",general,adverb,1
+1487,seven-headed,general,adjective,1
+1488,exclamation particle,general,adverb,1
+1489,"forty days, coldest winter time",time,noun,1
+1490,third person singular present ending,general,noun,1
+1491,from this side,general,adverb,1
+1492,I am stronger than you,general,verb,1
+1493,room for mill wheel,general,noun,1
+1494,"useless, unfit",general,adjective,1
+1495,"body, torso",body,noun,1
+1496,ram in fourth year,animals,noun,1
+1497,to sharpen,actions,verb,1
+1498,"bride, newlywed",family,noun,1
+1499,"to go round, to circle",actions,verb,1
+1500,"cry, weeping, wail",general,noun,1
+1501,to get down from horse,actions,verb,1
+1502,"brave fellow, dandy",general,noun,1
+1503,piece of cloth forty gaz,general,noun,1
+1504,"the fox came down, he gave her a slap",animals,verb,1
+1505,name of twenty-day period after winter,time,noun,1
+1506,"that, he, that one",general,pronoun,1
+1507,"to cover, to cover up",actions,verb,1
+1508,"lullaby, hush-a-bye",general,noun,1
+1509,"spring, source",nature,noun,1
+1510,"to pour, to scatter, to sow",actions,verb,1
+1511,"sullen, unruly",general,adjective,1
+1512,"spade, shovel",general,noun,1
+1513,"eve, day before",time,noun,1
+1514,men's rawhide shoes,general,noun,1
+1515,"in vain, for nothing",general,adverb,1
+1516,dust,nature,noun,1
+1517,"end, completion",general,noun,1
+1518,"impoliteness, insolence",general,noun,1
+1519,"that one, one of them, the other",general,pronoun,1
+1520,third person singular possessive suffix,general,noun,1
+1521,"wedge, gusset",general,noun,1
+1522,"coal, charcoal",nature,noun,1
+1523,from under,general,adverb,1
+1524,breast ornaments on pot,general,noun,1
+1525,little finger,body,noun,1
+1526,"poor fellow, poor man, sick",general,noun,1
+1527,mother came out to meet,family,verb,1
+1528,dandruff,body,noun,1
+1529,gardener,general,noun,1
+1530,magpie,animals,noun,1
+1531,"measure, size",general,noun,1
+1532,"happy, rich",general,adjective,1
+1533,"soldier, army",general,noun,1
+1534,jay,animals,noun,1
+1535,"request, complaint",general,noun,1
+1536,"to go round, to spin",actions,verb,1
+1537,"how much, how",general,adverb,1
+1538,third person plural aorist ending,general,noun,1
+1539,"from another, from other person",general,pronoun,1
+1540,granary,general,noun,1
+1541,night moth,animals,noun,1
+1542,"sneezing, sneeze",body,noun,1
+1543,injustice,general,noun,1
+1544,"I will take brushwood, I will raise dust",actions,verb,1
+1545,second person singular possessive suffix,general,noun,1
+1546,to measure,actions,verb,1
+1547,"to give, to forgive",actions,verb,1
+1548,to finish,actions,verb,1
+1549,"slap, cuff",general,noun,1
+1550,thin flatbread fried in oil,food,noun,1
+1551,"granary, storehouse",general,noun,1
+1552,"preposition from, of, about, through",general,adverb,1
+1553,"measure of length, four fingers",general,noun,1
+1554,to spin yarn,actions,verb,1
+1555,all seven,numbers,numeral,1
+1556,"side, edge, hem",general,noun,1
+1557,"bushy, thick",body,adjective,1
+1558,"anew, again, from the beginning",time,adverb,1
+1559,"lower back, sacrum",body,noun,1
+1560,"anaesthetic, drug causing unconsciousness",general,noun,1
+1561,unfaithful,general,adjective,1
+1562,unfortunate,general,adjective,1
+1563,what is this,general,pronoun,1
+1564,"so much, to such extent",general,adverb,1
+1565,"there is, to be, copula",general,verb,1
+1566,"motley, striped, spotted",general,adjective,1
+1567,postposition,general,adverb,1
+1568,"four-cornered, pot with four handles",general,adjective,1
+1569,"from those, from them",general,pronoun,1
+1570,the chicks shouted from the plane tree,animals,verb,1
+1571,what shall I do,general,verb,1
+1572,"several, so many, so much",general,adjective,1
+1573,"cursed, unfortunate",general,adjective,1
+1574,toy horse,animals,noun,1
+1575,to light a lamp,actions,verb,1
+1576,"circle, wheel, spinning wheel",general,noun,1
+1577,given for safekeeping,general,adjective,1
+1578,"missing, lost without trace",general,adjective,1
+1579,"to tear, to rip apart",actions,verb,1
+1580,he came out of the gate,actions,verb,1
+1581,to put out a lamp,actions,verb,1
+1582,"adras, handmade silk fabric",general,noun,1
+1583,I will grease the shoes,actions,verb,1
+1584,"mean, vile, stingy",general,adjective,1
+1585,"paw, hand",body,noun,1
+1586,lamp,general,noun,1
+1587,"how many, however much",general,adverb,1
+1588,to hide,actions,verb,1
+1589,"from that, after that, therefore",general,adverb,1
+1590,to raise dust,actions,verb,1
+1591,sieve with large holes,general,noun,1
+1592,past tense prefix,general,verb,1
+1593,"some, some people",general,pronoun,1
+1594,suffix of relative adjectives,general,noun,1
+1595,"things, property",general,noun,1
+1596,"first, beginning, at first",time,adjective,1
+1597,water lapping shore,nature,noun,1
+1598,demonstrative shortened form,general,pronoun,1
+1599,height,general,noun,1
+1600,"little child, baby",family,noun,1
+1601,vessel for water washing hands,general,noun,1
+1602,to clap hands,actions,verb,1
+1603,"things, belongings",general,noun,1
+1604,he went out of the house,actions,verb,1
+1605,"high, tall, loud",general,adjective,1
+1606,the handle of my mother's spinning wheel broke,general,verb,1
+1607,henbane,nature,noun,1
+1608,whose,general,pronoun,1
+1609,to sleep,actions,verb,1
+1610,"city, town",general,noun,1
+1611,go!,actions,verb,1
+1612,"Fatiha, prayer",general,noun,1
+1613,he cooked his food,actions,verb,1
+1614,to write,actions,verb,1
+1615,I will eat you,general,verb,1
+1616,healthy,body,adjective,1
+1617,to enter,actions,verb,1
+1618,doctor,general,noun,1
+1619,to consult,actions,verb,1
+1620,we are three,general,verb,1
+1621,late,time,adverb,1
+1622,to sew,actions,verb,1
+1623,"false, lie",general,noun,1
+1624,is,general,verb,1
+1625,he said,actions,verb,1
+1626,"oven, hearth",general,noun,1
+1627,"wedding, marriage",family,noun,1
+1628,"word, talk",general,noun,1
+1629,you go there,actions,verb,1
+1630,inside,general,adverb,1
+1631,for us,general,adverb,1
+1632,"to take away, to carry",actions,verb,1
+1633,to put,actions,verb,1
+1634,"lap, hem",general,noun,1
+1635,"wedding feast, celebration",family,noun,1
+1636,"to, towards",general,adverb,1
+1637,"girl, daughter",family,noun,1
+1638,to sit,actions,verb,1
+1639,cemetery,general,noun,1
+1640,"big, elder",general,adjective,1
+1641,condition,general,noun,1
+1642,pleasant,general,adjective,1
+1643,"steppe, field",nature,noun,1
+1644,"to him, to",general,adverb,1
+1645,old woman,family,noun,1
+1646,to believe,actions,verb,1
+1647,place,general,noun,1
+1648,river bank,nature,noun,1
+1649,autumn,time,noun,1
+1650,"to get up, to rise",actions,verb,1
+1651,to tie,actions,verb,1
+1652,"much, many",general,adverb,1
+1653,"well, okay",general,adverb,1
+1654,"to agree, to decide",actions,verb,1
+1655,will please,actions,verb,1
+1656,"to hit, to beat",actions,verb,1
+1657,"dish, food",food,noun,1
+1658,to put on,actions,verb,1
+1659,"strong, firm",general,adjective,1
+1660,"hey, oh",general,adverb,1
+1661,to buy,actions,verb,1
+1662,"advice, council",general,noun,1
+1663,to cover,actions,verb,1
+1664,"worm, caterpillar",animals,noun,1
+1665,midnight,time,noun,1
+1666,to dry,actions,verb,1
+1667,raisin,food,noun,1
+1668,"truly, really",general,adverb,1
+1669,"under, bottom",general,adverb,1
+1670,"load, pack",general,noun,1
+1671,to tell,actions,verb,1
+1672,"dry, dried",general,adjective,1
+1673,any,general,adverb,1
+1674,to garden,actions,verb,1
+1675,"full, satisfied",general,adjective,1
+1676,girls,family,noun,1
+1677,"deceitful, false",general,adjective,1
+1678,"chest, box",general,noun,1
+1679,"agreement, decision",general,noun,1
+1680,with each other,general,adverb,1
+1681,"to go out, to leave",actions,verb,1
+1682,to say,actions,verb,1
+1683,"to show, to look",actions,verb,1
+1684,"any, no one",general,pronoun,1
+1685,to build house,actions,verb,1
+1686,to bring,actions,verb,1
+1687,to call,actions,verb,1
+1688,"one, some",general,pronoun,1
+1689,to argue,actions,verb,1
+1690,letter,general,noun,1
+1691,"to stay, to remain",actions,verb,1
+1692,those two girls,family,noun,1
+1693,there is not,general,verb,1
+1694,"sack, bag",general,noun,1
+1695,money,general,noun,1
+1696,"girl, woman",family,noun,1
+1697,"middle, in the middle",general,adverb,1
+1698,"king, ruler",general,noun,1
+1699,what are you doing,general,verb,1
+1700,felt,general,noun,1
+1701,day labour,actions,noun,1
+1702,"deception, fraud",general,noun,1
+1703,take!,actions,verb,1
+1704,to stand up,actions,verb,1
+1705,"show, spectacle",general,noun,1
+1706,"sad, upset",general,adjective,1
+1707,to load,actions,verb,1
+1708,"to cook, to prepare",actions,verb,1
+1709,wound,body,noun,1
+1710,"to reach, to arrive",actions,verb,1
+1711,he put behind belt,actions,verb,1
+1712,"to order, to command",actions,verb,1
+1713,there was not,general,verb,1
+1714,"dawn, morning",time,noun,1
+1715,"to become, to come",general,verb,1
+1716,"man, person",general,noun,1
+1717,"to put, to place",actions,verb,1
+1718,to ripen,nature,verb,1
+1719,"to run away, to flee",actions,verb,1
+1720,"also, too",general,adverb,1
+1721,"into, inside",general,adverb,1
+1722,to sell,actions,verb,1
+1723,what shall we do,general,verb,1
+1724,fisherman,general,noun,1
+1725,mullah,general,noun,1
+1726,why,general,adverb,1
+1727,to do day labour,actions,verb,1
+1728,I have,general,verb,1
+1729,on foot,general,adverb,1
+1730,"bank, side",nature,noun,1
+1731,to open,actions,verb,1
+1732,news,general,noun,1
+1733,person,general,noun,1
+1734,"going, leaving",actions,noun,1
+1735,what did you do,general,verb,1
+1736,"riding, mounted",general,adjective,1
+1737,"was, there was",general,verb,1
+1738,"poor, destitute",general,adjective,1
+1739,"to look, to see",actions,verb,1
+1740,"to pull, to drag",actions,verb,1
+1741,"beautiful, pretty",general,adjective,1
+1742,to see,actions,verb,1
+1743,you are forty,general,verb,1
+1744,"together, at once",general,adverb,1
+1745,"sea, river",nature,noun,1
+1746,"robber, bandit",general,noun,1

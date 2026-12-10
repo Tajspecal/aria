@@ -1,3 +1,9 @@
 from django.contrib import admin
 
-# Register your models here.
+from .models import Profile
+
+
+@admin.register(Profile)
+class ProfileAdmin(admin.ModelAdmin):
+    list_display = ('user', 'display_name', 'country_code', 'learning_language', 'updated_at')
+    search_fields = ('user__username', 'user__email', 'display_name')

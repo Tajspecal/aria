@@ -1,0 +1,9 @@
+<section class="card" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;padding:34px 20px;margin-top:12px;">
+  <img class="auth-emblem aria-logo-img" alt="Aria">
+  <span style="padding:4px 12px;border-radius:999px;background:var(--soft);color:#6c78ff;font-size:12px;font-weight:800">{{ ui.soon_badge }}</span>
+  <h1 style="margin:0;font-size:22px;font-weight:800">{{ active_tab_label }}</h1>
+  {% if active_tab == 'lessons' %}
+    <div style="padding:6px 12px;border-radius:11px;background:var(--paper);border:1px solid var(--line);font-size:12.5px;font-weight:800;color:var(--ink)">{{ current_course.localized_name }} ({{ current_course.iso }})</div>
+  {% endif %}
+  <p style="margin:0;font-size:13px;color:var(--muted);font-weight:600;max-width:280px">{{ ui.soon_hint }}</p>
+</section>

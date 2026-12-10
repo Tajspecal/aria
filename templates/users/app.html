@@ -1,19 +1,21 @@
 {% load static %}
 <!doctype html>
-<html lang="ru" dir="ltr">
+<html lang="{{ profile.ui_language }}" dir="{% if profile.ui_language == 'fa' %}rtl{% else %}ltr{% endif %}" data-theme="{{ profile.theme }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aria — Платформа 62 иранских языков</title>
+  <title>Aria — Профиль и Настройки</title>
   <link id="favicon-link" rel="icon" type="image/svg+xml" href="">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/profile.css' %}">
 </head>
-<body data-active-course="{{ active_course_iso }}">
+<body>
+  <div class="toast" id="toast" hidden>{% for message in messages %}{{ message }}{% endfor %}</div>
+
   <div class="app-shell">
-    <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
+    <!-- КОНТЕКСТНАЯ ВЕРХНЯЯ ПАНЕЛЬ -->
     <header class="topbar">
       <div class="topbar-row">
         <div class="brand-group">
@@ -21,104 +23,142 @@
           <span class="brand-name">Aria</span>
         </div>
 
-        <div class="stats-row">
+        <div class="topbar-right">
           <div class="stat-badge streak" title="Streak">
             <span>🔥</span>
-            <span id="streak-val">12</span>
+            <span id="streak-val">0</span>
           </div>
           <div class="stat-badge xp" title="XP">
             <span>⚡</span>
-            <span id="xp-val">1240 XP</span>
+            <span id="xp-val">0 XP</span>
           </div>
+
+          <!-- Шестигранная кнопка системных настроек программы (только на экране Профиль) -->
+          {% if active_tab == 'profile' and not settings_view %}
+          <a class="topbar-hex-btn" id="topbar-settings-btn" aria-label="Settings" title="{{ ui.settings_title }}" href="{% url 'app' %}?view=settings">
+            <svg class="topbar-hex-bg" viewBox="0 0 40 40">
+              <polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="var(--soft)" stroke="var(--xp-line)" stroke-width="1.6" stroke-linejoin="round"/>
+            </svg>
+            <svg class="topbar-hex-gear" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+          </a>
+          {% endif %}
         </div>
       </div>
 
-      <div class="topbar-row">
-        <!-- Селектор активного курса (62 языка) -->
+      <!-- 2-я строка шапки (Шугнанский + RU/TJ/EN/FA) — отображается ТОЛЬКО во вкладке «Уроки» -->
+      <div class="topbar-row" id="lessons-context-row" {% if active_tab != 'lessons' %}hidden{% endif %}>
         <button type="button" class="course-pill" id="course-toggle" aria-expanded="false">
-          <span class="course-iso" id="active-course-iso">sgh</span>
-          <span class="course-label" id="active-course-name">Шугнанский</span>
+          <span class="course-iso" id="active-course-iso">{{ active_course_iso }}</span>
+          <span class="course-label" id="active-course-name">{{ current_course.localized_name }}</span>
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex:none;opacity:.7">
             <path d="M6 9l6 6 6-6"/>
           </svg>
         </button>
 
-        <!-- Переключатель языка интерфейса RU / TJ / EN / FA -->
-        <div class="lang-seg" role="group" aria-label="Interface language">
-          <button type="button" data-lang="ru" aria-pressed="true">RU</button>
-          <button type="button" data-lang="tg" aria-pressed="false">TJ</button>
-          <button type="button" data-lang="en" aria-pressed="false">EN</button>
-          <button type="button" data-lang="fa" aria-pressed="false">FA</button>
-        </div>
+        <form class="lang-seg" role="group" aria-label="Interface language" method="post" action="{% url 'app' %}">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="set_ui_language">
+          <input type="hidden" name="return_view" value="lessons">
+          {% for language in ui_languages %}
+            <button type="submit" name="ui_language" value="{{ language.code }}" aria-pressed="{% if profile.ui_language == language.code %}true{% else %}false{% endif %}">{{ language.label }}</button>
+          {% endfor %}
+        </form>
       </div>
 
-      <!-- Выпадающий каталог 62 иранских языков -->
+      <!-- Выпадающий список активных языков (только для вкладки «Уроки») -->
       <div class="course-drawer" id="course-drawer" hidden>
-        <input type="text" class="course-search" id="course-search" placeholder="Поиск из 62 языков (sgh, yai, tgk, fas...)">
-        <div class="course-list" id="course-list"></div>
+        <div class="drawer-note">{{ ui.drawer_note }}</div>
+        <div class="course-list">
+          {% for language in learning_languages %}
+            <form method="post" action="{% url 'app' %}">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="select_course">
+              <input type="hidden" name="learning_language" value="{{ language.iso }}">
+              <input type="hidden" name="return_view" value="lessons">
+              <button type="submit" class="course-item {% if language.iso == active_course_iso %}active{% endif %}" data-pick-course="{{ language.iso }}">
+                <span class="course-item-main">
+                  <span class="course-iso">{{ language.iso }}</span>
+                  <span>
+                    <span class="course-item-title">{{ language.localized_name }}</span>
+                    <span class="course-item-sub">{{ language.native }}</span>
+                  </span>
+                </span>
+                {% if language.iso == active_course_iso %}<span class="course-current-mark">✓</span>{% endif %}
+              </button>
+            </form>
+          {% endfor %}
+        </div>
       </div>
     </header>
 
-    <!-- ЦЕНТРАЛЬНАЯ ОБЛАСТЬ (МИНИМАЛИСТИЧНАЯ КАРТОЧКА-ЗАГЛУШКА РАЗДЕЛА) -->
-    <main class="main-stage" id="main-stage"></main>
+    <!-- ЦЕНТРАЛЬНАЯ ОБЛАСТЬ -->
+    <main class="main-stage" id="main-stage">
+      {% if active_tab == 'profile' %}
+        {% if settings_view %}
+          {% include 'users/partials/profile_settings.html' %}
+        {% else %}
+          {% include 'users/partials/profile_main.html' %}
+        {% endif %}
+      {% else %}
+        {% include 'users/partials/placeholder.html' %}
+      {% endif %}
+    </main>
 
     <!-- НИЖНЯЯ НАВИГАЦИОННАЯ ПАНЕЛЬ (5 ВКЛАДОК) -->
     <nav class="bottom-nav" aria-label="Bottom navigation">
       <div class="bnav-grid">
-        <!-- 1. Уроки -->
-        <button type="button" class="bnav-btn" data-tab="lessons">
+        <a class="bnav-btn {% if active_tab == 'lessons' %}active{% endif %}" href="{% url 'app' %}?tab=lessons">
           <span class="bnav-pill">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
             </svg>
           </span>
-          <span class="bnav-text" data-i="tab_lessons">Уроки</span>
-        </button>
+          <span class="bnav-text">{{ ui.tab_lessons }}</span>
+        </a>
 
-        <!-- 2. Игры -->
-        <button type="button" class="bnav-btn" data-tab="games">
+        <a class="bnav-btn {% if active_tab == 'games' %}active{% endif %}" href="{% url 'app' %}?tab=games">
           <span class="bnav-pill">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>
           </span>
-          <span class="bnav-text" data-i="tab_games">Игры</span>
-        </button>
+          <span class="bnav-text">{{ ui.tab_games }}</span>
+        </a>
 
-        <!-- 3. Словарь (Центральная выделенная вкладка) -->
-        <button type="button" class="bnav-btn center-tab active" data-tab="dictionary">
+        <a class="bnav-btn center-tab {% if active_tab == 'dictionary' %}active{% endif %}" href="{% url 'app' %}?tab=dictionary">
           <span class="bnav-pill">
             <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
             </svg>
           </span>
-          <span class="bnav-text" data-i="tab_dictionary">Словарь</span>
-        </button>
+          <span class="bnav-text">{{ ui.tab_dictionary }}</span>
+        </a>
 
-        <!-- 4. Чаты -->
-        <button type="button" class="bnav-btn" data-tab="chats">
+        <a class="bnav-btn {% if active_tab == 'chats' %}active{% endif %}" href="{% url 'app' %}?tab=chats">
           <span class="bnav-pill">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
             </svg>
           </span>
-          <span class="bnav-text" data-i="tab_chats">Чаты</span>
-        </button>
+          <span class="bnav-text">{{ ui.tab_chats }}</span>
+        </a>
 
-        <!-- 5. Профиль -->
-        <button type="button" class="bnav-btn" data-tab="profile">
+        <a class="bnav-btn {% if active_tab == 'profile' %}active{% endif %}" href="{% url 'app' %}">
           <span class="bnav-pill">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
             </svg>
           </span>
-          <span class="bnav-text" data-i="tab_profile">Профиль</span>
-        </button>
+          <span class="bnav-text">{{ ui.tab_profile }}</span>
+        </a>
       </div>
     </nav>
   </div>
 
-  <script src="{% static 'js/app.js' %}"></script>
+  <script defer src="{% static 'js/profile.js' %}"></script>
 </body>
 </html>

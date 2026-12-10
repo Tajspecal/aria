@@ -1,0 +1,215 @@
+<div class="settings-header">
+  <a class="back-btn" href="{% url 'app' %}" aria-label="Back">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+    </svg>
+  </a>
+  <h1 class="settings-title">{{ ui.settings_title }}</h1>
+</div>
+
+<section class="settings-group-card">
+  <h2 class="settings-section-title">{{ ui.sec_security }}</h2>
+  <button type="button" class="settings-row clickable" data-open-modal="password-modal">
+    <span class="settings-row-left">
+      <span class="settings-icon">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+        </svg>
+      </span>
+      <span>
+        <span class="settings-row-title">{{ ui.row_change_pass }}</span>
+        <span class="settings-row-sub">{{ ui.row_pass_sub }}</span>
+      </span>
+    </span>
+    <svg class="chevron-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+    </svg>
+  </button>
+
+  <form method="post" action="{% url 'app' %}" class="settings-row">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="toggle_preference">
+    <input type="hidden" name="preference" value="public_profile">
+    <input type="hidden" name="return_view" value="settings">
+    <span class="settings-row-left">
+      <span class="settings-icon">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+        </svg>
+      </span>
+      <span>
+        <span class="settings-row-title">{{ ui.row_privacy }}</span>
+        <span class="settings-row-sub">{{ ui.row_privacy_sub }}</span>
+      </span>
+    </span>
+    <button type="submit" class="toggle-switch {% if profile.public_profile %}on{% endif %}" aria-pressed="{{ profile.public_profile|yesno:'true,false' }}">
+      <span class="toggle-knob"></span>
+    </button>
+  </form>
+
+  <div class="settings-row">
+    <span class="settings-row-left">
+      <span class="settings-icon">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+        </svg>
+      </span>
+      <span>
+        <span class="settings-row-title">{{ ui.row_sessions }}</span>
+        <span class="settings-row-sub">{{ ui.row_sessions_sub }}</span>
+      </span>
+    </span>
+  </div>
+</section>
+
+<section class="settings-group-card">
+  <h2 class="settings-section-title">{{ ui.sec_learning }}</h2>
+  {% for setting in learning_settings %}
+    <form method="post" action="{% url 'app' %}" class="settings-row">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="toggle_preference">
+      <input type="hidden" name="preference" value="{{ setting.field }}">
+      <input type="hidden" name="return_view" value="settings">
+      <span class="settings-row-left">
+        <span class="settings-icon">
+          {% if setting.field == 'auto_play_audio' %}
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          {% elif setting.field == 'sound_effects' %}
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+            </svg>
+          {% else %}
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+            </svg>
+          {% endif %}
+        </span>
+        <span>
+          <span class="settings-row-title">{{ setting.title }}</span>
+          <span class="settings-row-sub">{{ setting.description }}</span>
+        </span>
+      </span>
+      <button type="submit" class="toggle-switch {% if setting.enabled %}on{% endif %}" aria-pressed="{{ setting.enabled|yesno:'true,false' }}">
+        <span class="toggle-knob"></span>
+      </button>
+    </form>
+  {% endfor %}
+</section>
+
+<section class="settings-group-card">
+  <h2 class="settings-section-title">{{ ui.sec_appearance }}</h2>
+  <div class="settings-row">
+    <span class="settings-row-left">
+      <span class="settings-icon">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+        </svg>
+      </span>
+      <span>
+        <span class="settings-row-title">{{ ui.row_theme }}</span>
+        <span class="settings-row-sub">{% if profile.theme == 'dark' %}{{ ui.theme_dark }}{% else %}{{ ui.theme_light }}{% endif %}</span>
+      </span>
+    </span>
+    <div class="theme-seg" role="group" aria-label="Theme">
+      {% for theme in theme_options %}
+        <form method="post" action="{% url 'app' %}">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="set_theme">
+          <input type="hidden" name="theme" value="{{ theme.value }}">
+          <input type="hidden" name="return_view" value="settings">
+          <button type="submit" class="{% if profile.theme == theme.value %}active{% endif %}">{{ theme.icon }} {{ theme.label }}</button>
+        </form>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="settings-row" style="border-bottom:0;padding-bottom:8px;">
+    <span class="settings-row-left">
+      <span class="settings-icon">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/>
+        </svg>
+      </span>
+      <span>
+        <span class="settings-row-title">{{ ui.row_ui_lang }}</span>
+        <span class="settings-row-sub">{{ ui.row_ui_lang_sub }}</span>
+      </span>
+    </span>
+  </div>
+  <div class="lang-grid-4">
+    {% for language in ui_languages %}
+      <form method="post" action="{% url 'app' %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="set_ui_language">
+        <input type="hidden" name="ui_language" value="{{ language.code }}">
+        <input type="hidden" name="return_view" value="settings">
+        <button type="submit" class="lang-choice-btn {% if profile.ui_language == language.code %}active{% endif %}">{{ language.label }}</button>
+      </form>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="settings-group-card">
+  <h2 class="settings-section-title">{{ ui.sec_system }}</h2>
+  <a class="settings-row clickable" href="{% url 'profile_export' %}">
+    <span class="settings-row-left">
+      <span class="settings-icon">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+        </svg>
+      </span>
+      <span><span class="settings-row-title">{{ ui.row_export }}</span><span class="settings-row-sub">{{ ui.row_export_sub }}</span></span>
+    </span>
+  </a>
+  <button type="button" class="settings-row clickable" id="clear-cache-row" data-toast="{{ ui.cache_cleared_msg }}">
+    <span class="settings-row-left">
+      <span class="settings-icon">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+        </svg>
+      </span>
+      <span><span class="settings-row-title">{{ ui.row_cache }}</span><span class="settings-row-sub">{{ ui.row_cache_sub }}</span></span>
+    </span>
+  </button>
+  <div class="settings-row">
+    <span class="settings-row-left">
+      <span class="settings-icon">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </span>
+      <span><span class="settings-row-title">{{ ui.row_about }}</span><span class="settings-row-sub">{{ ui.row_about_sub }}</span></span>
+    </span>
+  </div>
+</section>
+
+<form method="post" action="{% url 'logout' %}">
+  {% csrf_token %}
+  <button type="submit" class="btn-danger">
+    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+    </svg>
+    <span>{{ ui.logout_btn }}</span>
+  </button>
+</form>
+
+<div class="modal-backdrop" id="password-modal" hidden>
+  <div class="modal-sheet" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2 class="modal-title">{{ ui.pass_modal_title }}</h2>
+      <button type="button" class="modal-close" data-close-modal aria-label="Close">✕</button>
+    </div>
+    <form class="form-stack" id="password-form" method="post" action="{% url 'password_change' %}" data-success-message="{{ ui.pass_changed_msg }}" data-error-fallback="{{ ui.password_change_failed }}">
+      {% csrf_token %}
+      <div class="error-box" id="password-error" hidden></div>
+      <input type="password" class="text-input" name="current_password" placeholder="{{ ui.curr_pass_ph }}" required autocomplete="current-password">
+      <input type="password" class="text-input" name="new_password" placeholder="{{ ui.new_pass_ph }}" required autocomplete="new-password">
+      <input type="password" class="text-input" name="confirm_password" placeholder="{{ ui.conf_pass_ph }}" required autocomplete="new-password">
+      <button type="submit" class="btn-primary">{{ ui.save_btn }}</button>
+    </form>
+  </div>
+</div>

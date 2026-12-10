@@ -1,0 +1,159 @@
+<section class="profile-hero" style="background:{{ profile_theme }}">
+  <button type="button" class="hero-edit-btn" data-open-modal="profile-edit-modal" aria-label="Edit profile" title="{{ ui.edit_title }}">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+    </svg>
+  </button>
+  <div class="hero-avatar">{{ profile_initial }}</div>
+  <h1 class="hero-name">{{ profile.display_name|default:request.user.username }}</h1>
+  <div class="hero-subline">@{{ request.user.username }} • {{ ui.level_line }}</div>
+  {% if profile_country.code != 'NONE' %}
+    <div class="hero-country"><span>{{ profile_country.flag }}</span><span>{{ profile_country.localized_name }}</span></div>
+  {% endif %}
+  {% if profile.bio %}<p class="hero-bio">{{ profile.bio }}</p>{% endif %}
+  <div class="hero-social-row">
+    <button type="button" class="hero-social-btn" data-open-modal="social-modal">
+      <strong>0</strong><span>{{ ui.followers_word }}</span>
+    </button>
+    <span class="hero-social-dot">•</span>
+    <button type="button" class="hero-social-btn" data-open-modal="social-modal">
+      <strong>0</strong><span>{{ ui.following_word }}</span>
+    </button>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head-row">
+    <h2 class="card-kicker">{{ ui.ach_kicker }}</h2>
+    <span class="card-counter-pill">{{ unlocked_achievement_count }} / {{ achievements|length }}</span>
+  </div>
+  <div class="ach-grid">
+    {% for achievement in achievements %}
+      <a class="ach-item {% if achievement.unlocked %}unlocked{% else %}locked{% endif %}" href="?tab=profile&achievement={{ achievement.id }}">
+        <span class="ach-medal">{{ achievement.icon }}</span>
+        <span class="ach-name">{{ achievement.localized_title }}</span>
+      </a>
+    {% endfor %}
+  </div>
+  {% if active_achievement %}
+    <div class="ach-detail-bar">
+      <div class="ach-detail-info">
+        <div class="ach-detail-title">{{ active_achievement.icon }} {{ active_achievement.localized_title }}</div>
+        <div class="ach-detail-desc">{{ active_achievement.localized_desc }}</div>
+      </div>
+      <span class="ach-detail-status {% if active_achievement.unlocked %}done{% else %}prog{% endif %}">
+        {% if active_achievement.unlocked %}{{ ui.ach_unlocked }}{% else %}{{ active_achievement.progress }}{% endif %}
+      </span>
+    </div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-head-row"><h2 class="card-kicker">{{ ui.streak_kicker }}</h2></div>
+  <div class="streak-hero">
+    <span class="streak-caption">{{ ui.streak_current }}</span>
+    <div class="streak-main"><span class="streak-hex">🔥</span><span>{{ ui.streak_days }}</span></div>
+  </div>
+  <div class="week-row">
+    {% for day in ui.days %}
+      <div class="day-col">
+        <div class="day-node"></div>
+        <span class="day-label">{{ day }}</span>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="streak-footer">
+    <span class="streak-best-label">{{ ui.streak_best }}</span>
+    <span class="streak-best-val">⚡ {{ ui.streak_days }}</span>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head-row"><h2 class="card-kicker">{{ ui.courses_kicker }}</h2></div>
+  <div class="lang-prog-list">
+    {% for language in learning_languages %}
+      <form method="post" action="{% url 'app' %}" class="lang-prog-form {% if forloop.counter > 3 %}extra-language{% endif %}" {% if forloop.counter > 3 %}hidden{% endif %}>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="select_course">
+        <input type="hidden" name="learning_language" value="{{ language.iso }}">
+        <input type="hidden" name="return_view" value="lessons">
+        <button type="submit" class="lang-prog-item {% if language.iso == active_course_iso %}is-active{% endif %}">
+          <div class="lang-prog-badge">{{ language.iso }}</div>
+          <div class="lang-prog-body">
+            <div class="lang-prog-top">
+              <span class="lang-prog-name">{{ language.localized_name }}</span>
+              <span class="lang-prog-native">{{ language.native }}</span>
+            </div>
+            <div class="lang-prog-bar-row">
+              <div class="progress-track"><div class="progress-fill" style="width:4%"></div></div>
+              <span class="lang-prog-pct">{{ language.progress }}%</span>
+            </div>
+          </div>
+        </button>
+      </form>
+    {% endfor %}
+  </div>
+  {% if learning_languages|length > 3 %}
+    <button type="button" class="card-more-btn" id="toggle-langs-btn" aria-expanded="false" data-show-all="{{ ui.show_all }}" data-show-less="{{ ui.show_less }}">{{ ui.show_all }}</button>
+  {% endif %}
+</section>
+
+<div class="modal-backdrop" id="profile-edit-modal" {% if profile_form.errors %}{% else %}hidden{% endif %}>
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="profile-edit-title">
+    <div class="modal-head">
+      <h2 class="modal-title" id="profile-edit-title">{{ ui.edit_title }}</h2>
+      <button type="button" class="modal-close" data-close-modal aria-label="Close">✕</button>
+    </div>
+    <div class="field-group">
+      <span class="field-label">{{ ui.profile_color }}</span>
+      <div class="swatch-group">
+        {% for theme in profile_themes %}
+          <label class="swatch-btn {% if profile_form.theme_idx.value|stringformat:'i' == forloop.counter0|stringformat:'i' %}active{% endif %}" style="background:{{ theme }}">
+            <input type="radio" name="theme_idx" value="{{ forloop.counter0 }}" form="profile-edit-form" {% if profile_form.theme_idx.value|stringformat:'i' == forloop.counter0|stringformat:'i' %}checked{% endif %} aria-label="Color {{ forloop.counter }}">
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+    <form class="form-stack" id="profile-edit-form" method="post" action="{% url 'app' %}">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="edit_profile">
+      <input type="hidden" name="return_view" value="main">
+      {% if profile_form.non_field_errors %}<div class="error-box">{{ profile_form.non_field_errors }}</div>{% endif %}
+      <div class="field-group">
+        <label class="field-label" for="display-name-input">{{ ui.name_label }}</label>
+        <input type="text" id="display-name-input" name="display_name" class="text-input" maxlength="40" value="{{ profile_form.display_name.value|default:'' }}">
+        {% for error in profile_form.display_name.errors %}<div class="error-box">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="country-select">{{ ui.country_label }}</label>
+        <select id="country-select" name="country_code" class="select-input">
+          {% for country in countries %}
+            <option value="{{ country.code }}" {% if profile_form.country_code.value == country.code %}selected{% endif %}>{{ country.flag }} {{ country.localized_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="bio-input">
+          <span>{{ ui.bio_label }}</span><span style="color:var(--muted);font-weight:600" id="bio-count">{{ profile_form.bio.value|length|default:0 }}/160</span>
+        </label>
+        <textarea id="bio-input" name="bio" class="bio-area" maxlength="160" placeholder="{{ ui.bio_ph }}">{{ profile_form.bio.value|default:'' }}</textarea>
+        {% for error in profile_form.bio.errors %}<div class="error-box">{{ error }}</div>{% endfor %}
+      </div>
+      <button type="submit" class="btn-primary">{{ ui.save_btn }}</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="social-modal" hidden>
+  <div class="modal-sheet" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2 class="modal-title">@{{ request.user.username }}</h2>
+      <button type="button" class="modal-close" data-close-modal aria-label="Close">✕</button>
+    </div>
+    <div class="social-tabs">
+      <span class="social-tab active">0 {{ ui.followers_word }}</span>
+      <span class="social-tab">0 {{ ui.following_word }}</span>
+    </div>
+    <div class="user-list"><p class="settings-row-sub">{{ ui.social_empty }}</p></div>
+  </div>
+</div>

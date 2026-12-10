@@ -1,7 +1,17 @@
 from django.contrib.auth.views import LogoutView
 from django.urls import path
 
-from .views import app_view, forgot_view, learn_view, login_view, register_view, welcome
+from .views import (
+    app_view,
+    forgot_view,
+    learn_view,
+    login_view,
+    password_change_view,
+    profile_export_view,
+    profile_update_view,
+    register_view,
+    welcome,
+)
 
 urlpatterns = [
     path('', welcome, name='welcome'),
@@ -11,4 +21,7 @@ urlpatterns = [
     path('logout/', LogoutView.as_view(), name='logout'),
     path('learn/', learn_view, name='learn'),
     path('app/', app_view, name='app'),
+    path('profile/update/', profile_update_view, name='profile_update'),
+    path('profile/password/', password_change_view, name='password_change'),
+    path('profile/export/', profile_export_view, name='profile_export'),
 ]

@@ -1,0 +1,188 @@
+{% load static %}
+<!doctype html>
+<html lang="ru" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Aria — Изучение памирских и иранских языков</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+</head>
+<body>
+<main class="app">
+  <!-- Верхняя навигация (на внутренних экранах) -->
+  <header class="top" id="topbar" hidden>
+    <button class="iconbtn" id="back" aria-label="Back">←</button>
+    <span class="brandmini"><img class="aria-logo-img" alt="Aria">Aria</span>
+  </header>
+
+  <!-- Пошаговый прогресс регистрации (1: Регистрация -> 2: Язык -> 3: Готово / Переход в приложение) -->
+  <div class="stepper" id="stepper" hidden aria-label="Progress">
+    <div class="st" data-step="0"><span class="dot"></span><small data-i="step_reg"></small></div>
+    <div class="bar"><i></i></div>
+    <div class="st" data-step="1"><span class="dot"></span><small data-i="step_lang"></small></div>
+    <div class="bar"><i></i></div>
+    <div class="st" data-step="2"><span class="dot"></span><small data-i="step_done"></small></div>
+  </div>
+
+  <!-- 1. WELCOME SCREEN -->
+  <section class="screen{% if screen == 'welcome' %} active{% endif %}" data-screen="welcome" style="padding:0;gap:0">
+    <div class="hero">
+      <img class="hero-logo aria-logo-img" alt="Aria">
+      <h1>Aria</h1>
+      <div class="seg" role="group" data-i-aria="lang_label">
+        <button type="button" data-lang="ru" aria-pressed="true">RU</button>
+        <button type="button" data-lang="tg" aria-pressed="false">TJ</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        <button type="button" data-lang="fa" aria-pressed="false">FA</button>
+      </div>
+    </div>
+    <div class="welcome-body">
+      <div class="panel">
+        <button class="btn" data-go="login" data-i="login"></button>
+        <button class="btn ghost" data-go="register" data-i="register"></button>
+        <button class="linkbtn" data-go="forgot" data-i="forgot"></button>
+        <div class="divider"><span data-i="or_word"></span></div>
+        <div class="social">{% include 'users/_google_button.html' %}</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. LOGIN SCREEN -->
+  <section class="screen{% if screen == 'login' %} active{% endif %}" data-screen="login">
+    <h2 class="ttl" data-i="login_title"></h2>
+    <div class="panel">
+      <form id="login-form" method="post" action="{% url 'login' %}" style="display:flex;flex-direction:column;gap:16px">
+        {% csrf_token %}
+        {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
+        <div class="field">
+          <label for="l-user" data-i="login_id"></label>
+          <input class="input" id="l-user" name="login_id" autocomplete="username" required value="{{ request.POST.login_id|default:'' }}">
+        </div>
+        <div class="field">
+          <label for="l-pass" data-i="password"></label>
+          <div class="pw">
+            <input class="input" id="l-pass" name="password" type="password" autocomplete="current-password" required>
+            <button type="button" data-toggle="l-pass"></button>
+          </div>
+        </div>
+        <p class="err" id="l-err"{% if not error %} hidden{% endif %}>{% if error %}{{ error }}{% endif %}</p>
+        <button class="btn" type="submit" data-i="next_btn"></button>
+      </form>
+    </div>
+    <div class="divider"><span data-i="or_word"></span></div>
+    <div class="social">{% include 'users/_google_button.html' %}</div>
+  </section>
+
+  <!-- 3. REGISTER SCREEN (Step 1) -->
+  <section class="screen{% if screen == 'register' %} active{% endif %}" data-screen="register">
+    <h2 class="ttl" data-i="register_title"></h2>
+    <div class="panel">
+      <form id="reg-form" method="post" action="{% url 'register' %}" style="display:flex;flex-direction:column;gap:16px">
+        {% csrf_token %}
+        <div class="field">
+          <label for="r-user" data-i="username"></label>
+          <input class="input" id="r-user" name="username" autocomplete="username" required value="{{ form.username.value|default:'' }}">
+        </div>
+        <div class="field">
+          <label for="r-email" data-i="email"></label>
+          <input class="input" id="r-email" name="email" type="email" autocomplete="email" required value="{{ form.email.value|default:'' }}">
+        </div>
+        <div class="field">
+          <label for="r-pass" data-i="password"></label>
+          <div class="pw">
+            <input class="input" id="r-pass" name="password1" type="password" autocomplete="new-password" required>
+            <button type="button" data-toggle="r-pass"></button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="r-pass2" data-i="password_repeat"></label>
+          <input class="input" id="r-pass2" name="password2" type="password" autocomplete="new-password" required>
+        </div>
+        {% if form.errors %}
+        <p class="err" id="r-err">
+          {% for field in form %}
+            {% for error in field.errors %}{{ error }}<br>{% endfor %}
+          {% endfor %}
+          {% for error in form.non_field_errors %}{{ error }}<br>{% endfor %}
+        </p>
+        {% else %}
+        <p class="err" id="r-err" hidden></p>
+        {% endif %}
+        <button class="btn" type="submit" data-i="next_btn"></button>
+      </form>
+    </div>
+    <div class="divider"><span data-i="or_word"></span></div>
+    <div class="social">{% include 'users/_google_button.html' %}</div>
+  </section>
+
+  <!-- 4. FORGOT PASSWORD SCREEN -->
+  <section class="screen{% if screen == 'forgot' %} active{% endif %}" data-screen="forgot">
+    <h2 class="ttl" data-i="forgot_title"></h2>
+    <div class="panel">
+      <form id="forgot-form" method="post" action="{% url 'forgot' %}" style="display:flex;flex-direction:column;gap:16px">
+        {% csrf_token %}
+        <div class="field">
+          <label for="f-email" data-i="email"></label>
+          <input class="input" id="f-email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <p class="err" id="f-err" hidden></p>
+        <button class="btn" type="submit" data-i="send_link"></button>
+      </form>
+      <p class="ok" id="f-ok"{% if not sent %} hidden{% endif %} data-i="sent_msg"></p>
+    </div>
+  </section>
+
+  <!-- 5. TARGET LANGUAGE & COUNTRY SCREEN (Step 2) -->
+  <section class="screen{% if screen == 'learn' %} active{% endif %}" data-screen="learn">
+    <h2 class="ttl" data-i="learn_title"></h2>
+    <form id="learn-form" method="post" action="{% url 'learn' %}" style="display:flex;flex-direction:column;gap:16px">
+      {% csrf_token %}
+    <div class="panel">
+      <div class="field">
+        <label for="learn-lang" data-i="learn_lang"></label>
+        <select class="input" id="learn-lang" name="language"></select>
+      </div>
+      <div class="field">
+        <label for="country" data-i="country"></label>
+        <select class="input" id="country" name="country"></select>
+      </div>
+    </div>
+    <p class="err" id="learn-err"{% if not error %} hidden{% endif %}>{% if error %}{{ error }}{% endif %}</p>
+    <div class="roundrow">
+      <button class="round" id="learn-next" type="submit" aria-label="Done">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12.5l4.5 4.5L19 7.5" />
+        </svg>
+      </button>
+    </div>
+    </form>
+  </section>
+
+  <!-- 6. LOADING & HANDOFF TO EXTERNAL APP (Step 3) -->
+  <section class="screen loading" data-screen="loading">
+    <img class="aria-logo-img" alt="Aria">
+    <h2 id="load-title"></h2>
+    <p class="msg" id="load-msg" aria-live="polite"></p>
+    <div class="loadbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <i id="load-fill"></i>
+    </div>
+    <span class="loadpct" id="load-pct">0%</span>
+
+    <!-- Финальная карточка передачи в отдельное приложение -->
+    <div class="handoff-card" id="handoff-card" hidden>
+      <div class="handoff-badge" id="handoff-badge"></div>
+      <div style="font-size:14px;color:var(--ink-2);font-weight:600" id="handoff-desc"></div>
+      <pre class="payload-box" id="handoff-payload"></pre>
+      <button type="button" class="btn ghost" style="height:46px;font-size:14px" data-go="welcome" id="restart-btn"></button>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="{% static 'js/auth.js' %}"></script>
+</body>
+</html>

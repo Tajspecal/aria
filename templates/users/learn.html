@@ -1,0 +1,42 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aria — выбор языка</title>
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <a class="iconbtn" href="{% url 'welcome' %}" aria-label="Назад">←</a>
+    <span class="brandmini"><span class="brandmark">A</span><span>Aria</span></span>
+  </header>
+  <section class="screen active">
+    <h2 class="ttl">Какой язык хотите изучать?</h2>
+    <form method="post" class="panel">
+      {% csrf_token %}
+      <div class="field">
+        <label for="language">Язык</label>
+        <select class="input" id="language" name="language">
+          {% for code, name in languages %}
+          <option value="{{ code }}" {% if code == selected_language %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="country">Ваша страна</label>
+        <select class="input" id="country" name="country">
+          {% for code, name in countries %}
+          <option value="{{ code }}" {% if code == selected_country %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% if error %}<p class="err">{{ error }}</p>{% endif %}
+      <button class="btn" type="submit">Продолжить</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>

@@ -5,6 +5,7 @@ from django.contrib.auth import authenticate, login, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.contrib.auth.models import User
+from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.http import Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import redirect, render
@@ -13,13 +14,42 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from .chat_data import CHAT_FOLDERS, get_chat_page_data
+from chats.models import ChannelComment, MessageRequest
+
+from .chat_data import CHANNEL_DEMOS, CHAT_FOLDERS, get_chat_page_data
 from .forms import RegistrationForm
-from .models import Profile, ProfileFollow
+from .models import (
+    ChannelSubscription,
+    Profile,
+    ProfileBlock,
+    ProfileFollow,
+    ProfileReport,
+)
 from .profile_data import ACHIEVEMENTS, ACTIVE_LANGUAGES, COUNTRIES, PROFILE_THEMES
 from .profile_forms import ProfileEditForm, ProfileUpdateForm
 from .presence import PRESENCE_WINDOW, is_online
 from .translations import UI_TEXT, get_ui_text
+
+
+def _social_profile_row(user, following_ids):
+    person_profile = getattr(user, 'profile', None)
+    if person_profile is None or not person_profile.public_profile:
+        return None
+
+    name = (
+        person_profile.display_name
+        or user.get_full_name()
+        or user.username
+    )
+    return {
+        'user_id': user.pk,
+        'name': name,
+        'username': user.username,
+        'country_code': person_profile.country_code,
+        'initial': name[:1].upper(),
+        'profile_url': f'{reverse("app")}?{urlencode({"tab": "chats", "profile": user.pk})}',
+        'is_following': user.pk in following_ids,
+    }
 
 
 def welcome(request):
@@ -267,6 +297,51 @@ def app_view(request):
     profile_theme = PROFILE_THEMES[
         profile.theme_idx if 0 <= profile.theme_idx < len(PROFILE_THEMES) else 0
     ]
+    followers = (
+        ProfileFollow.objects.filter(followed=request.user)
+        .select_related('follower', 'follower__profile')
+        .order_by('-created_at')
+    )
+    following = (
+        ProfileFollow.objects.filter(follower=request.user)
+        .select_related('followed', 'followed__profile')
+        .order_by('-created_at')
+    )
+    currently_following_ids = set(
+        following.values_list('followed_id', flat=True),
+    )
+    followers_list = []
+    for relation in followers:
+        person = _social_profile_row(relation.follower, currently_following_ids)
+        if person is not None:
+            followers_list.append(person)
+    following_list = []
+    for relation in following:
+        person = _social_profile_row(relation.followed, currently_following_ids)
+        if person is not None:
+            following_list.append(person)
+    subscribed_channel_ids = set(
+        ChannelSubscription.objects.filter(user=request.user).values_list(
+            'channel_id',
+            flat=True,
+        )
+    )
+    for channel in CHANNEL_DEMOS:
+        if channel['id'] not in subscribed_channel_ids:
+            continue
+        following_list.append({
+            'user_id': channel['id'],
+            'name': channel['name'],
+            'username': channel['handle'],
+            'initial': channel['initial'],
+            'avatar_style': channel['gradient'],
+            'subtitle': (
+                f'{ui["channel_profile_kind"]} · '
+                f'{channel["status"].get(profile.ui_language, channel["status"]["ru"])}'
+            ),
+            'channel_id': channel['id'],
+            'profile_url': f'{reverse("app")}?{urlencode({"tab": "chats", "folder": "channels", "chat": channel["id"]})}',
+        })
     viewed_profile = None
     requested_profile_id = request.GET.get('profile')
     if active_tab == 'chats' and requested_profile_id:
@@ -284,6 +359,15 @@ def app_view(request):
         ).first()
         if public_profile is None:
             raise Http404
+        if ProfileBlock.objects.filter(
+            blocker=public_profile.user,
+            blocked=request.user,
+        ).exists():
+            raise Http404
+        blocked_by_me = ProfileBlock.objects.filter(
+            blocker=request.user,
+            blocked=public_profile.user,
+        ).exists()
 
         public_country = next(
             (
@@ -314,6 +398,26 @@ def app_view(request):
             None,
         )
         public_achievements = achievements
+        public_followers = (
+            ProfileFollow.objects.filter(followed=public_profile.user)
+            .select_related('follower', 'follower__profile')
+            .order_by('-created_at')
+        )
+        public_following = (
+            ProfileFollow.objects.filter(follower=public_profile.user)
+            .select_related('followed', 'followed__profile')
+            .order_by('-created_at')
+        )
+        public_followers_list = []
+        for relation in public_followers:
+            person = _social_profile_row(relation.follower, currently_following_ids)
+            if person is not None:
+                public_followers_list.append(person)
+        public_following_list = []
+        for relation in public_following:
+            person = _social_profile_row(relation.followed, currently_following_ids)
+            if person is not None:
+                public_following_list.append(person)
         viewed_profile = {
             'user_id': public_profile.user_id,
             'name': public_name,
@@ -331,16 +435,28 @@ def app_view(request):
             'level': 1,
             'xp': 0,
             'streak': 0,
-            'followers_count': ProfileFollow.objects.filter(
-                followed=public_profile.user,
-            ).count(),
-            'following_count': ProfileFollow.objects.filter(
-                follower=public_profile.user,
-            ).count(),
-            'is_following': ProfileFollow.objects.filter(
-                follower=request.user,
-                followed=public_profile.user,
-            ).exists(),
+            'followers_count': len(public_followers_list),
+            'following_count': len(public_following_list),
+            'followers_list': public_followers_list,
+            'following_list': public_following_list,
+            'is_following': (
+                not blocked_by_me and ProfileFollow.objects.filter(
+                    follower=request.user,
+                    followed=public_profile.user,
+                ).exists()
+            ),
+            'blocked_by_me': blocked_by_me,
+            'report_reasons': [
+                {'value': reason, 'label': ui[f'profile_reason_{reason}']}
+                for reason in (
+                    'spam',
+                    'harassment',
+                    'hate_speech',
+                    'inappropriate_content',
+                    'impersonation',
+                    'other',
+                )
+            ],
             'achievements': public_achievements,
             'unlocked_achievement_count': sum(
                 achievement['unlocked'] for achievement in public_achievements
@@ -414,6 +530,126 @@ def app_view(request):
         chat_data['selected_chat']['profile_url'] = (
             f'{reverse("app")}?{urlencode(selected_profile_params)}'
         )
+    chat_info_view = False
+    comments_view = False
+    selected_post = None
+    channel_comments = []
+    selected_chat = chat_data['selected_chat']
+    if selected_chat and (
+        selected_chat.get('is_group')
+        or selected_chat.get('folder') == 'channels'
+    ):
+        info_folder = 'primary' if selected_chat.get('is_group') else 'channels'
+        detail_params = {
+            'tab': 'chats',
+            'folder': info_folder,
+            'chat': selected_chat['id'],
+        }
+        selected_chat['detail_url'] = (
+            f'{reverse("app")}?{urlencode(detail_params)}'
+        )
+        selected_chat['info_url'] = (
+            f'{reverse("app")}?{urlencode({**detail_params, "info": "1"})}'
+        )
+        chat_info_view = (
+            request.GET.get('info') == '1'
+            and not request.GET.get('comments')
+        )
+        if selected_chat.get('is_group'):
+            group_language = selected_chat['group_language']
+            selected_chat['language_label'] = (
+                ui['chat_group_language_general']
+                if group_language == 'general'
+                else next(
+                    (
+                        language['name'].get(
+                            profile.ui_language,
+                            language['name']['ru'],
+                        )
+                        for language in ACTIVE_LANGUAGES
+                        if language['iso'] == group_language
+                    ),
+                    group_language.upper(),
+                )
+            )
+            for member in selected_chat['group_members']:
+                if member['is_public'] and member['user_id'] != request.user.pk:
+                    member_params = {
+                        'tab': 'chats',
+                        'profile': member['user_id'],
+                    }
+                    member['profile_url'] = (
+                        f'{reverse("app")}?{urlencode(member_params)}'
+                    )
+        else:
+            selected_chat['messages'] = [
+                {
+                    **post,
+                    'comment_count': post['comments'] + ChannelComment.objects.filter(
+                        channel_id=selected_chat['id'],
+                        post_id=post['id'],
+                    ).count(),
+                    'comments_url': (
+                        f'{reverse("app")}?{urlencode({
+                            **detail_params,
+                            "comments": post["id"],
+                        })}'
+                    ),
+                }
+                for post in selected_chat['messages']
+            ]
+            selected_chat['description_text'] = selected_chat['description'].get(
+                profile.ui_language,
+                selected_chat['description']['ru'],
+            )
+            selected_chat['language_label'] = next(
+                (
+                    language['name'].get(
+                        profile.ui_language,
+                        language['name']['ru'],
+                    )
+                    for language in ACTIVE_LANGUAGES
+                    if language['iso'] == selected_chat['language']
+                ),
+                selected_chat['language'].upper(),
+            )
+            requested_post_id = request.GET.get('comments')
+            if requested_post_id:
+                selected_post = next(
+                    (
+                        post for post in selected_chat['messages']
+                        if post['id'] == requested_post_id
+                    ),
+                    None,
+                )
+                if selected_post is None:
+                    raise Http404
+                channel_comments = list(selected_post['demo_comments'])
+                persisted_comments = ChannelComment.objects.filter(
+                    channel_id=selected_chat['id'],
+                    post_id=requested_post_id,
+                ).select_related(
+                    'user',
+                    'user__profile',
+                )
+                for comment in persisted_comments:
+                    comment_profile = getattr(comment.user, 'profile', None)
+                    name = (
+                        (comment_profile.display_name if comment_profile else '')
+                        or comment.user.get_full_name()
+                        or comment.user.username
+                    )
+                    channel_comments.append({
+                        'name': name,
+                        'username': comment.user.username,
+                        'initial': name[:1].upper(),
+                        'content': comment.content,
+                        'time': timezone.localtime(
+                            comment.created_at,
+                        ).strftime('%H:%M'),
+                        'gradient': 'linear-gradient(150deg, #10B981, #059669)',
+                    })
+                comments_view = True
     for chat in chat_data['chats']:
         if chat.get('is_group'):
             group_member_label = (
@@ -431,6 +667,9 @@ def app_view(request):
             )
         detail_params = {**chat_params, 'chat': chat['id']}
         chat['detail_url'] = f'{reverse("app")}?{urlencode(detail_params)}'
+        if chat.get('is_group') or chat.get('folder') == 'channels':
+            info_params = {**detail_params, 'info': '1'}
+            chat['info_url'] = f'{reverse("app")}?{urlencode(info_params)}'
     for person in chat_data['chat_people']:
         person_params = {
             'tab': 'chats',
@@ -455,6 +694,7 @@ def app_view(request):
             'url': f'{reverse("app")}?{urlencode({**chat_params, "folder": folder})}',
         }
         for folder in CHAT_FOLDERS
+        if folder != 'requests' or chat_data['request_count'] > 0
     ]
     return render(
         request,
@@ -468,6 +708,10 @@ def app_view(request):
             'viewed_profile': viewed_profile,
             'profile_country': profile_country,
             'profile_themes': PROFILE_THEMES,
+            'followers_count': len(followers_list),
+            'following_count': len(following_list),
+            'followers_list': followers_list,
+            'following_list': following_list,
             'countries': localized_countries,
             'learning_languages': learning_languages,
             'achievements': achievements,
@@ -492,6 +736,10 @@ def app_view(request):
                 else f'chat_filter_{chat_filter}'
             ],
             'chat_folders': chat_folders,
+            'chat_info_view': chat_info_view,
+            'comments_view': comments_view,
+            'selected_post': selected_post,
+            'channel_comments': channel_comments,
             **chat_data,
             'ui_languages': [
                 {'code': 'ru', 'label': 'RU'},
@@ -597,6 +845,11 @@ def profile_follow_toggle(request):
         return JsonResponse({'error': ui['chat_api_error_user']}, status=404)
     if target_profile.user_id == request.user.pk:
         return JsonResponse({'error': ui['chat_api_error_self']}, status=400)
+    if ProfileBlock.objects.filter(
+        Q(blocker=request.user, blocked=target_profile.user)
+        | Q(blocker=target_profile.user, blocked=request.user),
+    ).exists():
+        return JsonResponse({'error': ui['profile_error_blocked']}, status=403)
 
     _, following = ProfileFollow.objects.get_or_create(
         follower=request.user,
@@ -620,6 +873,134 @@ def profile_follow_toggle(request):
 
 
 @require_POST
+def profile_block_toggle(request):
+    if not request.user.is_authenticated:
+        return JsonResponse(
+            {'error': get_ui_text('ru')['chat_api_error_auth']},
+            status=401,
+        )
+
+    ui_language = Profile.objects.filter(
+        user=request.user,
+    ).values_list('ui_language', flat=True).first() or 'ru'
+    ui = get_ui_text(ui_language)
+    try:
+        body = json.loads(request.body)
+        if not isinstance(body, dict):
+            raise ValueError
+        target_id = int(body.get('user_id'))
+        action = body.get('action')
+    except (json.JSONDecodeError, UnicodeDecodeError, TypeError, ValueError):
+        return JsonResponse({'error': ui['chat_api_error_invalid']}, status=400)
+
+    if action not in ('block', 'unblock'):
+        return JsonResponse({'error': ui['chat_api_error_invalid']}, status=400)
+    target_profile = Profile.objects.filter(user_id=target_id).select_related('user').first()
+    if target_profile is None or (
+        action == 'block' and not target_profile.public_profile
+    ):
+        return JsonResponse({'error': ui['chat_api_error_user']}, status=404)
+    if target_id == request.user.pk:
+        return JsonResponse({'error': ui['chat_api_error_self']}, status=400)
+
+    if action == 'block':
+        with transaction.atomic():
+            ProfileBlock.objects.get_or_create(
+                blocker=request.user,
+                blocked=target_profile.user,
+            )
+            ProfileFollow.objects.filter(
+                follower=request.user,
+                followed=target_profile.user,
+            ).delete()
+            ProfileFollow.objects.filter(
+                follower=target_profile.user,
+                followed=request.user,
+            ).delete()
+
+            MessageRequest.objects.filter(
+                sender=request.user,
+                recipient=target_profile.user,
+                status=MessageRequest.Status.PENDING,
+            ).delete()
+            MessageRequest.objects.filter(
+                sender=target_profile.user,
+                recipient=request.user,
+                status=MessageRequest.Status.PENDING,
+            ).delete()
+    else:
+        ProfileBlock.objects.filter(
+            blocker=request.user,
+            blocked=target_profile.user,
+        ).delete()
+
+    return JsonResponse({'blocked': action == 'block'})
+
+
+@require_POST
+def profile_report_create(request):
+    if not request.user.is_authenticated:
+        return JsonResponse(
+            {'error': get_ui_text('ru')['chat_api_error_auth']},
+            status=401,
+        )
+
+    ui_language = Profile.objects.filter(
+        user=request.user,
+    ).values_list('ui_language', flat=True).first() or 'ru'
+    ui = get_ui_text(ui_language)
+    try:
+        body = json.loads(request.body)
+        if not isinstance(body, dict):
+            raise ValueError
+        target_id = int(body.get('user_id'))
+        reason = body.get('reason')
+        details = body.get('details', '')
+    except (json.JSONDecodeError, UnicodeDecodeError, TypeError, ValueError):
+        return JsonResponse({'error': ui['chat_api_error_invalid']}, status=400)
+
+    valid_reasons = {choice for choice, _ in ProfileReport.Reason.choices}
+    if (
+        not isinstance(reason, str)
+        or reason not in valid_reasons
+        or not isinstance(details, str)
+        or len(details) > 500
+    ):
+        return JsonResponse({'error': ui['chat_api_error_invalid']}, status=400)
+
+    target_profile = Profile.objects.filter(
+        user_id=target_id,
+        public_profile=True,
+    ).select_related('user').first()
+    if target_profile is None:
+        return JsonResponse({'error': ui['chat_api_error_user']}, status=404)
+    if target_id == request.user.pk:
+        return JsonResponse({'error': ui['chat_api_error_self']}, status=400)
+
+    try:
+        with transaction.atomic():
+            report, created = ProfileReport.objects.get_or_create(
+                reporter=request.user,
+                reported=target_profile.user,
+                defaults={'reason': reason, 'details': details.strip()},
+            )
+    except IntegrityError:
+        if not ProfileReport.objects.filter(
+            reporter=request.user,
+            reported=target_profile.user,
+        ).exists():
+            raise
+        created = False
+
+    if not created:
+        return JsonResponse(
+            {'error': ui['profile_report_duplicate']},
+            status=409,
+        )
+    return JsonResponse({'status': 'reported'}, status=201)
+
+
+@require_POST
 def presence_ping(request):
     if not request.user.is_authenticated:
         return JsonResponse(
@@ -639,6 +1020,14 @@ def presence_ping(request):
             | Q(user__direct_conversations_second__first_user=request.user),
         ).exclude(
             user=request.user,
+        ).exclude(
+            user_id__in=ProfileBlock.objects.filter(
+                blocker=request.user,
+            ).values_list('blocked_id', flat=True),
+        ).exclude(
+            user_id__in=ProfileBlock.objects.filter(
+                blocked=request.user,
+            ).values_list('blocker_id', flat=True),
         ).values_list(
             'user_id',
             flat=True,

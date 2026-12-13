@@ -41,7 +41,108 @@ if (toast.textContent.trim()) {
   showToast(toast.textContent.trim());
 }
 
-document.addEventListener('click', event => {
+async function postProfileJson(url, payload) {
+  const csrf = document.cookie
+    .split('; ')
+    .find(cookie => cookie.startsWith('csrftoken='))
+    ?.slice('csrftoken='.length);
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': csrf ? decodeURIComponent(csrf) : '',
+    },
+    body: JSON.stringify(payload),
+    credentials: 'same-origin',
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || response.statusText);
+  return data;
+}
+
+function updateSocialCounts() {
+  ['followers', 'following'].forEach(section => {
+    const count = document.querySelectorAll(
+      `[data-social-list="${section}"] .user-row`,
+    ).length;
+    const counter = document.querySelector(`[data-social-counter="${section}"]`);
+    if (counter) counter.textContent = count;
+  });
+  const title = document.querySelector('#social-modal [data-social-title]');
+  if (title && title.dataset.section) {
+    const section = title.dataset.section;
+    const count = document.querySelectorAll(
+      `[data-social-list="${section}"] .user-row`,
+    ).length;
+    title.textContent = `${title.dataset[`${section}Label`]} (${count})`;
+  }
+}
+
+document.addEventListener('click', async event => {
+  const socialOpen = event.target.closest('[data-social-open]');
+  if (socialOpen) {
+    const section = socialOpen.dataset.socialOpen;
+    const modal = document.getElementById('social-modal');
+    const title = modal.querySelector('[data-social-title]');
+    title.dataset.section = section;
+    title.textContent = `${title.dataset[`${section}Label`]} (${document.querySelectorAll(`[data-social-list="${section}"] .user-row`).length})`;
+    document.querySelectorAll('[data-social-list]').forEach(list => {
+      list.hidden = list.dataset.socialList !== section;
+    });
+    modal.hidden = false;
+    return;
+  }
+
+  const followButton = event.target.closest('[data-social-follow-user]');
+  if (followButton) {
+    followButton.disabled = true;
+    try {
+      const result = await postProfileJson(followButton.dataset.url, {
+        user_id: followButton.dataset.socialFollowUser,
+      });
+      followButton.classList.toggle('is-following', result.following);
+      followButton.setAttribute('aria-pressed', String(result.following));
+      followButton.textContent = result.following
+        ? followButton.dataset.followingLabel
+        : followButton.dataset.followLabel;
+      const personRow = followButton.closest('.user-row');
+      const followingList = document.querySelector('[data-social-list="following"]');
+      const followingEntry = followingList.querySelector(
+        `[data-social-follow-user="${followButton.dataset.socialFollowUser}"]`,
+      );
+      if (result.following && !followingEntry) {
+        const clone = personRow.cloneNode(true);
+        const cloneButton = clone.querySelector('[data-social-follow-user]');
+        cloneButton.classList.add('is-following');
+        cloneButton.setAttribute('aria-pressed', 'true');
+        cloneButton.textContent = cloneButton.dataset.followingLabel;
+        followingList.append(clone);
+      } else if (!result.following && followingEntry) {
+        followingEntry.closest('.user-row').remove();
+      }
+      updateSocialCounts();
+    } catch (error) {
+      showToast(error.message);
+    } finally {
+      followButton.disabled = false;
+    }
+    return;
+  }
+
+  const channelUnsubscribe = event.target.closest('[data-channel-unsubscribe]');
+  if (channelUnsubscribe) {
+    channelUnsubscribe.disabled = true;
+    try {
+      await postProfileJson(channelUnsubscribe.dataset.url, {});
+      channelUnsubscribe.closest('.user-row').remove();
+      updateSocialCounts();
+    } catch (error) {
+      showToast(error.message);
+      channelUnsubscribe.disabled = false;
+    }
+    return;
+  }
+
   const courseToggle = event.target.closest('#course-toggle');
   const courseDrawer = document.getElementById('course-drawer');
   if (courseToggle) {
@@ -75,6 +176,7 @@ document.addEventListener('click', event => {
     document.querySelectorAll('.extra-language').forEach(language => {
       language.hidden = !showAll;
     });
+
     expandButton.setAttribute('aria-expanded', String(showAll));
     expandButton.textContent = showAll
       ? expandButton.dataset.showLess

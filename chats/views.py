@@ -1,4 +1,5 @@
 import json
+import uuid
 from datetime import timedelta
 from functools import wraps
 
@@ -11,12 +12,20 @@ from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 
-from users.models import Profile, ProfileNote
+from users.models import (
+    ChannelSubscription,
+    Profile,
+    ProfileBlock,
+    ProfileFollow,
+    ProfileNote,
+)
+from users.chat_data import CHANNEL_DEMOS
 from users.profile_data import ACTIVE_LANGUAGES, PROFILE_THEMES
 from users.translations import get_ui_text
 
 from .models import (
     ChatMessage,
+    ChannelComment,
     ConversationMember,
     DirectConversation,
     GroupChatMessage,
@@ -62,6 +71,8 @@ def _conversation_for_user(user, conversation_id):
     return DirectConversation.objects.filter(
         Q(first_user=user) | Q(second_user=user),
         pk=conversation_id,
+        members__user=user,
+        members__deleted_at__isnull=True,
     ).first()
 
 
@@ -122,17 +133,42 @@ def _broadcast_group_message(group_id, message):
 @_api_login_required
 def search_users(request):
     query = request.GET.get('q', '').strip()[:80]
-    if len(query) < 2:
+    scope = request.GET.get('scope', 'all')
+    if scope not in ('all', 'mutual'):
+        scope = 'all'
+    if scope == 'all' and len(query) < 2:
         return JsonResponse({'results': []})
 
     profiles = Profile.objects.filter(
         public_profile=True,
-    ).filter(
-        Q(display_name__icontains=query)
-        | Q(user__username__icontains=query),
     ).exclude(
         user=request.user,
-    ).select_related(
+    )
+    if scope == 'mutual':
+        following_ids = set(
+            ProfileFollow.objects.filter(
+                follower=request.user,
+            ).values_list('followed_id', flat=True),
+        )
+        follower_ids = set(
+            ProfileFollow.objects.filter(
+                followed=request.user,
+            ).values_list('follower_id', flat=True),
+        )
+        mutual_ids = following_ids & follower_ids
+        profiles = profiles.filter(user_id__in=mutual_ids)
+        if query:
+            profiles = profiles.filter(
+                Q(display_name__icontains=query)
+                | Q(user__username__icontains=query),
+            )
+    elif query:
+        profiles = profiles.filter(
+            Q(display_name__icontains=query)
+            | Q(user__username__icontains=query),
+        )
+
+    profiles = profiles.select_related(
         'user',
     ).order_by(
         'display_name',
@@ -184,6 +220,14 @@ def create_message_request(request):
             {'error': _text(request.user, 'chat_api_error_self')},
             status=400,
         )
+    if ProfileBlock.objects.filter(
+        Q(blocker=request.user, blocked=recipient)
+        | Q(blocker=recipient, blocked=request.user),
+    ).exists():
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_error_blocked')},
+            status=403,
+        )
 
     opening_message = body.get('opening_message', '')
     if not isinstance(opening_message, str):
@@ -207,6 +251,10 @@ def create_message_request(request):
         second_user=second_user,
     ).first()
     if conversation:
+        ConversationMember.objects.filter(
+            conversation=conversation,
+            user=request.user,
+        ).update(deleted_at=None)
         return JsonResponse({
             'status': 'conversation_exists',
             'conversation_id': str(conversation.pk),
@@ -229,6 +277,15 @@ def create_message_request(request):
         status=MessageRequest.Status.PENDING,
     ).first()
     if existing:
+        if existing.conversation_id:
+            ConversationMember.objects.filter(
+                conversation_id=existing.conversation_id,
+                user=request.user,
+            ).update(deleted_at=None)
+            return JsonResponse({
+                'status': 'conversation_exists',
+                'conversation_id': str(existing.conversation_id),
+            })
         return JsonResponse({
             'status': 'pending',
             'request_id': existing.pk,
@@ -236,10 +293,26 @@ def create_message_request(request):
 
     try:
         with transaction.atomic():
+            conversation, _ = DirectConversation.objects.get_or_create(
+                first_user=first_user,
+                second_user=second_user,
+            )
+            now = timezone.now()
+            for participant in (first_user, second_user):
+                ConversationMember.objects.get_or_create(
+                    conversation=conversation,
+                    user=participant,
+                    defaults={'last_read_at': now, 'deleted_at': None},
+                )
+                ConversationMember.objects.filter(
+                    conversation=conversation,
+                    user=participant,
+                ).update(deleted_at=None)
             message_request = MessageRequest.objects.create(
                 sender=request.user,
                 recipient=recipient,
                 opening_message=opening_message,
+                conversation=conversation,
             )
     except IntegrityError:
         message_request = MessageRequest.objects.filter(
@@ -251,8 +324,8 @@ def create_message_request(request):
             raise
 
     return JsonResponse({
-        'status': 'pending',
-        'request_id': message_request.pk,
+        'status': 'conversation_exists',
+        'conversation_id': str(message_request.conversation_id),
     }, status=201)
 
 
@@ -328,6 +401,43 @@ def create_group(request):
             status=404,
         )
 
+    following_ids = set(
+        ProfileFollow.objects.filter(
+            follower=request.user,
+        ).values_list('followed_id', flat=True),
+    )
+    follower_ids = set(
+        ProfileFollow.objects.filter(
+            followed=request.user,
+        ).values_list('follower_id', flat=True),
+    )
+    mutual_ids = following_ids & follower_ids
+    if not member_ids.issubset(mutual_ids):
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_group_mutual')},
+            status=400,
+        )
+    blocked_ids = set(
+        ProfileBlock.objects.filter(
+            Q(blocker=request.user) | Q(blocked=request.user),
+        ).filter(
+            Q(blocker_id__in=member_ids) | Q(blocked_id__in=member_ids),
+        ).values_list('blocker_id', flat=True),
+    )
+    blocked_ids.update(
+        ProfileBlock.objects.filter(
+            Q(blocker=request.user) | Q(blocked=request.user),
+        ).filter(
+            Q(blocker_id__in=member_ids) | Q(blocked_id__in=member_ids),
+        ).values_list('blocked_id', flat=True),
+    )
+    blocked_ids.discard(request.user.pk)
+    if blocked_ids & member_ids:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_group_mutual')},
+            status=400,
+        )
+
     with transaction.atomic():
         group = GroupConversation.objects.create(
             creator=request.user,
@@ -352,6 +462,160 @@ def create_group(request):
         'name': group.name,
         'status': 'created',
     }, status=201)
+
+
+@require_http_methods(['POST'])
+@_api_login_required
+def add_group_members(request, group_id):
+    body = _json_body(request)
+    if body is None:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_invalid')},
+            status=400,
+        )
+    raw_user_ids = body.get('user_ids')
+    if not isinstance(raw_user_ids, list) or not raw_user_ids:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_group_members')},
+            status=400,
+        )
+    try:
+        user_ids = {int(user_id) for user_id in raw_user_ids}
+    except (TypeError, ValueError):
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_user')},
+            status=400,
+        )
+    if request.user.pk in user_ids:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_user')},
+            status=400,
+        )
+
+    group = GroupConversation.objects.filter(
+        pk=group_id,
+        members__user=request.user,
+        members__deleted_at__isnull=True,
+    ).first()
+    if group is None:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_group')},
+            status=404,
+        )
+    members = list(
+        get_user_model().objects.filter(
+            pk__in=user_ids,
+            profile__public_profile=True,
+        ),
+    )
+    if len(members) != len(user_ids):
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_user')},
+            status=404,
+        )
+
+    following_ids = set(
+        ProfileFollow.objects.filter(
+            follower=request.user,
+        ).values_list('followed_id', flat=True),
+    )
+    follower_ids = set(
+        ProfileFollow.objects.filter(
+            followed=request.user,
+        ).values_list('follower_id', flat=True),
+    )
+    if not user_ids.issubset(following_ids & follower_ids):
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_group_mutual')},
+            status=400,
+        )
+    if ProfileBlock.objects.filter(
+        Q(blocker=request.user, blocked_id__in=user_ids)
+        | Q(blocked=request.user, blocker_id__in=user_ids),
+    ).exists():
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_group_mutual')},
+            status=400,
+        )
+
+    now = timezone.now()
+    added = 0
+    with transaction.atomic():
+        for member in members:
+            membership = GroupMember.objects.filter(
+                group=group,
+                user=member,
+            ).first()
+            if membership and membership.deleted_at is None:
+                continue
+            if membership:
+                membership.role = GroupMember.Role.MEMBER
+                membership.joined_at = now
+                membership.last_read_at = now
+                membership.deleted_at = None
+                membership.save(update_fields=(
+                    'role',
+                    'joined_at',
+                    'last_read_at',
+                    'deleted_at',
+                ))
+            else:
+                GroupMember.objects.create(
+                    group=group,
+                    user=member,
+                    last_read_at=now,
+                )
+            added += 1
+        group.updated_at = now
+        group.save(update_fields=('updated_at',))
+
+    return JsonResponse({'added': added, 'status': 'ok'})
+
+
+@require_http_methods(['POST'])
+@_api_login_required
+def leave_group(request, group_id):
+    with transaction.atomic():
+        group = GroupConversation.objects.select_for_update().filter(
+            pk=group_id,
+            members__user=request.user,
+            members__deleted_at__isnull=True,
+        ).first()
+        if group is None:
+            return JsonResponse(
+                {'error': _text(request.user, 'chat_api_error_group')},
+                status=404,
+            )
+        membership = GroupMember.objects.select_for_update().filter(
+            group=group,
+            user=request.user,
+            deleted_at__isnull=True,
+        ).first()
+        if membership is None:
+            return JsonResponse(
+                {'error': _text(request.user, 'chat_api_error_group')},
+                status=404,
+            )
+        membership.deleted_at = timezone.now()
+        membership.save(update_fields=('deleted_at',))
+        if membership.role == GroupMember.Role.OWNER:
+            successor = GroupMember.objects.select_for_update().filter(
+                group=group,
+                deleted_at__isnull=True,
+            ).exclude(
+                user=request.user,
+            ).order_by(
+                'joined_at',
+                'pk',
+            ).first()
+            if successor:
+                successor.role = GroupMember.Role.OWNER
+                successor.save(update_fields=('role',))
+                group.creator = successor.user
+        group.updated_at = timezone.now()
+        group.save(update_fields=('creator', 'updated_at'))
+
+    return JsonResponse({'status': 'left'})
 
 
 @require_http_methods(['POST'])
@@ -399,6 +663,153 @@ def delete_note(request):
 
 @require_http_methods(['POST'])
 @_api_login_required
+def create_channel_comment(request, channel_id, post_id):
+    channel = next(
+        (item for item in CHANNEL_DEMOS if item['id'] == channel_id),
+        None,
+    )
+    post = next(
+        (
+            candidate for candidate in channel['messages']
+            if candidate.get('id') == post_id
+        ),
+        None,
+    ) if channel else None
+    if post is None:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_post')},
+            status=404,
+        )
+
+    body = _json_body(request)
+    if body is None or not isinstance(body.get('content'), str):
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_invalid')},
+            status=400,
+        )
+    content = body['content'].strip()
+    if not content:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_empty')},
+            status=400,
+        )
+    if len(content) > 1000:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_comment_long')},
+            status=400,
+        )
+
+    comment = ChannelComment.objects.create(
+        channel_id=channel_id,
+        post_id=post_id,
+        user=request.user,
+        content=content,
+    )
+    profile = getattr(request.user, 'profile', None)
+    name = (
+        (profile.display_name if profile else '')
+        or request.user.get_full_name()
+        or request.user.username
+    )
+    return JsonResponse({
+        'comment': {
+            'name': name,
+            'username': request.user.username,
+            'initial': name[:1].upper(),
+            'content': comment.content,
+            'time': timezone.localtime(comment.created_at).strftime('%H:%M'),
+        },
+        'count': len(post.get('demo_comments', ()))
+        + ChannelComment.objects.filter(
+            channel_id=channel_id,
+            post_id=post_id,
+        ).count(),
+    }, status=201)
+
+
+@require_http_methods(['POST'])
+@_api_login_required
+def channel_subscription_toggle(request, channel_id):
+    allowed_channel_ids = {'ch_sgh', 'ch_fas'}
+    if channel_id not in allowed_channel_ids:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_group')},
+            status=404,
+        )
+
+    subscription = ChannelSubscription.objects.filter(
+        user=request.user,
+        channel_id=channel_id,
+    ).first()
+    if subscription:
+        subscription.delete()
+        subscribed = False
+    else:
+        ChannelSubscription.objects.create(
+            user=request.user,
+            channel_id=channel_id,
+        )
+        subscribed = True
+    return JsonResponse({'subscribed': subscribed})
+
+
+@require_http_methods(['POST'])
+@_api_login_required
+def delete_chats(request):
+    body = _json_body(request)
+    if body is None or not isinstance(body.get('chat_ids'), list):
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_invalid')},
+            status=400,
+        )
+
+    direct_ids = set()
+    group_ids = set()
+    request_ids = set()
+    for raw_id in body['chat_ids']:
+        if not isinstance(raw_id, str):
+            continue
+        if raw_id.startswith('grp_'):
+            try:
+                group_ids.add(uuid.UUID(raw_id[4:]))
+            except (ValueError, TypeError):
+                continue
+        elif raw_id.startswith('req_'):
+            try:
+                request_ids.add(int(raw_id[4:]))
+            except (ValueError, TypeError):
+                continue
+        else:
+            try:
+                direct_ids.add(uuid.UUID(raw_id))
+            except (ValueError, TypeError, AttributeError):
+                continue
+
+    now = timezone.now()
+    ConversationMember.objects.filter(
+        conversation_id__in=direct_ids,
+        user=request.user,
+    ).update(deleted_at=now)
+    GroupMember.objects.filter(
+        group_id__in=group_ids,
+        user=request.user,
+    ).update(deleted_at=now)
+    MessageRequest.objects.filter(
+        pk__in=request_ids,
+        sender=request.user,
+    ).update(hidden_for_sender=True)
+    MessageRequest.objects.filter(
+        pk__in=request_ids,
+        recipient=request.user,
+    ).update(hidden_for_recipient=True)
+
+    return JsonResponse({
+        'deleted': len(direct_ids) + len(group_ids) + len(request_ids),
+    })
+
+
+@require_http_methods(['POST'])
+@_api_login_required
 def request_action(request, request_id):
     body = _json_body(request)
     if body is None:
@@ -430,6 +841,15 @@ def request_action(request, request_id):
             message_request.save(update_fields=['status', 'updated_at'])
             return JsonResponse({'status': 'declined'})
 
+        if ProfileBlock.objects.filter(
+            Q(blocker=message_request.sender, blocked=message_request.recipient)
+            | Q(blocker=message_request.recipient, blocked=message_request.sender),
+        ).exists():
+            return JsonResponse(
+                {'error': _text(request.user, 'chat_error_blocked')},
+                status=404,
+            )
+
         first_user, second_user = sorted(
             (message_request.sender, message_request.recipient),
             key=lambda user: user.pk,
@@ -443,8 +863,12 @@ def request_action(request, request_id):
             ConversationMember.objects.get_or_create(
                 conversation=conversation,
                 user=participant,
-                defaults={'last_read_at': now},
+                defaults={'last_read_at': now, 'deleted_at': None},
             )
+            ConversationMember.objects.filter(
+                conversation=conversation,
+                user=participant,
+            ).update(deleted_at=None)
 
         opening = message_request.opening_message.strip()
         if opening:
@@ -499,6 +923,39 @@ def conversation_messages(request, conversation_id):
             ],
         })
 
+    pending_request = MessageRequest.objects.filter(
+        conversation=conversation,
+        status=MessageRequest.Status.PENDING,
+    ).select_related('sender', 'recipient').first()
+    if pending_request:
+        if request.user.pk != pending_request.sender_id:
+            return JsonResponse(
+                {'error': _text(request.user, 'chat_request_accept_first')},
+                status=403,
+            )
+        sender_message_count = conversation.messages.filter(
+            sender=request.user,
+        ).count()
+        if sender_message_count >= 3:
+            return JsonResponse(
+                {'error': _text(request.user, 'chat_request_limit')},
+                status=403,
+            )
+
+    other_user_id = (
+        conversation.second_user_id
+        if conversation.first_user_id == request.user.pk
+        else conversation.first_user_id
+    )
+    if ProfileBlock.objects.filter(
+        Q(blocker_id=request.user.pk, blocked_id=other_user_id)
+        | Q(blocker_id=other_user_id, blocked_id=request.user.pk),
+    ).exists():
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_error_blocked')},
+            status=403,
+        )
+
     body = _json_body(request)
     if body is None or not isinstance(body.get('content'), str):
         return JsonResponse(
@@ -548,6 +1005,7 @@ def group_messages(request, group_id):
     group = GroupConversation.objects.filter(
         pk=group_id,
         members__user=request.user,
+        members__deleted_at__isnull=True,
     ).first()
     if group is None:
         return JsonResponse(

@@ -51,6 +51,7 @@ class ConversationMember(models.Model):
     )
     joined_at = models.DateTimeField(auto_now_add=True)
     last_read_at = models.DateTimeField(null=True, blank=True)
+    deleted_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         constraints = [
@@ -119,6 +120,8 @@ class MessageRequest(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    hidden_for_sender = models.BooleanField(default=False)
+    hidden_for_recipient = models.BooleanField(default=False)
 
     class Meta:
         ordering = ('-created_at',)
@@ -182,6 +185,7 @@ class GroupMember(models.Model):
     )
     joined_at = models.DateTimeField(auto_now_add=True)
     last_read_at = models.DateTimeField(null=True, blank=True)
+    deleted_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         constraints = [
@@ -220,3 +224,27 @@ class GroupChatMessage(models.Model):
 
     def __str__(self):
         return f'Group message {self.pk} in {self.group_id}'
+
+
+class ChannelComment(models.Model):
+    channel_id = models.CharField(max_length=20)
+    post_id = models.CharField(max_length=32)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='channel_comments',
+    )
+    content = models.CharField(max_length=1000)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ('created_at', 'pk')
+        indexes = [
+            models.Index(
+                fields=('channel_id', 'post_id', 'created_at'),
+                name='channel_comment_order_idx',
+            ),
+        ]
+
+    def __str__(self):
+        return f'Comment on {self.channel_id}/{self.post_id}'

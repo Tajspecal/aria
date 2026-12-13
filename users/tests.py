@@ -14,7 +14,14 @@ from chats.models import (
     GroupMember,
     MessageRequest,
 )
-from .models import Profile, ProfileFollow, ProfileNote
+from .models import (
+    ChannelSubscription,
+    Profile,
+    ProfileBlock,
+    ProfileFollow,
+    ProfileNote,
+    ProfileReport,
+)
 
 
 class AuthenticationTests(TestCase):
@@ -110,6 +117,10 @@ class AuthenticationTests(TestCase):
         self.assertContains(response, 'static/js/chats.js')
         self.assertContains(response, 'Поиск по диалогам и каналам')
         self.assertContains(response, 'Основные')
+        self.assertNotContains(response, '>Запросы<')
+        self.assertNotContains(response, 'id="chat-user-search"')
+        self.assertContains(response, 'data-open-chat-delete')
+        self.assertContains(response, 'chat-delete-modal')
         self.assertNotContains(response, 'Раздел в разработке')
 
     def test_chat_folder_search_and_requests_use_persisted_data(self):
@@ -240,6 +251,9 @@ class AuthenticationTests(TestCase):
         self.assertContains(response, 'pub-stats-grid')
         self.assertContains(response, 'lang-prog-list')
         self.assertContains(response, 'chat-public-achievements')
+        self.assertContains(response, 'chat-profile-menu-toggle')
+        self.assertContains(response, 'data-profile-report-open')
+        self.assertContains(response, 'Спам')
 
         target_profile.public_profile = False
         target_profile.save(update_fields=['public_profile'])
@@ -248,6 +262,161 @@ class AuthenticationTests(TestCase):
             {'tab': 'chats', 'profile': other.pk},
         )
         self.assertEqual(response.status_code, 404)
+
+    def test_public_profile_social_stats_open_followers_and_following_lists(self):
+        viewer = User.objects.create_user(username='social_viewer')
+        target = User.objects.create_user(username='social_target')
+        follower = User.objects.create_user(username='public_follower')
+        followed = User.objects.create_user(username='public_followed')
+        Profile.objects.update_or_create(
+            user=target,
+            defaults={'display_name': 'Target profile', 'public_profile': True},
+        )
+        Profile.objects.update_or_create(
+            user=follower,
+            defaults={'display_name': 'Public follower', 'public_profile': True},
+        )
+        Profile.objects.update_or_create(
+            user=followed,
+            defaults={'display_name': 'Public followed', 'public_profile': True},
+        )
+        ProfileFollow.objects.create(follower=follower, followed=target)
+        ProfileFollow.objects.create(follower=target, followed=followed)
+        self.client.force_login(viewer)
+
+        response = self.client.get(
+            reverse('app'),
+            {'tab': 'chats', 'profile': target.pk},
+        )
+
+        viewed_profile = response.context['viewed_profile']
+        self.assertEqual(viewed_profile['followers_count'], 1)
+        self.assertEqual(viewed_profile['following_count'], 1)
+        self.assertContains(response, 'data-social-open="followers"')
+        self.assertContains(response, 'data-social-open="following"')
+        self.assertContains(response, 'Public follower')
+        self.assertContains(response, 'Public followed')
+        self.assertNotContains(response, 'data-social-follow-user')
+
+    def test_own_profile_shows_followers_and_following_lists(self):
+        viewer = User.objects.create_user(username='social_owner')
+        follower = User.objects.create_user(username='social_follower')
+        followed = User.objects.create_user(
+            username='social_followed',
+            first_name='Followed',
+            last_name='Person',
+        )
+        Profile.objects.update_or_create(
+            user=follower,
+            defaults={'display_name': 'Follower name', 'public_profile': True},
+        )
+        Profile.objects.update_or_create(
+            user=followed,
+            defaults={
+                'display_name': '',
+                'country_code': 'TJ',
+                'public_profile': True,
+            },
+        )
+        ProfileFollow.objects.create(follower=follower, followed=viewer)
+        ProfileFollow.objects.create(follower=viewer, followed=followed)
+        self.client.force_login(viewer)
+
+        response = self.client.get(reverse('app'), {'tab': 'profile'})
+
+        self.assertEqual(response.context['followers_count'], 1)
+        self.assertEqual(response.context['following_count'], 1)
+        self.assertContains(response, 'Follower name')
+        self.assertContains(response, 'Followed Person')
+        self.assertContains(response, '@social_followed')
+        self.assertContains(response, '<span class="social-country-code">TJ</span>', html=True)
+        self.assertContains(response, '<strong class="user-row-name">Followed Person</strong>', html=True)
+        self.assertContains(response, '<span class="user-row-sub">@social_followed</span>', html=True)
+        self.assertContains(response, 'data-social-list="followers"')
+        self.assertContains(response, 'data-social-list="following"')
+
+    def test_channel_subscriptions_are_shown_in_own_profile(self):
+        user = User.objects.create_user(username='channel_subscriber')
+        self.client.force_login(user)
+        ChannelSubscription.objects.create(user=user, channel_id='ch_sgh')
+        ChannelSubscription.objects.create(user=user, channel_id='ch_fas')
+
+        response = self.client.get(reverse('app'), {'tab': 'profile'})
+
+        self.assertContains(response, 'Шугнанский (sgh)')
+        self.assertContains(response, 'Персидский (fas)')
+        self.assertEqual(response.context['following_count'], 2)
+
+    def test_channel_chat_icon_opens_channel_information(self):
+        user = User.objects.create_user(username='channel_info_user')
+        self.client.force_login(user)
+
+        response = self.client.get(
+            reverse('app'),
+            {
+                'tab': 'chats',
+                'folder': 'channels',
+                'chat': 'ch_sgh',
+                'info': '1',
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context['chat_info_view'])
+        self.assertContains(response, 'Информация о канале')
+        self.assertContains(response, 'Официальный закреплённый канал')
+        self.assertContains(response, 'Активный язык')
+        self.assertContains(response, 'data-channel-mute')
+
+    def test_channel_post_comment_link_opens_comment_page(self):
+        user = User.objects.create_user(username='channel_comment_user')
+        self.client.force_login(user)
+
+        response = self.client.get(
+            reverse('app'),
+            {
+                'tab': 'chats',
+                'folder': 'channels',
+                'chat': 'ch_sgh',
+                'comments': 'sgh-2',
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context['comments_view'])
+        self.assertContains(response, 'Комментарии к посту')
+        self.assertContains(response, 'Рустам Алиев')
+        self.assertContains(response, 'Очень похожие корни есть и в ваханском языке.')
+        self.assertContains(response, 'data-channel-comment-form')
+
+    def test_group_chat_icon_opens_group_information(self):
+        owner = User.objects.create_user(username='group_info_owner')
+        member = User.objects.create_user(username='group_info_member')
+        group = GroupConversation.objects.create(
+            creator=owner,
+            name='Shughni practice',
+            description='Practice together',
+        )
+        GroupMember.objects.create(
+            group=group,
+            user=owner,
+            role=GroupMember.Role.OWNER,
+        )
+        GroupMember.objects.create(group=group, user=member)
+        self.client.force_login(owner)
+
+        response = self.client.get(
+            reverse('app'),
+            {'tab': 'chats', 'chat': f'grp_{group.pk}', 'info': '1'},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context['chat_info_view'])
+        self.assertContains(response, 'Shughni practice')
+        self.assertContains(response, '@group_info_member')
+        self.assertContains(response, 'Добавить участника')
+        self.assertContains(response, 'Выйти из группы')
+        self.assertContains(response, 'group-info-members')
 
     def test_public_profile_follow_button_updates_follow_state_and_counts(self):
         viewer = User.objects.create_user(username='follower_user')
@@ -283,6 +452,100 @@ class AuthenticationTests(TestCase):
         self.assertEqual(response.json()['following'], False)
         self.assertEqual(response.json()['followers_count'], 0)
         self.assertFalse(ProfileFollow.objects.exists())
+
+    def test_profile_block_removes_relationships_and_can_be_reversed(self):
+        viewer = User.objects.create_user(username='blocking_viewer')
+        target = User.objects.create_user(username='blocked_target')
+        ProfileFollow.objects.create(follower=viewer, followed=target)
+        ProfileFollow.objects.create(follower=target, followed=viewer)
+        MessageRequest.objects.create(sender=viewer, recipient=target)
+        MessageRequest.objects.create(sender=target, recipient=viewer)
+        self.client.force_login(viewer)
+
+        response = self.client.post(
+            reverse('profile_block'),
+            data=json.dumps({'user_id': target.pk, 'action': 'block'}),
+            content_type='application/json',
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(ProfileBlock.objects.filter(blocker=viewer, blocked=target).exists())
+        self.assertFalse(ProfileFollow.objects.exists())
+        self.assertFalse(MessageRequest.objects.exists())
+        search_response = self.client.get(
+            reverse('app'),
+            {'tab': 'chats', 'q': 'blocked_target'},
+        )
+        self.assertContains(search_response, 'class="suggest-row chat-profile-result"')
+        self.assertContains(search_response, f'profile={target.pk}')
+        profile_response = self.client.get(
+            reverse('app'),
+            {'tab': 'chats', 'profile': target.pk},
+        )
+        self.assertContains(profile_response, 'Пользователь заблокирован')
+        self.assertNotContains(profile_response, 'data-public-message-user')
+
+        self.client.force_login(target)
+        blocked_viewer_response = self.client.get(
+            reverse('app'),
+            {'tab': 'chats', 'profile': viewer.pk},
+        )
+        self.assertEqual(blocked_viewer_response.status_code, 404)
+
+        self.client.force_login(viewer)
+        response = self.client.post(
+            reverse('profile_block'),
+            data=json.dumps({'user_id': target.pk, 'action': 'unblock'}),
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(ProfileBlock.objects.exists())
+        self.assertContains(
+            self.client.get(reverse('app'), {'tab': 'chats', 'profile': target.pk}),
+            'data-public-message-user',
+        )
+
+    def test_profile_reports_require_a_reason_and_cannot_be_duplicated(self):
+        viewer = User.objects.create_user(username='reporting_viewer')
+        target = User.objects.create_user(username='reported_target')
+        self.client.force_login(viewer)
+        url = reverse('profile_report')
+
+        invalid = self.client.post(
+            url,
+            data=json.dumps({'user_id': target.pk, 'reason': 'not-a-reason'}),
+            content_type='application/json',
+        )
+        self.assertEqual(invalid.status_code, 400)
+        invalid_type = self.client.post(
+            url,
+            data=json.dumps({'user_id': target.pk, 'reason': []}),
+            content_type='application/json',
+        )
+        self.assertEqual(invalid_type.status_code, 400)
+        self.assertFalse(ProfileReport.objects.exists())
+
+        response = self.client.post(
+            url,
+            data=json.dumps({
+                'user_id': target.pk,
+                'reason': ProfileReport.Reason.HARASSMENT,
+                'details': 'Repeated abusive messages',
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 201)
+        report = ProfileReport.objects.get(reporter=viewer, reported=target)
+        self.assertEqual(report.reason, ProfileReport.Reason.HARASSMENT)
+        self.assertEqual(report.details, 'Repeated abusive messages')
+
+        duplicate = self.client.post(
+            url,
+            data=json.dumps({'user_id': target.pk, 'reason': 'spam'}),
+            content_type='application/json',
+        )
+        self.assertEqual(duplicate.status_code, 409)
+        self.assertEqual(ProfileReport.objects.count(), 1)
 
     def test_group_chat_list_and_thread_render_persisted_group_data(self):
         user = User.objects.create_user(username='group_owner')
@@ -426,7 +689,7 @@ class AuthenticationTests(TestCase):
             {'tab': 'chats', 'folder': 'channels', 'chat': 'ch_sgh'},
         )
         self.assertContains(channel_response, 'Слово дня')
-        self.assertContains(channel_response, 'Публикации канала')
+        self.assertContains(channel_response, 'data-channel-subscription-toggle')
         self.assertNotContains(channel_response, 'id="chat-composer-form"')
 
     def test_settings_form_updates_preferences_on_server(self):

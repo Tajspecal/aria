@@ -11,9 +11,10 @@ from django.urls import reverse
 from django.utils import timezone
 
 from config.asgi import application
-from users.models import Profile, ProfileNote
+from users.models import Profile, ProfileBlock, ProfileFollow, ProfileNote
 
 from .models import (
+    ChannelComment,
     ChatMessage,
     ConversationMember,
     DirectConversation,
@@ -146,6 +147,45 @@ class ChatApiTests(TestCase):
         )
         self.assertFalse(ProfileNote.objects.exists())
 
+    def test_channel_comments_are_saved_for_the_selected_post(self):
+        response = self.post_json(
+            reverse(
+                'chats:create-channel-comment',
+                args=['ch_sgh', 'sgh-2'],
+            ),
+            {'content': 'This is useful.'},
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()['comment']['name'], 'Sender')
+        self.assertEqual(response.json()['count'], 2)
+        self.assertTrue(
+            ChannelComment.objects.filter(
+                channel_id='ch_sgh',
+                post_id='sgh-2',
+                user=self.sender,
+                content='This is useful.',
+            ).exists(),
+        )
+
+        too_long = self.post_json(
+            reverse(
+                'chats:create-channel-comment',
+                args=['ch_sgh', 'sgh-2'],
+            ),
+            {'content': 'x' * 1001},
+        )
+        self.assertEqual(too_long.status_code, 400)
+
+        invalid_post = self.post_json(
+            reverse(
+                'chats:create-channel-comment',
+                args=['ch_sgh', 'unknown'],
+            ),
+            {'content': 'no'},
+        )
+        self.assertEqual(invalid_post.status_code, 404)
+
     def test_message_request_is_persisted_and_duplicates_are_idempotent(self):
         response = self.post_json(
             reverse('chats:create-request'),
@@ -155,10 +195,21 @@ class ChatApiTests(TestCase):
             },
         )
         self.assertEqual(response.status_code, 201)
-        request_id = response.json()['request_id']
+        self.assertEqual(response.json()['status'], 'conversation_exists')
+        conversation_id = response.json()['conversation_id']
+        message_request = MessageRequest.objects.get(
+            conversation_id=conversation_id,
+        )
+        request_id = message_request.pk
         self.assertEqual(
-            MessageRequest.objects.get(pk=request_id).opening_message,
+            message_request.opening_message,
             'Hello!',
+        )
+        self.assertTrue(DirectConversation.objects.filter(pk=conversation_id).exists())
+        ChatMessage.objects.create(
+            conversation_id=conversation_id,
+            sender=self.sender,
+            content='First pre-accept message',
         )
 
         response = self.post_json(
@@ -166,8 +217,44 @@ class ChatApiTests(TestCase):
             {'recipient_id': self.recipient.pk},
         )
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()['request_id'], request_id)
+        self.assertEqual(response.json()['conversation_id'], conversation_id)
         self.assertEqual(MessageRequest.objects.count(), 1)
+
+    def test_pending_request_allows_three_sender_messages_and_receiver_must_accept(self):
+        response = self.post_json(
+            reverse('chats:create-request'),
+            {'recipient_id': self.recipient.pk},
+        )
+        conversation_id = response.json()['conversation_id']
+        messages_url = reverse('chats:messages', args=[conversation_id])
+
+        for index in range(1, 4):
+            response = self.post_json(
+                messages_url,
+                {'content': f'Message {index}'},
+            )
+            self.assertEqual(response.status_code, 201)
+
+        response = self.post_json(
+            messages_url,
+            {'content': 'Fourth message'},
+        )
+        self.assertEqual(response.status_code, 403)
+
+        sender_page = self.client.get(reverse('app'), {'tab': 'chats'})
+        self.assertContains(sender_page, 'Recipient')
+        self.assertNotContains(sender_page, '>Запросы<')
+
+        self.client.force_login(self.recipient)
+        response = self.post_json(
+            messages_url,
+            {'content': 'Reply before accept'},
+        )
+        self.assertEqual(response.status_code, 403)
+
+        self.client.force_login(self.recipient)
+        page = self.client.get(reverse('app'), {'tab': 'chats'})
+        self.assertContains(page, 'Запросы')
 
     def test_incoming_request_can_be_accepted_and_starts_direct_chat(self):
         message_request = MessageRequest.objects.create(
@@ -238,6 +325,104 @@ class ChatApiTests(TestCase):
             ['Persisted message'],
         )
 
+    def test_blocking_preserves_direct_chat_but_prevents_sending_and_requests(self):
+        conversation = self.create_conversation()
+        ChatMessage.objects.create(
+            conversation=conversation,
+            sender=self.recipient,
+            content='Existing history',
+        )
+        ProfileNote.objects.create(
+            user=self.recipient,
+            text='Target note',
+            expires_at=timezone.now() + timedelta(hours=24),
+        )
+        ProfileBlock.objects.create(blocker=self.sender, blocked=self.recipient)
+
+        response = self.post_json(
+            reverse('chats:create-request'),
+            {'recipient_id': self.recipient.pk},
+        )
+        self.assertEqual(response.status_code, 403)
+        messages_url = reverse('chats:messages', args=[conversation.pk])
+        response = self.client.get(messages_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [message['content'] for message in response.json()['messages']],
+            ['Existing history'],
+        )
+        response = self.post_json(messages_url, {'content': 'blocked'})
+        self.assertEqual(response.status_code, 403)
+
+        search = self.client.get(reverse('chats:search-users'), {'q': 'recipient'})
+        self.assertEqual(
+            [result['id'] for result in search.json()['results']],
+            [self.recipient.pk],
+        )
+        chat_page = self.client.get(reverse('app'), {'tab': 'chats'})
+        self.assertNotContains(chat_page, 'Target note')
+        self.assertContains(chat_page, 'Recipient')
+        thread = self.client.get(
+            reverse('app'),
+            {'tab': 'chats', 'chat': str(conversation.pk)},
+        )
+        self.assertContains(thread, 'Existing history')
+        self.assertContains(thread, 'История чата сохранена')
+        self.assertNotContains(thread, 'id="chat-composer-form"')
+
+        self.client.force_login(self.recipient)
+        response = self.client.get(messages_url)
+        self.assertEqual(response.status_code, 200)
+        response = self.post_json(messages_url, {'content': 'blocked back'})
+        self.assertEqual(response.status_code, 403)
+
+    def test_delete_chats_hides_selected_direct_group_and_request_chats(self):
+        conversation = self.create_conversation()
+        group = GroupConversation.objects.create(
+            creator=self.sender,
+            name='Delete practice',
+        )
+        GroupMember.objects.create(
+            group=group,
+            user=self.sender,
+            role=GroupMember.Role.OWNER,
+        )
+        message_request = MessageRequest.objects.create(
+            sender=self.sender,
+            recipient=self.recipient,
+            opening_message='Delete this request',
+        )
+
+        response = self.post_json(
+            reverse('chats:delete-chats'),
+            {
+                'chat_ids': [
+                    str(conversation.pk),
+                    f'grp_{group.pk}',
+                    f'req_{message_request.pk}',
+                ],
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['deleted'], 3)
+        membership = ConversationMember.objects.get(
+            conversation=conversation,
+            user=self.sender,
+        )
+        self.assertIsNotNone(membership.deleted_at)
+        group_membership = GroupMember.objects.get(
+            group=group,
+            user=self.sender,
+        )
+        self.assertIsNotNone(group_membership.deleted_at)
+        message_request.refresh_from_db()
+        self.assertTrue(message_request.hidden_for_sender)
+        self.assertFalse(message_request.hidden_for_recipient)
+
+        page = self.client.get(reverse('app'), {'tab': 'chats'})
+        self.assertNotContains(page, 'Delete practice')
+
     def test_chat_api_returns_json_for_anonymous_requests(self):
         self.client.logout()
 
@@ -247,6 +432,8 @@ class ChatApiTests(TestCase):
         self.assertEqual(response.json()['error'], 'Войдите в аккаунт, чтобы пользоваться чатами.')
 
     def test_group_creation_validates_members_and_persists_owner(self):
+        ProfileFollow.objects.create(follower=self.sender, followed=self.recipient)
+        ProfileFollow.objects.create(follower=self.recipient, followed=self.sender)
         response = self.post_json(
             reverse('chats:create-group'),
             {
@@ -267,6 +454,46 @@ class ChatApiTests(TestCase):
             GroupMember.Role.OWNER,
         )
 
+    def test_mutual_search_lists_mutual_followers_for_group_selection(self):
+        outsider = self.outsider
+        ProfileFollow.objects.create(follower=self.sender, followed=self.recipient)
+        ProfileFollow.objects.create(follower=self.recipient, followed=self.sender)
+        ProfileFollow.objects.create(follower=self.sender, followed=outsider)
+
+        response = self.client.get(
+            reverse('chats:search-users'),
+            {'scope': 'mutual'},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [result['id'] for result in response.json()['results']],
+            [self.recipient.pk],
+        )
+
+        filtered = self.client.get(
+            reverse('chats:search-users'),
+            {'scope': 'mutual', 'q': 'reci'},
+        )
+        self.assertEqual(
+            [result['id'] for result in filtered.json()['results']],
+            [self.recipient.pk],
+        )
+
+    def test_group_creation_rejects_non_mutual_member(self):
+        ProfileFollow.objects.create(follower=self.sender, followed=self.recipient)
+
+        response = self.post_json(
+            reverse('chats:create-group'),
+            {
+                'name': 'Language practice',
+                'member_ids': [self.recipient.pk],
+            },
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(GroupConversation.objects.exists())
+
     def test_group_creation_rejects_invalid_language_and_private_members(self):
         url = reverse('chats:create-group')
         payload = {
@@ -281,6 +508,55 @@ class ChatApiTests(TestCase):
         response = self.post_json(url, payload)
         self.assertEqual(response.status_code, 404)
         self.assertFalse(GroupConversation.objects.exists())
+
+    def test_group_members_can_be_added_only_when_mutual_and_can_leave(self):
+        group = GroupConversation.objects.create(
+            creator=self.sender,
+            name='Manage practice',
+        )
+        GroupMember.objects.create(
+            group=group,
+            user=self.sender,
+            role=GroupMember.Role.OWNER,
+        )
+        GroupMember.objects.create(group=group, user=self.recipient)
+        add_url = reverse('chats:add-group-members', args=[group.pk])
+
+        rejected = self.post_json(add_url, {'user_ids': [self.outsider.pk]})
+        self.assertEqual(rejected.status_code, 400)
+        self.assertFalse(
+            GroupMember.objects.filter(group=group, user=self.outsider).exists(),
+        )
+
+        ProfileFollow.objects.create(follower=self.sender, followed=self.outsider)
+        ProfileFollow.objects.create(follower=self.outsider, followed=self.sender)
+        added = self.post_json(add_url, {'user_ids': [self.outsider.pk]})
+        self.assertEqual(added.status_code, 200)
+        self.assertEqual(added.json()['added'], 1)
+        self.assertIsNone(
+            GroupMember.objects.get(group=group, user=self.outsider).deleted_at,
+        )
+
+        left = self.post_json(
+            reverse('chats:leave-group', args=[group.pk]),
+            {},
+        )
+        self.assertEqual(left.status_code, 200)
+        self.assertIsNotNone(
+            GroupMember.objects.get(group=group, user=self.sender).deleted_at,
+        )
+        self.assertEqual(
+            GroupMember.objects.get(group=group, user=self.recipient).role,
+            GroupMember.Role.OWNER,
+        )
+        group.refresh_from_db()
+        self.assertEqual(group.creator, self.recipient)
+        self.assertEqual(
+            self.client.get(
+                reverse('chats:group-messages', args=[group.pk]),
+            ).status_code,
+            404,
+        )
 
     def test_group_messages_are_restricted_to_members(self):
         group = GroupConversation.objects.create(
@@ -407,3 +683,19 @@ class AuthenticatedChatWebSocketTests(TransactionTestCase):
                 ).created_at.isoformat(),
             },
         )
+
+    def test_blocked_users_can_still_connect_to_read_only_direct_chat(self):
+        ProfileBlock.objects.create(
+            blocker=self.member,
+            blocked=self.other_member,
+        )
+        communicator = self._communicator(self.member)
+
+        async def verify_connection():
+            connected, _ = await communicator.connect()
+            if connected:
+                await communicator.disconnect()
+            return connected
+
+        connected = async_to_sync(verify_connection)()
+        self.assertTrue(connected)

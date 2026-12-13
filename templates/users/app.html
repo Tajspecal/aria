@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/profile.css' %}">
-  {% if active_tab == 'chats' %}<link rel="stylesheet" href="{% static 'css/chats.css' %}">{% endif %}
+  <link rel="stylesheet" href="{% static 'css/profile.css' %}?v=5">
+  {% if active_tab == 'chats' %}<link rel="stylesheet" href="{% static 'css/chats.css' %}?v=3">{% endif %}
 </head>
 <body>
   <div class="toast" id="toast" hidden>{% for message in messages %}{{ message }}{% endfor %}</div>
@@ -51,17 +51,44 @@
 
       {% if active_tab == 'chats' and selected_chat %}
       <div class="context-sub-topbar chat-room-context">
-        <a class="icon-square-btn" href="{{ chat_back_url }}" aria-label="{{ ui.chat_back }}">←</a>
-        {% if selected_chat.profile_url %}<a class="chat-header-clickable has-profile-link" href="{{ selected_chat.profile_url }}" data-chat-profile-url="{{ selected_chat.profile_url }}">{% else %}<div class="chat-header-clickable">{% endif %}
-          <div class="chat-room-avatar {% if selected_chat.folder == 'channels' %}is-channel{% endif %}" style="background:{{ selected_chat.gradient }}">{{ selected_chat.initial }}</div>
+        <a class="icon-square-btn"
+           href="{% if chat_info_view or comments_view %}{{ selected_chat.detail_url }}{% else %}{{ chat_back_url }}{% endif %}"
+           aria-label="{{ ui.chat_back }}">←</a>
+        {% if comments_view %}
+        <div class="chat-header-clickable">
           <div style="min-width:0">
-            <div class="chat-room-title">
-              <span>{{ selected_chat.name }}</span>
-              {% if selected_chat.verified %}<span class="verified-tick" aria-label="{{ ui.chat_verified }}">✓</span>{% endif %}
-            </div>
-            <div class="chat-room-sub">{{ selected_chat.status_text }}</div>
+            <div class="chat-room-title">{{ ui.chat_post_comments_title }}</div>
+            <div class="chat-room-sub">{{ selected_chat.name }}</div>
           </div>
-        {% if selected_chat.profile_url %}</a>{% else %}</div>{% endif %}
+        </div>
+        {% elif chat_info_view %}
+        <div class="chat-header-clickable">
+          <div class="chat-room-title">
+            {% if selected_chat.is_group %}{{ ui.chat_group_info_title }}{% else %}{{ ui.chat_channel_info_title }}{% endif %}
+          </div>
+        </div>
+        {% else %}
+          {% if selected_chat.info_url %}
+          <a class="chat-header-clickable has-profile-link"
+             href="{{ selected_chat.info_url }}"
+             data-chat-profile-url="{{ selected_chat.info_url }}">
+          {% elif selected_chat.profile_url %}
+          <a class="chat-header-clickable has-profile-link"
+             href="{{ selected_chat.profile_url }}"
+             data-chat-profile-url="{{ selected_chat.profile_url }}">
+          {% else %}
+          <div class="chat-header-clickable">
+          {% endif %}
+            <div class="chat-room-avatar{% if selected_chat.folder == 'channels' %} is-channel{% elif selected_chat.is_group %} is-group{% endif %}" style="background:{{ selected_chat.gradient }}">{{ selected_chat.initial }}</div>
+            <div style="min-width:0">
+              <div class="chat-room-title">
+                <span>{{ selected_chat.name }}</span>
+                {% if selected_chat.verified %}<span class="verified-tick" aria-label="{{ ui.chat_verified }}">✓</span>{% endif %}
+              </div>
+              <div class="chat-room-sub">{{ selected_chat.status_text }}</div>
+            </div>
+          {% if selected_chat.info_url or selected_chat.profile_url %}</a>{% else %}</div>{% endif %}
+        {% endif %}
       </div>
       {% elif active_tab == 'chats' and viewed_profile %}
       <div class="context-sub-topbar chat-room-context">
@@ -131,7 +158,11 @@
           {% include 'users/partials/profile_main.html' %}
         {% endif %}
       {% elif active_tab == 'chats' %}
-        {% if viewed_profile %}
+        {% if comments_view %}
+          {% include 'users/partials/channel_comments.html' %}
+        {% elif chat_info_view %}
+          {% include 'users/partials/chat_info.html' %}
+        {% elif viewed_profile %}
           {% include 'users/partials/chat_public_profile.html' %}
         {% else %}
           {% include 'users/partials/chats.html' %}
@@ -194,7 +225,7 @@
   </div>
 
   <script defer src="{% static 'js/presence.js' %}"></script>
-  <script defer src="{% static 'js/profile.js' %}"></script>
-  {% if active_tab == 'chats' %}<script defer src="{% static 'js/chats.js' %}"></script>{% endif %}
+  <script defer src="{% static 'js/profile.js' %}?v=3"></script>
+  {% if active_tab == 'chats' %}<script defer src="{% static 'js/chats.js' %}?v=3"></script>{% endif %}
 </body>
 </html>

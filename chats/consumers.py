@@ -38,18 +38,23 @@ class DirectConversationConsumer(AsyncJsonWebsocketConsumer):
         await self.close(code=4400)
 
     async def chat_message(self, event):
+        user = self.scope['user']
+        if not await self._is_member(user.pk, self.conversation_id):
+            await self.close(code=4403)
+            return
         message = event['message']
-        if message.get('sender_id') != self.scope['user'].pk:
-            await self._mark_read(self.scope['user'].pk)
+        if message.get('sender_id') != user.pk:
+            await self._mark_read(user.pk)
         await self.send_json(message)
 
     @database_sync_to_async
     def _is_member(self, user_id, conversation_id):
-        return DirectConversation.objects.filter(
+        conversation = DirectConversation.objects.filter(
             pk=conversation_id,
         ).filter(
             Q(first_user_id=user_id) | Q(second_user_id=user_id),
-        ).exists()
+        ).first()
+        return conversation is not None
 
     @database_sync_to_async
     def _mark_read(self, user_id):
@@ -96,6 +101,7 @@ class GroupConversationConsumer(AsyncJsonWebsocketConsumer):
         return GroupConversation.objects.filter(
             pk=group_id,
             members__user_id=user_id,
+            members__deleted_at__isnull=True,
         ).exists()
 
     @database_sync_to_async
@@ -103,4 +109,5 @@ class GroupConversationConsumer(AsyncJsonWebsocketConsumer):
         GroupMember.objects.filter(
             group_id=self.group_id,
             user_id=user_id,
+            deleted_at__isnull=True,
         ).update(last_read_at=timezone.now())

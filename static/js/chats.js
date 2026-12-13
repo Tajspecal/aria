@@ -37,26 +37,32 @@ function showChatNotice(message) {
   }, 2300);
 }
 
+function channelMuteKey(button) {
+  return `aria:channel-muted:${button.dataset.userId}:${button.dataset.channelId}`;
+}
+
+function setChannelMuted(button, muted) {
+  button.dataset.muted = String(muted);
+  button.setAttribute('aria-pressed', String(muted));
+  button.textContent = muted
+    ? `🔔 ${button.dataset.unmuteLabel}`
+    : `🔕 ${button.dataset.muteLabel}`;
+}
+
+document.querySelectorAll('[data-channel-mute]').forEach(button => {
+  try {
+    setChannelMuted(button, localStorage.getItem(channelMuteKey(button)) === 'true');
+  } catch (error) {
+    showChatNotice(error.message);
+  }
+});
+
 function csrfToken() {
   const cookie = document.cookie
     .split('; ')
     .find(value => value.startsWith('csrftoken='));
   if (cookie) return decodeURIComponent(cookie.slice('csrftoken='.length));
   return document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
-}
-
-function selectUserForRequest(userId, displayName, username) {
-  const panel = document.getElementById('chat-new-message-panel');
-  document.getElementById('chat-recipient-id').value = userId;
-  const status = document.getElementById('chat-new-message-status');
-  status.textContent = `${displayName} (@${username})`;
-  status.classList.remove('chat-message-error');
-  document.getElementById('chat-request-form').hidden = false;
-  document.getElementById('chat-user-results').replaceChildren();
-  document.getElementById('chat-user-search-results').hidden = true;
-  panel.hidden = false;
-  chatFabToggle.setAttribute('aria-expanded', 'true');
-  document.getElementById('chat-opening-message').focus();
 }
 
 function renderSelectedGroupUsers() {
@@ -68,9 +74,104 @@ function renderSelectedGroupUsers() {
     chip.type = 'button';
     chip.className = 'chat-group-member-chip';
     chip.dataset.removeGroupUser = userId;
-    chip.textContent = `${user.name} (@${user.username}) ×`;
+    const avatar = document.createElement('span');
+    avatar.className = 'chat-group-chip-avatar';
+    avatar.textContent = user.name.slice(0, 1).toUpperCase();
+    const label = document.createElement('span');
+    label.textContent = user.name;
+    const remove = document.createElement('span');
+    remove.className = 'chat-group-chip-remove';
+    remove.textContent = '×';
+    chip.append(avatar, label, remove);
     selected.append(chip);
   });
+}
+
+async function loadMutualGroupUsers(query = '') {
+  const results = document.getElementById('chat-group-user-results');
+  if (!results) return;
+  results.replaceChildren();
+  results.hidden = true;
+  try {
+    const params = new URLSearchParams({ scope: 'mutual', q: query });
+    const response = await fetch(
+      `${results.dataset.searchUrl}?${params.toString()}`,
+      { credentials: 'same-origin' },
+    );
+    if (!response.ok) throw new Error(`Search failed (${response.status}).`);
+    const data = await response.json();
+    data.results.forEach(user => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'member-pick-row chat-group-profile-row';
+      row.dataset.groupUserId = user.id;
+      row.dataset.displayName = user.display_name;
+      row.dataset.username = user.username;
+      const avatar = document.createElement('span');
+      avatar.className = 'chat-search-result-avatar';
+      avatar.textContent = user.display_name.slice(0, 1).toUpperCase();
+      const identity = document.createElement('span');
+      identity.className = 'chat-search-result-identity';
+      const name = document.createElement('strong');
+      name.textContent = user.display_name;
+      const username = document.createElement('span');
+      username.textContent = `@${user.username}`;
+      identity.append(name, username);
+      const check = document.createElement('span');
+      check.className = 'member-check-circle';
+      check.textContent = '✓';
+      row.append(avatar, identity, check);
+      if (selectedGroupUsers.has(String(user.id))) row.classList.add('picked');
+      results.append(row);
+    });
+    results.hidden = data.results.length === 0;
+  } catch (error) {
+    showChatNotice(error.message);
+  }
+}
+
+async function loadGroupInviteUsers(query = '') {
+  const results = document.getElementById('chat-group-invite-results');
+  if (!results) return;
+  results.replaceChildren();
+  results.dataset.query = query;
+  try {
+    const params = new URLSearchParams({ scope: 'mutual', q: query });
+    const response = await fetch(
+      `${document.getElementById('chat-group-invite-search').dataset.searchUrl}?${params.toString()}`,
+      { credentials: 'same-origin' },
+    );
+    if (!response.ok) throw new Error(`Search failed (${response.status}).`);
+    const data = await response.json();
+    data.results.forEach(user => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'member-pick-row chat-group-profile-row';
+      row.dataset.inviteGroupMember = user.id;
+      const avatar = document.createElement('span');
+      avatar.className = 'chat-search-result-avatar';
+      avatar.textContent = user.display_name.slice(0, 1).toUpperCase();
+      const identity = document.createElement('span');
+      identity.className = 'chat-search-result-identity';
+      const name = document.createElement('strong');
+      name.textContent = user.display_name;
+      const username = document.createElement('span');
+      username.textContent = `@${user.username}`;
+      identity.append(name, username);
+      const action = document.createElement('span');
+      action.className = 'group-invite-action';
+      action.textContent = '+';
+      row.append(avatar, identity, action);
+      results.append(row);
+    });
+    if (!data.results.length) {
+      results.textContent = document.getElementById(
+        'chat-group-invite-search',
+      ).dataset.emptyLabel;
+    }
+  } catch (error) {
+    showChatNotice(error.message);
+  }
 }
 
 async function postJson(url, payload) {
@@ -184,6 +285,27 @@ if (messageContainer) {
 }
 
 document.addEventListener('submit', async event => {
+  if (event.target.matches('[data-channel-comment-form]')) {
+    event.preventDefault();
+    const form = event.target;
+    const input = form.querySelector('input[type="text"]');
+    const button = form.querySelector('button[type="submit"]');
+    const errorBox = form.querySelector('[role="alert"]');
+    const content = input.value.trim();
+    if (!content) return;
+    button.disabled = true;
+    errorBox.textContent = '';
+    try {
+      await postJson(form.dataset.url, { content });
+      window.location.reload();
+    } catch (error) {
+      errorBox.textContent = error.message;
+      button.disabled = false;
+      input.focus();
+    }
+    return;
+  }
+
   if (event.target.id === 'chat-composer-form') {
     event.preventDefault();
     const form = event.target;
@@ -202,33 +324,6 @@ document.addEventListener('submit', async event => {
     } finally {
       button.disabled = false;
       input.focus();
-    }
-    return;
-  }
-
-  if (event.target.id === 'chat-request-form') {
-    event.preventDefault();
-    const form = event.target;
-    const panel = document.getElementById('chat-new-message-panel');
-    const status = document.getElementById('chat-new-message-status');
-    const button = form.querySelector('button[type="submit"]');
-    button.disabled = true;
-    try {
-      const data = await postJson(form.dataset.requestUrl, {
-        recipient_id: document.getElementById('chat-recipient-id').value,
-        opening_message: document.getElementById('chat-opening-message').value,
-      });
-      if (data.status === 'conversation_exists') {
-        window.location.href = `/app/?tab=chats&chat=${encodeURIComponent(data.conversation_id)}`;
-        return;
-      }
-      status.textContent = panel.dataset.requestSent;
-      form.hidden = true;
-    } catch (error) {
-      status.textContent = error.message;
-      status.classList.add('chat-message-error');
-    } finally {
-      button.disabled = false;
     }
     return;
   }
@@ -278,24 +373,25 @@ document.addEventListener('submit', async event => {
 
 document.addEventListener('input', event => {
   const input = event.target;
-  const inNewMessagePanel = input.id === 'chat-user-search';
   const inChatSearch = input.id === 'chat-search-input';
   const inGroupMemberSearch = input.id === 'chat-group-user-search';
-  if (!inNewMessagePanel && !inChatSearch && !inGroupMemberSearch) return;
+  const inGroupInviteSearch = input.id === 'chat-group-invite-search';
+  if (!inChatSearch && !inGroupMemberSearch && !inGroupInviteSearch) return;
 
   clearTimeout(userSearchTimer);
   const query = input.value.trim().replace(/^@/, '').trim();
-  const results = document.getElementById(
-    inNewMessagePanel
-      ? 'chat-user-results'
-      : inGroupMemberSearch
-        ? 'chat-group-user-results'
-        : 'chat-user-search-results',
-  );
-  if (inNewMessagePanel) {
-    document.getElementById('chat-request-form').hidden = true;
-    document.getElementById('chat-new-message-status').textContent = '';
+  if (inGroupInviteSearch) {
+    userSearchTimer = setTimeout(() => loadGroupInviteUsers(query), 250);
+    return;
   }
+  if (inGroupMemberSearch) {
+    clearTimeout(userSearchTimer);
+    userSearchTimer = setTimeout(() => loadMutualGroupUsers(query), 250);
+    return;
+  }
+  const results = document.getElementById(
+    inGroupMemberSearch ? 'chat-group-user-results' : 'chat-user-search-results',
+  );
   results.replaceChildren();
   results.hidden = true;
   if (query.length < 2) return;
@@ -347,13 +443,17 @@ document.addEventListener('input', event => {
         row.textContent = `${user.display_name} (@${user.username})`;
         results.append(row);
       });
+
+      document.addEventListener('change', event => {
+        if (!event.target.matches('[data-chat-delete-id]')) return;
+        const deleteButton = document.getElementById('chat-delete-selected');
+        if (!deleteButton) return;
+        deleteButton.disabled =
+          document.querySelectorAll('[data-chat-delete-id]:checked').length === 0;
+      });
       results.hidden = data.results.length === 0;
     } catch (error) {
-      if (inNewMessagePanel) {
-        const status = document.getElementById('chat-new-message-status');
-        status.textContent = error.message;
-        status.classList.add('chat-message-error');
-      }
+      showChatNotice(error.message);
     }
   }, 250);
 });
@@ -367,11 +467,145 @@ document.addEventListener('click', async event => {
     return;
   }
 
+  const groupAddOpen = event.target.closest('[data-group-add-open]');
+  if (groupAddOpen) {
+    const modal = document.getElementById('chat-group-invite-modal');
+    const input = document.getElementById('chat-group-invite-search');
+    input.value = '';
+    modal.hidden = false;
+    await loadGroupInviteUsers();
+    input.focus();
+    return;
+  }
+
+  if (event.target.closest('[data-close-group-invite]') ||
+      event.target.id === 'chat-group-invite-modal') {
+    document.getElementById('chat-group-invite-modal').hidden = true;
+    return;
+  }
+
+  const inviteGroupMember = event.target.closest('[data-invite-group-member]');
+  if (inviteGroupMember) {
+    inviteGroupMember.disabled = true;
+    const results = document.getElementById('chat-group-invite-results');
+    try {
+      const data = await postJson(results.dataset.addUrl, {
+        user_ids: [inviteGroupMember.dataset.inviteGroupMember],
+      });
+      if (data.added) {
+        showChatNotice(document.getElementById(
+          'chat-group-invite-search',
+        ).dataset.addedMessage);
+        window.setTimeout(() => window.location.reload(), 500);
+      } else {
+        showChatNotice(document.getElementById(
+          'chat-group-invite-search',
+        ).dataset.existsMessage);
+        inviteGroupMember.disabled = false;
+      }
+    } catch (error) {
+      showChatNotice(error.message);
+      inviteGroupMember.disabled = false;
+    }
+    return;
+  }
+
+  const leaveGroupButton = event.target.closest('[data-group-leave]');
+  if (leaveGroupButton) {
+    if (!window.confirm(leaveGroupButton.dataset.confirm)) return;
+    leaveGroupButton.disabled = true;
+    try {
+      await postJson(leaveGroupButton.dataset.url, {});
+      showChatNotice(leaveGroupButton.dataset.success);
+      window.setTimeout(() => {
+        window.location.href = leaveGroupButton.dataset.listUrl;
+      }, 500);
+    } catch (error) {
+      showChatNotice(error.message);
+      leaveGroupButton.disabled = false;
+    }
+    return;
+  }
+
+  const channelMuteButton = event.target.closest('[data-channel-mute]');
+  if (channelMuteButton) {
+    try {
+      const muted = channelMuteButton.dataset.muted !== 'true';
+      localStorage.setItem(channelMuteKey(channelMuteButton), String(muted));
+      setChannelMuted(channelMuteButton, muted);
+    } catch (error) {
+      showChatNotice(error.message);
+    }
+    return;
+  }
+
+  const profileMenu = document.getElementById('chat-profile-menu');
+  if (profileMenu && !profileMenu.hidden &&
+      !event.target.closest('#chat-profile-menu, .chat-profile-menu-toggle')) {
+    profileMenu.hidden = true;
+    document.querySelector('.chat-profile-menu-toggle')
+      ?.setAttribute('aria-expanded', 'false');
+  }
+
+  const profileMenuToggle = event.target.closest('.chat-profile-menu-toggle');
+  if (profileMenuToggle) {
+    const menu = document.getElementById('chat-profile-menu');
+    menu.hidden = !menu.hidden;
+    profileMenuToggle.setAttribute('aria-expanded', String(!menu.hidden));
+    return;
+  }
+
+  if (event.target.closest('[data-profile-report-open]')) {
+    const modal = document.querySelector('[data-profile-report-modal]');
+    if (profileMenu) {
+      profileMenu.hidden = true;
+      document.querySelector('.chat-profile-menu-toggle')
+        ?.setAttribute('aria-expanded', 'false');
+    }
+    modal.hidden = false;
+    modal.querySelector('select').focus();
+    return;
+  }
+
+  if (event.target.closest('[data-profile-report-close]') ||
+      event.target.matches('[data-profile-report-modal]')) {
+    document.querySelector('[data-profile-report-modal]').hidden = true;
+    return;
+  }
+
+  const profileBlockButton = event.target.closest('[data-profile-block-toggle]');
+  if (profileBlockButton) {
+    if (profileBlockButton.dataset.confirm &&
+        !window.confirm(profileBlockButton.dataset.confirm)) return;
+    profileBlockButton.disabled = true;
+    try {
+      await postJson(profileBlockButton.dataset.url, {
+        user_id: profileBlockButton.dataset.userId,
+        action: profileBlockButton.dataset.action,
+      });
+      showChatNotice(profileBlockButton.dataset.successMessage);
+      window.setTimeout(() => window.location.reload(), 700);
+    } catch (error) {
+      showChatNotice(error.message);
+      profileBlockButton.disabled = false;
+    }
+    return;
+  }
+
   const toggle = event.target.closest('#chat-fab-toggle-btn');
   if (toggle && newMessagePanel) {
     newMessagePanel.hidden = !newMessagePanel.hidden;
     toggle.setAttribute('aria-expanded', String(!newMessagePanel.hidden));
-    if (!newMessagePanel.hidden) document.getElementById('chat-user-search').focus();
+    if (!newMessagePanel.hidden) {
+      newMessagePanel.querySelector('[data-open-chat-user-search]').focus();
+    }
+    return;
+  }
+
+  if (event.target.closest('[data-open-chat-user-search]')) {
+    newMessagePanel.hidden = true;
+    chatFabToggle.setAttribute('aria-expanded', 'false');
+    document.getElementById('chat-search-input').focus();
     return;
   }
 
@@ -390,6 +624,45 @@ document.addEventListener('click', async event => {
     renderSelectedGroupUsers();
     document.getElementById('chat-group-modal').hidden = false;
     document.getElementById('chat-group-name').focus();
+    loadMutualGroupUsers();
+    return;
+  }
+
+  if (event.target.closest('[data-open-chat-delete]')) {
+    newMessagePanel.hidden = true;
+    chatFabToggle.setAttribute('aria-expanded', 'false');
+    document.querySelectorAll('[data-chat-delete-id]').forEach(input => {
+      input.checked = false;
+    });
+    const deleteButton = document.getElementById('chat-delete-selected');
+    if (deleteButton) deleteButton.disabled = true;
+    document.getElementById('chat-delete-modal').hidden = false;
+    return;
+  }
+
+  if (event.target.closest('[data-close-chat-delete]') ||
+      event.target.id === 'chat-delete-modal') {
+    document.getElementById('chat-delete-modal').hidden = true;
+    return;
+  }
+
+  const deleteChatButton = event.target.closest('#chat-delete-selected');
+  if (deleteChatButton) {
+    const chatIds = Array.from(
+      document.querySelectorAll('[data-chat-delete-id]:checked'),
+      input => input.dataset.chatDeleteId,
+    );
+    if (!chatIds.length) return;
+    if (!window.confirm(deleteChatButton.dataset.confirm)) return;
+    deleteChatButton.disabled = true;
+    try {
+      await postJson(deleteChatButton.dataset.deleteUrl, { chat_ids: chatIds });
+      showChatNotice(deleteChatButton.dataset.success);
+      window.setTimeout(() => window.location.reload(), 500);
+    } catch (error) {
+      showChatNotice(error.message);
+      deleteChatButton.disabled = false;
+    }
     return;
   }
 
@@ -437,15 +710,13 @@ document.addEventListener('click', async event => {
   const groupUser = event.target.closest('[data-group-user-id]');
   if (groupUser) {
     const userId = groupUser.dataset.groupUserId;
-    const userName = groupUser.textContent.trim();
     if (selectedGroupUsers.has(userId)) {
       selectedGroupUsers.delete(userId);
       groupUser.classList.remove('picked');
     } else {
-      const [name, username = ''] = userName.split(' (@');
       selectedGroupUsers.set(userId, {
-        name,
-        username: username.replace(/\)$/, ''),
+        name: groupUser.dataset.displayName || groupUser.textContent.trim(),
+        username: groupUser.dataset.username || '',
       });
       groupUser.classList.add('picked');
     }
@@ -465,13 +736,25 @@ document.addEventListener('click', async event => {
     return;
   }
 
-  const userResult = event.target.closest('#chat-user-results [data-user-id]');
-  if (userResult) {
-    selectUserForRequest(
-      userResult.dataset.userId,
-      userResult.dataset.displayName,
-      userResult.dataset.username,
-    );
+  const channelSubscriptionButton = event.target.closest('[data-channel-subscription-toggle]');
+  if (channelSubscriptionButton) {
+    channelSubscriptionButton.disabled = true;
+    try {
+      const data = await postJson(channelSubscriptionButton.dataset.url, {});
+      channelSubscriptionButton.classList.toggle('subscribed', data.subscribed);
+      channelSubscriptionButton.textContent = data.subscribed
+        ? `✓ ${channelSubscriptionButton.dataset.subscribedLabel}`
+        : `+ ${channelSubscriptionButton.dataset.subscribeLabel}`;
+      showChatNotice(
+        data.subscribed
+          ? channelSubscriptionButton.dataset.subscribedLabel
+          : channelSubscriptionButton.dataset.subscribeLabel,
+      );
+    } catch (error) {
+      showChatNotice(error.message);
+    } finally {
+      channelSubscriptionButton.disabled = false;
+    }
     return;
   }
 
@@ -558,5 +841,36 @@ document.addEventListener('keydown', event => {
     if (groupModal) groupModal.hidden = true;
     const noteModal = document.getElementById('chat-note-modal');
     if (noteModal) noteModal.hidden = true;
+    const reportModal = document.querySelector('[data-profile-report-modal]');
+    if (reportModal) reportModal.hidden = true;
+    const profileMenu = document.getElementById('chat-profile-menu');
+    if (profileMenu) profileMenu.hidden = true;
+    const deleteModal = document.getElementById('chat-delete-modal');
+    if (deleteModal) deleteModal.hidden = true;
+    document.querySelector('.chat-profile-menu-toggle')
+      ?.setAttribute('aria-expanded', 'false');
+  }
+});
+
+document.addEventListener('submit', async event => {
+  const reportForm = event.target.closest('[data-profile-report-form]');
+  if (!reportForm) return;
+
+  event.preventDefault();
+  const submitButton = reportForm.querySelector('[type="submit"]');
+  submitButton.disabled = true;
+  try {
+    await postJson(reportForm.dataset.url, {
+      user_id: reportForm.dataset.userId,
+      reason: reportForm.elements.reason.value,
+      details: reportForm.elements.details.value,
+    });
+    document.querySelector('[data-profile-report-modal]').hidden = true;
+    reportForm.reset();
+    showChatNotice(reportForm.dataset.successMessage);
+  } catch (error) {
+    showChatNotice(error.message);
+  } finally {
+    submitButton.disabled = false;
   }
 });

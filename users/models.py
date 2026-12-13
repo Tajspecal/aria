@@ -89,6 +89,86 @@ class ProfileFollow(models.Model):
         ]
 
 
+class ChannelSubscription(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='channel_subscriptions',
+    )
+    channel_id = models.CharField(max_length=32, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=('user', 'channel_id'),
+                name='unique_channel_subscription',
+            ),
+        ]
+
+
+class ProfileBlock(models.Model):
+    blocker = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='profile_blocks_made',
+    )
+    blocked = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='profile_blocks_received',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=('blocker', 'blocked'),
+                name='unique_profile_block',
+            ),
+            models.CheckConstraint(
+                condition=~Q(blocker=F('blocked')),
+                name='profile_block_users_differ',
+            ),
+        ]
+
+
+class ProfileReport(models.Model):
+    class Reason(models.TextChoices):
+        SPAM = 'spam', 'Spam'
+        HARASSMENT = 'harassment', 'Harassment or bullying'
+        HATE_SPEECH = 'hate_speech', 'Hate speech'
+        INAPPROPRIATE_CONTENT = 'inappropriate_content', 'Inappropriate content'
+        IMPERSONATION = 'impersonation', 'Impersonation'
+        OTHER = 'other', 'Other'
+
+    reporter = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='profile_reports_made',
+    )
+    reported = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='profile_reports_received',
+    )
+    reason = models.CharField(max_length=32, choices=Reason.choices)
+    details = models.CharField(max_length=500, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=('reporter', 'reported'),
+                name='unique_profile_report_per_user',
+            ),
+            models.CheckConstraint(
+                condition=~Q(reporter=F('reported')),
+                name='profile_report_users_differ',
+            ),
+        ]
+
+
 class ProfileNote(models.Model):
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,

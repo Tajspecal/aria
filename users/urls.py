@@ -8,7 +8,9 @@ from .views import (
     login_view,
     password_change_view,
     profile_export_view,
+    profile_block_toggle,
     profile_follow_toggle,
+    profile_report_create,
     profile_update_view,
     presence_ping,
     register_view,
@@ -27,5 +29,7 @@ urlpatterns = [
     path('profile/password/', password_change_view, name='password_change'),
     path('profile/export/', profile_export_view, name='profile_export'),
     path('profile/follow/', profile_follow_toggle, name='profile_follow'),
+    path('profile/block/', profile_block_toggle, name='profile_block'),
+    path('profile/report/', profile_report_create, name='profile_report'),
     path('presence/ping/', presence_ping, name='presence_ping'),
 ]

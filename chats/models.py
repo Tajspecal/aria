@@ -6,6 +6,14 @@ from django.db.models import F, Q
 from django.utils import timezone
 
 
+def generate_channel_id():
+    return f'ch_{uuid.uuid4().hex[:12]}'
+
+
+def generate_channel_post_id():
+    return uuid.uuid4().hex
+
+
 class DirectConversation(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     first_user = models.ForeignKey(
@@ -224,6 +232,81 @@ class GroupChatMessage(models.Model):
 
     def __str__(self):
         return f'Group message {self.pk} in {self.group_id}'
+
+
+class Channel(models.Model):
+    id = models.CharField(
+        primary_key=True,
+        max_length=20,
+        default=generate_channel_id,
+        editable=False,
+    )
+    name = models.CharField(max_length=100)
+    handle = models.SlugField(max_length=32, unique=True)
+    language = models.CharField(max_length=10)
+    initial = models.CharField(max_length=5, blank=True)
+    description_ru = models.CharField(max_length=2000, blank=True)
+    description_tg = models.CharField(max_length=2000, blank=True)
+    description_en = models.CharField(max_length=2000, blank=True)
+    description_fa = models.CharField(max_length=2000, blank=True)
+    administrator = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name='managed_channels',
+        null=True,
+        blank=True,
+    )
+    gradient = models.CharField(
+        max_length=100,
+        default='linear-gradient(150deg, #35BDF8, #5865F2, #7E42F5)',
+    )
+    verified = models.BooleanField(default=False)
+    online = models.BooleanField(default=True)
+    unread = models.BooleanField(default=False)
+    subscriber_count = models.PositiveIntegerField(default=0)
+    sort_order = models.PositiveSmallIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ('sort_order', 'name')
+        verbose_name = 'Канал'
+        verbose_name_plural = 'Каналы'
+
+    def __str__(self):
+        return self.name
+
+
+class ChannelPost(models.Model):
+    channel = models.ForeignKey(
+        Channel,
+        on_delete=models.CASCADE,
+        related_name='posts',
+    )
+    post_id = models.CharField(
+        max_length=32,
+        default=generate_channel_post_id,
+    )
+    sender = models.CharField(max_length=100, default='Модератор')
+    text = models.TextField()
+    views = models.PositiveIntegerField(default=0)
+    demo_comments = models.JSONField(default=list, blank=True, editable=False)
+    published_at = models.DateTimeField(default=timezone.now, db_index=True)
+    is_published = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ('published_at', 'pk')
+        constraints = [
+            models.UniqueConstraint(
+                fields=('channel', 'post_id'),
+                name='unique_channel_post_id',
+            ),
+        ]
+        verbose_name = 'Публикация канала'
+        verbose_name_plural = 'Публикации каналов'
+
+    def __str__(self):
+        return f'{self.channel.name}: {self.text[:50]}'
 
 
 class ChannelComment(models.Model):

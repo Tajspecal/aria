@@ -16,7 +16,7 @@ from django.views.decorators.http import require_POST
 
 from chats.models import ChannelComment, MessageRequest
 
-from .chat_data import CHANNEL_DEMOS, CHAT_FOLDERS, get_chat_page_data
+from .chat_data import CHAT_FOLDERS, get_channel_data, get_chat_page_data
 from .forms import RegistrationForm
 from .models import (
     ChannelSubscription,
@@ -326,7 +326,7 @@ def app_view(request):
             flat=True,
         )
     )
-    for channel in CHANNEL_DEMOS:
+    for channel in get_channel_data():
         if channel['id'] not in subscribed_channel_ids:
             continue
         following_list.append({
@@ -612,6 +612,10 @@ def app_view(request):
                     if language['iso'] == selected_chat['language']
                 ),
                 selected_chat['language'].upper(),
+            )
+            selected_chat['can_comment'] = (
+                selected_chat['is_subscribed']
+                or selected_chat['can_publish']
             )
             requested_post_id = request.GET.get('comments')
             if requested_post_id:

@@ -4,6 +4,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from chats.models import (
+    Channel,
     DirectConversation,
     GroupConversation,
     GroupMember,
@@ -15,130 +16,79 @@ from .presence import is_online
 
 CHAT_FOLDERS = ('primary', 'channels', 'requests')
 
-CHANNEL_DEMOS = (
-    {
-        'id': 'ch_sgh',
-        'folder': 'channels',
-        'name': 'Шугнанский (sgh)',
-        'handle': 'sgh',
-        'initial': 'SGH',
-        'gradient': 'linear-gradient(150deg, #35BDF8, #5865F2, #7E42F5)',
-        'language': 'sgh',
-        'description': {
-            'ru': 'Официальный закреплённый канал шуғнанского курса Aria. Ежедневная лексика, аудиопроизношение и диалоги носителей с Памира.',
-            'tg': 'Канали расмии курси шуғнонии Aria. Луғати ҳаррӯза, талаффузи аудиоӣ ва гуфтугӯҳои соҳибзабонони Помир.',
-            'en': 'The official channel for Aria’s Shughni course. Daily vocabulary, audio pronunciation, and conversations with Pamiri speakers.',
-            'fa': 'کانال رسمی دوره شغنانی آریا؛ واژگان روزانه، تلفظ صوتی و گفتگوهای گویشوران پامیری.',
-        },
-        'online': True,
-        'verified': True,
-        'unread': 1,
-        'time': '13:45',
-        'status': {
-            'ru': '412 подписчиков', 'tg': '412 обуначӣ',
-            'en': '412 subscribers', 'fa': '۴۱۲ مشترک',
-        },
-        'messages': (
-            {
-                'side': 'post',
-                'id': 'sgh-1',
-                'sender': 'Модератор sgh',
-                'text': '📌 Слово дня: «Чид» (čid) — дом, жилище.\nПример: «Маш чид Хоруғанд» — Наш дом в Хороге.',
-                'time': '13:45',
-                'views': 318,
-                'comments': 2,
-                'demo_comments': (
-                    {
-                        'name': 'Рустам Алиев',
-                        'username': 'rustam_wakhi',
-                        'initial': 'Р',
-                        'content': 'Спасибо за новое слово!',
-                        'time': '13:50',
-                        'gradient': 'linear-gradient(150deg, #10B981, #059669)',
-                    },
-                    {
-                        'name': 'Нилуфар Карими',
-                        'username': 'nilufar_fa',
-                        'initial': 'Н',
-                        'content': 'Очень полезный пример.',
-                        'time': '14:02',
-                        'gradient': 'linear-gradient(150deg, #F472B6, #A855F7)',
-                    },
-                ),
-            },
-            {
-                'side': 'post',
-                'id': 'sgh-2',
-                'sender': 'Модератор sgh',
-                'text': '🎧 Полезные приветствия на каждый день:\n• «Салом алейкум» — Здравствуйте\n• «Ту ҳол чи рӯз?» — Как твои дела?',
-                'time': '10:15',
-                'views': 389,
-                'comments': 1,
-                'demo_comments': (
-                    {
-                        'name': 'Рустам Алиев',
-                        'username': 'rustam_wakhi',
-                        'initial': 'Р',
-                        'content': 'Очень похожие корни есть и в ваханском языке.',
-                        'time': '10:30',
-                        'gradient': 'linear-gradient(150deg, #10B981, #059669)',
-                    },
-                ),
-            },
-        ),
-    },
-    {
-        'id': 'ch_fas',
-        'folder': 'channels',
-        'name': 'Персидский (fas)',
-        'handle': 'fas',
-        'initial': 'FAS',
-        'gradient': 'linear-gradient(150deg, #F472B6, #A855F7)',
-        'language': 'fas',
-        'description': {
-            'ru': 'Канал курса персидского языка Aria. Полезные выражения, произношение и материалы для ежедневной практики.',
-            'tg': 'Канали курси забони форсии Aria. Ибораҳои муфид, талаффуз ва мавод барои машқи ҳаррӯза.',
-            'en': 'The Aria Persian course channel. Useful phrases, pronunciation, and materials for daily practice.',
-            'fa': 'کانال دوره فارسی آریا؛ عبارت‌های کاربردی، تلفظ و مطالبی برای تمرین روزانه.',
-        },
-        'online': True,
-        'verified': True,
-        'unread': 0,
-        'time': '12:10',
-        'status': {
-            'ru': '385 подписчиков', 'tg': '385 обуначӣ',
-            'en': '385 subscribers', 'fa': '۳۸۵ مشترک',
-        },
-        'messages': (
-            {
-                'side': 'post',
-                'id': 'fas-1',
-                'sender': 'Нилуфар Карими',
-                'text': '🌸 Фраза дня на фарси:\n«زبان شیرین فارسی» — Сладкозвучный персидский язык.',
-                'time': '12:10',
-                'views': 274,
-                'comments': 1,
-                'demo_comments': (
-                    {
-                        'name': 'Фарид Саид',
-                        'username': 'farid_s',
-                        'initial': 'Ф',
-                        'content': 'Красивое выражение!',
-                        'time': '12:18',
-                        'gradient': 'linear-gradient(150deg, #10B981, #059669)',
-                    },
-                ),
-            },
-        ),
-    },
-)
-
 CHAT_GRADIENTS = (
     'linear-gradient(150deg, #35BDF8, #5865F2, #7E42F5)',
     'linear-gradient(150deg, #F472B6, #A855F7)',
     'linear-gradient(150deg, #F59E0B, #EF4444)',
     'linear-gradient(150deg, #10B981, #059669)',
 )
+
+
+def get_channel_data(user=None):
+    channel_rows = Channel.objects.filter(
+        is_active=True,
+    ).prefetch_related(
+        'posts',
+    )
+    channels = []
+    for channel in channel_rows:
+        description_fallback = (
+            channel.description_ru
+            or channel.description_tg
+            or channel.description_en
+            or channel.description_fa
+        )
+        descriptions = {
+            language: (
+                getattr(channel, f'description_{language}')
+                or description_fallback
+            )
+            for language in ('ru', 'tg', 'en', 'fa')
+        }
+        posts = [
+            {
+                'side': 'post',
+                'id': post.post_id,
+                'sender': post.sender,
+                'text': post.text,
+                'time': timezone.localtime(post.published_at).strftime('%H:%M'),
+                'views': post.views,
+                'comments': len(post.demo_comments),
+                'demo_comments': post.demo_comments,
+            }
+            for post in channel.posts.all()
+            if post.is_published
+        ]
+        subscriber_count = channel.subscriber_count
+        channels.append({
+            'id': channel.pk,
+            'folder': 'channels',
+            'name': channel.name,
+            'handle': channel.handle,
+            'initial': channel.initial or channel.handle[:3].upper(),
+            'gradient': channel.gradient,
+            'language': channel.language,
+            'description': descriptions,
+            'online': channel.online,
+            'verified': channel.verified,
+            'unread': channel.unread,
+            'time': posts[-1]['time'] if posts else '',
+            'status': {
+                'ru': f'{subscriber_count} подписчиков',
+                'tg': f'{subscriber_count} обуначӣ',
+                'en': f'{subscriber_count} subscribers',
+                'fa': f'{subscriber_count} مشترک',
+            },
+            'messages': posts,
+            'can_publish': bool(
+                user
+                and (
+                    user.is_superuser
+                    or channel.administrator_id == user.pk
+                )
+            ),
+        })
+    return channels
 
 
 def _user_name(user):
@@ -306,6 +256,11 @@ def get_chat_page_data(user, language, folder, search, chat_filter, chat_id):
         if folder == 'primary' and search
         else []
     )
+    channel_rows = (
+        get_channel_data(user)
+        if folder == 'channels' or chat_id.startswith('ch_')
+        else []
+    )
 
     if folder == 'primary':
         conversations = DirectConversation.objects.filter(
@@ -355,9 +310,11 @@ def get_chat_page_data(user, language, folder, search, chat_filter, chat_id):
                 user=user,
             ).values_list('channel_id', flat=True),
         )
-        for chat in CHANNEL_DEMOS:
+        for chat in channel_rows:
             status = chat['status'].get(language, chat['status']['ru'])
-            last_message = chat['messages'][-1]['text']
+            last_message = (
+                chat['messages'][-1]['text'] if chat['messages'] else ''
+            )
             chats.append({
                 **chat,
                 'status_text': status,
@@ -517,7 +474,7 @@ def get_chat_page_data(user, language, folder, search, chat_filter, chat_id):
 
     if not selected_chat:
         selected_chat = next(
-            (chat for chat in CHANNEL_DEMOS if chat['id'] == chat_id),
+            (chat for chat in channel_rows if chat['id'] == chat_id),
             None,
         )
         if selected_chat:

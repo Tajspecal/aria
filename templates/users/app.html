@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/profile.css' %}?v=5">
-  {% if active_tab == 'chats' %}<link rel="stylesheet" href="{% static 'css/chats.css' %}?v=3">{% endif %}
+  {% if active_tab == 'chats' %}<link rel="stylesheet" href="{% static 'css/chats.css' %}?v=6">{% endif %}
 </head>
 <body>
   <div class="toast" id="toast" hidden>{% for message in messages %}{{ message }}{% endfor %}</div>
@@ -150,7 +150,7 @@
     </header>
 
     <!-- ЦЕНТРАЛЬНАЯ ОБЛАСТЬ -->
-    <main class="main-stage{% if active_tab == 'chats' and selected_chat %} in-chat-room{% endif %}" id="main-stage">
+    <main class="main-stage{% if active_tab == 'chats' and selected_chat %} in-chat-room{% endif %}{% if selected_chat.can_publish %} has-channel-publisher{% endif %}" id="main-stage">
       {% if active_tab == 'profile' %}
         {% if settings_view %}
           {% include 'users/partials/profile_settings.html' %}
@@ -226,6 +226,6 @@
 
   <script defer src="{% static 'js/presence.js' %}"></script>
   <script defer src="{% static 'js/profile.js' %}?v=3"></script>
-  {% if active_tab == 'chats' %}<script defer src="{% static 'js/chats.js' %}?v=3"></script>{% endif %}
+  {% if active_tab == 'chats' %}<script defer src="{% static 'js/chats.js' %}?v=4"></script>{% endif %}
 </body>
 </html>

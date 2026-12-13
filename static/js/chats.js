@@ -285,6 +285,27 @@ if (messageContainer) {
 }
 
 document.addEventListener('submit', async event => {
+  if (event.target.matches('[data-channel-post-form]')) {
+    event.preventDefault();
+    const form = event.target;
+    const input = form.querySelector('textarea');
+    const button = form.querySelector('button[type="submit"]');
+    const errorBox = form.querySelector('[role="alert"]');
+    const content = input.value.trim();
+    if (!content) return;
+    button.disabled = true;
+    errorBox.textContent = '';
+    try {
+      await postJson(form.dataset.url, { content });
+      window.location.reload();
+    } catch (error) {
+      errorBox.textContent = error.message;
+      button.disabled = false;
+      input.focus();
+    }
+    return;
+  }
+
   if (event.target.matches('[data-channel-comment-form]')) {
     event.preventDefault();
     const form = event.target;

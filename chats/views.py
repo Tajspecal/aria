@@ -19,11 +19,12 @@ from users.models import (
     ProfileFollow,
     ProfileNote,
 )
-from users.chat_data import CHANNEL_DEMOS
 from users.profile_data import ACTIVE_LANGUAGES, PROFILE_THEMES
 from users.translations import get_ui_text
 
 from .models import (
+    Channel,
+    ChannelPost,
     ChatMessage,
     ChannelComment,
     ConversationMember,
@@ -663,22 +664,80 @@ def delete_note(request):
 
 @require_http_methods(['POST'])
 @_api_login_required
-def create_channel_comment(request, channel_id, post_id):
-    channel = next(
-        (item for item in CHANNEL_DEMOS if item['id'] == channel_id),
-        None,
+def create_channel_post(request, channel_id):
+    channel = Channel.objects.filter(
+        pk=channel_id,
+        is_active=True,
+    ).first()
+    if channel is None:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_channel')},
+            status=404,
+        )
+    if not request.user.is_superuser and channel.administrator_id != request.user.pk:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_channel_admin')},
+            status=403,
+        )
+
+    body = _json_body(request)
+    if body is None or not isinstance(body.get('content'), str):
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_invalid')},
+            status=400,
+        )
+    content = body['content'].strip()
+    if not content:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_empty')},
+            status=400,
+        )
+    if len(content) > MAX_MESSAGE_LENGTH:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_long')},
+            status=400,
+        )
+
+    post = ChannelPost.objects.create(
+        channel=channel,
+        sender=_display_name(request.user),
+        text=content,
     )
-    post = next(
-        (
-            candidate for candidate in channel['messages']
-            if candidate.get('id') == post_id
-        ),
-        None,
-    ) if channel else None
+    return JsonResponse({
+        'post_id': post.post_id,
+        'text': post.text,
+        'status': 'published',
+    }, status=201)
+
+
+@require_http_methods(['POST'])
+@_api_login_required
+def create_channel_comment(request, channel_id, post_id):
+    post = ChannelPost.objects.select_related(
+        'channel',
+    ).filter(
+        channel_id=channel_id,
+        channel__is_active=True,
+        post_id=post_id,
+        is_published=True,
+    ).first()
     if post is None:
         return JsonResponse(
             {'error': _text(request.user, 'chat_api_error_post')},
             status=404,
+        )
+    is_channel_admin = (
+        request.user.is_superuser
+        or post.channel.administrator_id == request.user.pk
+    )
+    is_subscribed = ChannelSubscription.objects.filter(
+        user=request.user,
+        channel_id=channel_id,
+    ).exists()
+    if not is_channel_admin and not is_subscribed:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_comment_subscription')},
+            status=403,
         )
 
     body = _json_body(request)
@@ -719,7 +778,7 @@ def create_channel_comment(request, channel_id, post_id):
             'content': comment.content,
             'time': timezone.localtime(comment.created_at).strftime('%H:%M'),
         },
-        'count': len(post.get('demo_comments', ()))
+        'count': len(post.demo_comments)
         + ChannelComment.objects.filter(
             channel_id=channel_id,
             post_id=post_id,
@@ -730,10 +789,9 @@ def create_channel_comment(request, channel_id, post_id):
 @require_http_methods(['POST'])
 @_api_login_required
 def channel_subscription_toggle(request, channel_id):
-    allowed_channel_ids = {'ch_sgh', 'ch_fas'}
-    if channel_id not in allowed_channel_ids:
+    if not Channel.objects.filter(pk=channel_id, is_active=True).exists():
         return JsonResponse(
-            {'error': _text(request.user, 'chat_api_error_group')},
+            {'error': _text(request.user, 'chat_api_error_channel')},
             status=404,
         )
 

@@ -20,15 +20,31 @@
       {% endfor %}
     </div>
     <div class="channel-bottom-bar">
-      <button type="button"
-              class="channel-sub-main-btn{% if selected_chat.is_subscribed %} subscribed{% endif %}"
-              data-channel-subscription-toggle
-              data-channel-id="{{ selected_chat.id }}"
-              data-url="/chats/api/channels/{{ selected_chat.id }}/subscription/"
-              data-subscribe-label="{{ ui.channel_subscribe }}"
-              data-subscribed-label="{{ ui.channel_subscribed }}">
-        {% if selected_chat.is_subscribed %}✓ {{ ui.channel_subscribed }}{% else %}+ {{ ui.channel_subscribe }}{% endif %}
-      </button>
+      {% if selected_chat.can_publish %}
+      <form class="channel-post-composer"
+            data-channel-post-form
+            data-url="{% url 'chats:create-channel-post' selected_chat.id %}">
+        {% csrf_token %}
+        <textarea maxlength="2000" required
+                  placeholder="{{ ui.chat_channel_post_placeholder }}"
+                  aria-label="{{ ui.chat_channel_post_placeholder }}"></textarea>
+        <button type="submit">{{ ui.chat_channel_publish }}</button>
+        <div class="chat-api-message" role="alert"></div>
+      </form>
+      {% endif %}
+      {% if not selected_chat.can_publish and not selected_chat.is_subscribed %}
+      <div class="channel-bar-actions">
+        <button type="button"
+                class="channel-sub-main-btn"
+                data-channel-subscription-toggle
+                data-channel-id="{{ selected_chat.id }}"
+                data-url="/chats/api/channels/{{ selected_chat.id }}/subscription/"
+                data-subscribe-label="{{ ui.channel_subscribe }}"
+                data-subscribed-label="{{ ui.channel_subscribed }}">
+          + {{ ui.channel_subscribe }}
+        </button>
+      </div>
+      {% endif %}
     </div>
   {% elif selected_chat.folder == 'requests' %}
     <div class="messages-feed" id="messages-feed">

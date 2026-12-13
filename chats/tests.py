@@ -11,10 +11,18 @@ from django.urls import reverse
 from django.utils import timezone
 
 from config.asgi import application
-from users.models import Profile, ProfileBlock, ProfileFollow, ProfileNote
+from users.models import (
+    ChannelSubscription,
+    Profile,
+    ProfileBlock,
+    ProfileFollow,
+    ProfileNote,
+)
 
 from .models import (
+    Channel,
     ChannelComment,
+    ChannelPost,
     ChatMessage,
     ConversationMember,
     DirectConversation,
@@ -148,11 +156,22 @@ class ChatApiTests(TestCase):
         self.assertFalse(ProfileNote.objects.exists())
 
     def test_channel_comments_are_saved_for_the_selected_post(self):
+        url = reverse(
+            'chats:create-channel-comment',
+            args=['ch_sgh', 'sgh-2'],
+        )
+        not_subscribed = self.post_json(
+            url,
+            {'content': 'This is useful.'},
+        )
+        self.assertEqual(not_subscribed.status_code, 403)
+
+        ChannelSubscription.objects.create(
+            user=self.sender,
+            channel_id='ch_sgh',
+        )
         response = self.post_json(
-            reverse(
-                'chats:create-channel-comment',
-                args=['ch_sgh', 'sgh-2'],
-            ),
+            url,
             {'content': 'This is useful.'},
         )
 
@@ -185,6 +204,49 @@ class ChatApiTests(TestCase):
             {'content': 'no'},
         )
         self.assertEqual(invalid_post.status_code, 404)
+
+        channel = Channel.objects.get(pk='ch_sgh')
+        channel.administrator = self.outsider
+        channel.save(update_fields=('administrator',))
+        self.client.force_login(self.outsider)
+        admin_comment = self.post_json(
+            url,
+            {'content': 'Admin comment'},
+        )
+        self.assertEqual(admin_comment.status_code, 201)
+        self.assertEqual(admin_comment.json()['count'], 3)
+        self.assertTrue(
+            ChannelComment.objects.filter(
+                channel_id='ch_sgh',
+                post_id='sgh-2',
+                user=self.outsider,
+                content='Admin comment',
+            ).exists(),
+        )
+
+    def test_only_channel_administrator_can_publish_posts(self):
+        channel = Channel.objects.get(pk='ch_sgh')
+        channel.administrator = self.sender
+        channel.save(update_fields=('administrator',))
+        url = reverse('chats:create-channel-post', args=[channel.pk])
+
+        published = self.post_json(url, {'content': 'New lesson post'})
+        self.assertEqual(published.status_code, 201)
+        self.assertEqual(published.json()['status'], 'published')
+        self.assertTrue(
+            ChannelPost.objects.filter(
+                channel=channel,
+                sender='Sender',
+                text='New lesson post',
+            ).exists(),
+        )
+
+        self.client.force_login(self.outsider)
+        denied = self.post_json(url, {'content': 'Unauthorized post'})
+        self.assertEqual(denied.status_code, 403)
+        self.assertFalse(
+            ChannelPost.objects.filter(text='Unauthorized post').exists(),
+        )
 
     def test_message_request_is_persisted_and_duplicates_are_idempotent(self):
         response = self.post_json(

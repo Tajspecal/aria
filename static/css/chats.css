@@ -6,6 +6,7 @@
     }
 
     .main-stage.in-chat-room { padding-bottom: 146px; }
+    .main-stage.has-channel-publisher { padding-bottom: 230px; }
 
     .chat-room-context {
       display: flex;
@@ -1115,6 +1116,23 @@
       display: none;
     }
 
+    .channel-comment-access-note {
+      position: fixed;
+      left: 50%;
+      bottom: 66px;
+      z-index: 34;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      padding: 14px;
+      border-top: 1px solid var(--line);
+      background: var(--topbar-bg);
+      backdrop-filter: blur(12px);
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
     /* Нижняя панель канала (подписка/уведомления, без поля отправки постов) */
     .channel-bottom-bar {
       position: fixed;
@@ -1141,6 +1159,64 @@
       gap: 8px;
     }
 
+    .channel-post-composer {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 7px;
+    }
+
+    .channel-post-composer textarea {
+      min-width: 0;
+      min-height: 42px;
+      max-height: 96px;
+      resize: vertical;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 12px;
+      line-height: 1.4;
+      outline: none;
+    }
+
+    .channel-post-composer textarea:focus {
+      border-color: #7E42F5;
+    }
+
+    .channel-post-composer > button {
+      min-height: 42px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--grad-diag);
+      color: #FFF;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .channel-post-composer > button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .channel-post-composer [name="csrfmiddlewaretoken"] {
+      display: none;
+    }
+
+    .channel-post-composer .chat-api-message {
+      grid-column: 1 / -1;
+      margin: 0;
+    }
+
+    .channel-post-composer .chat-api-message:empty {
+      display: none;
+    }
+
     .channel-sub-main-btn {
       flex: 1;
       height: 38px;
@@ -1157,6 +1233,7 @@
     }
 
     .channel-sub-main-btn.subscribed {
+      display: none;
       background: var(--surface);
       color: var(--ink);
       border: 1.5px solid var(--line);

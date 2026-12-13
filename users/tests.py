@@ -7,6 +7,8 @@ from django.contrib.auth.models import User
 from django.utils import timezone
 
 from chats.models import (
+    Channel,
+    ChannelPost,
     ChatMessage,
     ConversationMember,
     DirectConversation,
@@ -368,8 +370,74 @@ class AuthenticationTests(TestCase):
         self.assertContains(response, 'Активный язык')
         self.assertContains(response, 'data-channel-mute')
 
+    def test_admin_created_channel_and_post_appear_in_chats(self):
+        user = User.objects.create_user(username='managed_channel_viewer')
+        channel = Channel.objects.create(
+            name='Uzbek practice',
+            handle='uzbek-practice',
+            language='uz',
+            initial='UZ',
+            description_ru='Учим узбекский язык.',
+            administrator=user,
+            subscriber_count=7,
+        )
+        post = ChannelPost.objects.create(
+            channel=channel,
+            sender='Channel admin',
+            text='First admin post',
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(
+            reverse('app'),
+            {'tab': 'chats', 'folder': 'channels', 'chat': channel.pk},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Uzbek practice')
+        self.assertContains(response, 'First admin post')
+        self.assertContains(response, post.post_id)
+        self.assertContains(response, 'data-channel-post-form')
+        self.assertNotContains(response, 'channel-sub-main-btn')
+
+        other_user = User.objects.create_user(username='other_channel_viewer')
+        self.client.force_login(other_user)
+        response = self.client.get(
+            reverse('app'),
+            {'tab': 'chats', 'folder': 'channels', 'chat': channel.pk},
+        )
+        self.assertNotContains(response, 'data-channel-post-form')
+        self.assertContains(response, 'channel-sub-main-btn')
+        subscription = self.client.post(
+            reverse('chats:channel-subscription', args=[channel.pk]),
+        )
+        self.assertEqual(subscription.status_code, 200)
+        self.assertTrue(subscription.json()['subscribed'])
+
+    def test_channel_models_are_available_in_admin(self):
+        admin_user = User.objects.create_superuser(
+            username='channel_admin',
+            email='channel_admin@example.com',
+            password='test-password',
+        )
+        self.client.force_login(admin_user)
+
+        channels_page = self.client.get(
+            reverse('admin:chats_channel_changelist'),
+        )
+        posts_page = self.client.get(
+            reverse('admin:chats_channelpost_changelist'),
+        )
+
+        self.assertEqual(channels_page.status_code, 200)
+        self.assertContains(channels_page, 'Шугнанский (sgh)')
+        self.assertContains(channels_page, 'Персидский (fas)')
+        self.assertEqual(posts_page.status_code, 200)
+        self.assertContains(posts_page, 'Модератор sgh')
+
     def test_channel_post_comment_link_opens_comment_page(self):
         user = User.objects.create_user(username='channel_comment_user')
+        ChannelSubscription.objects.create(user=user, channel_id='ch_sgh')
         self.client.force_login(user)
 
         response = self.client.get(
@@ -388,6 +456,47 @@ class AuthenticationTests(TestCase):
         self.assertContains(response, 'Рустам Алиев')
         self.assertContains(response, 'Очень похожие корни есть и в ваханском языке.')
         self.assertContains(response, 'data-channel-comment-form')
+
+    def test_subscribers_and_channel_admin_can_see_comment_form(self):
+        channel = Channel.objects.get(pk='ch_sgh')
+        admin_user = User.objects.create_user(username='channel_comment_admin')
+        channel.administrator = admin_user
+        channel.save(update_fields=('administrator',))
+        page_url = reverse(
+            'app',
+        )
+        query = {
+            'tab': 'chats',
+            'folder': 'channels',
+            'chat': channel.pk,
+            'comments': 'sgh-2',
+        }
+
+        subscriber = User.objects.create_user(username='comment_subscriber')
+        ChannelSubscription.objects.create(
+            user=subscriber,
+            channel_id=channel.pk,
+        )
+        self.client.force_login(subscriber)
+        subscriber_page = self.client.get(page_url, query)
+        self.assertContains(subscriber_page, 'data-channel-comment-form')
+
+        unsubscribed_user = User.objects.create_user(username='comment_reader')
+        self.client.force_login(unsubscribed_user)
+        reader_page = self.client.get(page_url, query)
+        self.assertNotContains(reader_page, 'data-channel-comment-form')
+        self.assertContains(
+            reader_page,
+            'Подпишитесь на канал, чтобы оставлять комментарии.',
+        )
+
+        self.client.force_login(admin_user)
+        admin_page = self.client.get(page_url, query)
+        self.assertContains(admin_page, 'data-channel-comment-form')
+        self.assertNotContains(
+            admin_page,
+            'Подпишитесь на канал, чтобы оставлять комментарии.',
+        )
 
     def test_group_chat_icon_opens_group_information(self):
         owner = User.objects.create_user(username='group_info_owner')

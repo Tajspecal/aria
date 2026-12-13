@@ -24,6 +24,11 @@ urlpatterns = [
         views.create_channel_comment,
         name='create-channel-comment',
     ),
+    path(
+        'api/channels/<str:channel_id>/posts/',
+        views.create_channel_post,
+        name='create-channel-post',
+    ),
     path('api/channels/<str:channel_id>/subscription/', views.channel_subscription_toggle, name='channel-subscription'),
     path('api/notes/', views.publish_note, name='publish-note'),
     path('api/notes/delete/', views.delete_note, name='delete-note'),

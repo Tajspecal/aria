@@ -14,12 +14,12 @@
 <main class="app">
   <!-- Верхняя навигация (на внутренних экранах) -->
   <header class="top" id="topbar" hidden>
-    <button class="iconbtn" id="back" aria-label="Back">←</button>
+    <button class="iconbtn" id="back" data-i-aria="back_label" aria-label="Back">←</button>
     <span class="brandmini"><img class="aria-logo-img" alt="Aria">Aria</span>
   </header>
 
   <!-- Пошаговый прогресс регистрации (1: Регистрация -> 2: Язык -> 3: Готово / Переход в приложение) -->
-  <div class="stepper" id="stepper" hidden aria-label="Progress">
+  <div class="stepper" id="stepper" hidden data-i-aria="progress_label" aria-label="Progress">
     <div class="st" data-step="0"><span class="dot"></span><small data-i="step_reg"></small></div>
     <div class="bar"><i></i></div>
     <div class="st" data-step="1"><span class="dot"></span><small data-i="step_lang"></small></div>
@@ -152,7 +152,7 @@
     </div>
     <p class="err" id="learn-err"{% if not error %} hidden{% endif %}>{% if error %}{{ error }}{% endif %}</p>
     <div class="roundrow">
-      <button class="round" id="learn-next" type="submit" aria-label="Done">
+      <button class="round" id="learn-next" type="submit" data-i-aria="done_label" aria-label="Done">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M5 12.5l4.5 4.5L19 7.5" />
         </svg>
@@ -183,6 +183,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="{% static 'js/auth-translations.js' %}"></script>
 <script src="{% static 'js/auth.js' %}"></script>
 </body>
 </html>

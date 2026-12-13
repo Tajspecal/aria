@@ -1,18 +1,24 @@
 import json
+from urllib.parse import urlencode
 
 from django.contrib.auth import authenticate, login, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.contrib.auth.models import User
-from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
+from django.db.models import Q
+from django.http import Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 
+from .chat_data import CHAT_FOLDERS, get_chat_page_data
 from .forms import RegistrationForm
-from .models import Profile
+from .models import Profile, ProfileFollow
 from .profile_data import ACHIEVEMENTS, ACTIVE_LANGUAGES, COUNTRIES, PROFILE_THEMES
 from .profile_forms import ProfileEditForm, ProfileUpdateForm
+from .presence import PRESENCE_WINDOW, is_online
 from .translations import UI_TEXT, get_ui_text
 
 
@@ -261,6 +267,195 @@ def app_view(request):
     profile_theme = PROFILE_THEMES[
         profile.theme_idx if 0 <= profile.theme_idx < len(PROFILE_THEMES) else 0
     ]
+    viewed_profile = None
+    requested_profile_id = request.GET.get('profile')
+    if active_tab == 'chats' and requested_profile_id:
+        try:
+            requested_profile_id = int(requested_profile_id)
+        except ValueError as exc:
+            raise Http404 from exc
+        public_profile = Profile.objects.filter(
+            user_id=requested_profile_id,
+            public_profile=True,
+        ).exclude(
+            user=request.user,
+        ).select_related(
+            'user',
+        ).first()
+        if public_profile is None:
+            raise Http404
+
+        public_country = next(
+            (
+                country for country in localized_countries
+                if country['code'] == public_profile.country_code
+            ),
+            next(country for country in localized_countries if country['code'] == 'NONE'),
+        )
+        public_language = next(
+            (
+                language['name'].get(
+                    profile.ui_language,
+                    language['name']['ru'],
+                )
+                for language in ACTIVE_LANGUAGES
+                if language['iso'] == public_profile.learning_language
+            ),
+            public_profile.learning_language.upper(),
+        )
+        public_name = public_profile.display_name or public_profile.user.username
+        public_language_data = next(
+            (
+                language for language in learning_languages
+                if language['iso'] == public_profile.learning_language
+                or language_aliases.get(public_profile.learning_language)
+                == language['iso']
+            ),
+            None,
+        )
+        public_achievements = achievements
+        viewed_profile = {
+            'user_id': public_profile.user_id,
+            'name': public_name,
+            'username': public_profile.user.username,
+            'initial': public_name[:1].upper(),
+            'bio': public_profile.bio,
+            'country_flag': public_country['flag'],
+            'country': public_country['localized_name'],
+            'language': public_language,
+            'language_progress': (
+                [{**public_language_data, 'progress': 0}]
+                if public_language_data
+                else []
+            ),
+            'level': 1,
+            'xp': 0,
+            'streak': 0,
+            'followers_count': ProfileFollow.objects.filter(
+                followed=public_profile.user,
+            ).count(),
+            'following_count': ProfileFollow.objects.filter(
+                follower=public_profile.user,
+            ).count(),
+            'is_following': ProfileFollow.objects.filter(
+                follower=request.user,
+                followed=public_profile.user,
+            ).exists(),
+            'achievements': public_achievements,
+            'unlocked_achievement_count': sum(
+                achievement['unlocked'] for achievement in public_achievements
+            ),
+            'theme': PROFILE_THEMES[
+                public_profile.theme_idx
+                if 0 <= public_profile.theme_idx < len(PROFILE_THEMES)
+                else 0
+            ],
+        }
+    chat_folder = request.GET.get('folder', 'primary')
+    if chat_folder not in CHAT_FOLDERS:
+        chat_folder = 'primary'
+    chat_filter = request.GET.get('filter', 'all')
+    if chat_filter not in {'all', 'unread', 'online'}:
+        chat_filter = 'all'
+    chat_search = request.GET.get('q', '').strip()[:80]
+    chat_params = {'tab': 'chats', 'folder': chat_folder}
+    if chat_filter != 'all':
+        chat_params['filter'] = chat_filter
+    if chat_search:
+        chat_params['q'] = chat_search
+    chat_base_url = f'{reverse("app")}?{urlencode(chat_params)}'
+    chat_clear_params = {**chat_params}
+    chat_clear_params.pop('q', None)
+    next_chat_filter = {
+        'all': 'unread',
+        'unread': 'online',
+        'online': 'all',
+    }[chat_filter]
+    chat_filter_params = {**chat_params}
+    if next_chat_filter == 'all':
+        chat_filter_params.pop('filter', None)
+    else:
+        chat_filter_params['filter'] = next_chat_filter
+    chat_data = (
+        get_chat_page_data(
+            request.user,
+            profile.ui_language,
+            chat_folder,
+            chat_search,
+            chat_filter,
+            request.GET.get('chat', ''),
+        )
+        if active_tab == 'chats'
+        else {
+            'chats': [],
+            'selected_chat': None,
+            'chat_notes': [],
+            'my_note': '',
+            'my_note_expires_at': '',
+            'request_count': 0,
+            'chat_people': [],
+        }
+    )
+    if chat_data['selected_chat'] and chat_data['selected_chat']['folder'] == 'requests':
+        chat_data['selected_chat']['status_text'] = ui['chat_folder_requests']
+    if chat_data['selected_chat'] and chat_data['selected_chat'].get('is_group'):
+        chat_data['selected_chat']['status_text'] = (
+            f"{chat_data['selected_chat']['member_count']} "
+            f"{ui['chat_group_member_suffix']}"
+        )
+    if (
+        chat_data['selected_chat']
+        and chat_data['selected_chat'].get('profile_user_id')
+    ):
+        selected_profile_params = {
+            'tab': 'chats',
+            'profile': chat_data['selected_chat']['profile_user_id'],
+        }
+        chat_data['selected_chat']['profile_url'] = (
+            f'{reverse("app")}?{urlencode(selected_profile_params)}'
+        )
+    for chat in chat_data['chats']:
+        if chat.get('is_group'):
+            group_member_label = (
+                f"{chat['member_count']} {ui['chat_group_member_suffix']}"
+            )
+            chat['status_text'] = group_member_label
+            if not chat['last_message']:
+                chat['last_message'] = group_member_label
+        if chat.get('profile_user_id'):
+            chat['profile_url'] = (
+                f'{reverse("app")}?{urlencode({
+                    "tab": "chats",
+                    "profile": chat["profile_user_id"],
+                })}'
+            )
+        detail_params = {**chat_params, 'chat': chat['id']}
+        chat['detail_url'] = f'{reverse("app")}?{urlencode(detail_params)}'
+    for person in chat_data['chat_people']:
+        person_params = {
+            'tab': 'chats',
+            'folder': chat_folder,
+            'profile': person['id'],
+        }
+        person['profile_url'] = f'{reverse("app")}?{urlencode(person_params)}'
+    for note in chat_data['chat_notes']:
+        note_params = {'tab': 'chats'}
+        if note.get('profile_user_id'):
+            note_params['profile'] = note['profile_user_id']
+        else:
+            note_params.update({
+                'folder': note['folder'],
+                'chat': note['chat_id'],
+            })
+        note['detail_url'] = f'{reverse("app")}?{urlencode(note_params)}'
+    chat_folders = [
+        {
+            'key': folder,
+            'label': ui[f'chat_folder_{folder}'],
+            'url': f'{reverse("app")}?{urlencode({**chat_params, "folder": folder})}',
+        }
+        for folder in CHAT_FOLDERS
+    ]
     return render(
         request,
         'users/app.html',
@@ -270,6 +465,7 @@ def app_view(request):
             'profile_form': profile_form,
             'profile_initial': profile_initial,
             'profile_theme': profile_theme,
+            'viewed_profile': viewed_profile,
             'profile_country': profile_country,
             'profile_themes': PROFILE_THEMES,
             'countries': localized_countries,
@@ -284,6 +480,19 @@ def app_view(request):
             'current_course': current_course,
             'settings_view': settings_view,
             'ui': ui,
+            'chat_folder': chat_folder,
+            'chat_filter': chat_filter,
+            'chat_search': chat_search,
+            'chat_base_url': chat_base_url,
+            'chat_clear_url': f'{reverse("app")}?{urlencode(chat_clear_params)}',
+            'chat_back_url': chat_base_url,
+            'chat_filter_url': f'{reverse("app")}?{urlencode(chat_filter_params)}',
+            'chat_filter_label': ui[
+                'chat_filter' if chat_filter == 'all'
+                else f'chat_filter_{chat_filter}'
+            ],
+            'chat_folders': chat_folders,
+            **chat_data,
             'ui_languages': [
                 {'code': 'ru', 'label': 'RU'},
                 {'code': 'tg', 'label': 'TJ'},
@@ -355,6 +564,90 @@ def profile_export_view(request):
     )
     response['Content-Disposition'] = 'attachment; filename="aria-profile.json"'
     return response
+
+
+@require_POST
+def profile_follow_toggle(request):
+    if not request.user.is_authenticated:
+        return JsonResponse(
+            {'error': get_ui_text('ru')['chat_api_error_auth']},
+            status=401,
+        )
+
+    ui_language = Profile.objects.filter(
+        user=request.user,
+    ).values_list('ui_language', flat=True).first() or 'ru'
+    ui = get_ui_text(ui_language)
+    try:
+        body = json.loads(request.body)
+        if not isinstance(body, dict):
+            raise ValueError
+        target_id = int(body.get('user_id'))
+    except (json.JSONDecodeError, UnicodeDecodeError, TypeError, ValueError):
+        return JsonResponse(
+            {'error': ui['chat_api_error_invalid']},
+            status=400,
+        )
+
+    target_profile = Profile.objects.filter(
+        user_id=target_id,
+        public_profile=True,
+    ).select_related('user').first()
+    if target_profile is None:
+        return JsonResponse({'error': ui['chat_api_error_user']}, status=404)
+    if target_profile.user_id == request.user.pk:
+        return JsonResponse({'error': ui['chat_api_error_self']}, status=400)
+
+    _, following = ProfileFollow.objects.get_or_create(
+        follower=request.user,
+        followed=target_profile.user,
+    )
+    if not following:
+        ProfileFollow.objects.filter(
+            follower=request.user,
+            followed=target_profile.user,
+        ).delete()
+
+    return JsonResponse({
+        'following': following,
+        'followers_count': ProfileFollow.objects.filter(
+            followed=target_profile.user,
+        ).count(),
+        'following_count': ProfileFollow.objects.filter(
+            follower=target_profile.user,
+        ).count(),
+    })
+
+
+@require_POST
+def presence_ping(request):
+    if not request.user.is_authenticated:
+        return JsonResponse(
+            {'error': get_ui_text('ru')['chat_api_error_auth']},
+            status=401,
+        )
+
+    now = timezone.now()
+    current_profile, _ = Profile.objects.get_or_create(user=request.user)
+    Profile.objects.filter(pk=current_profile.pk).update(last_seen_at=now)
+    online_user_ids = list(
+        Profile.objects.filter(
+            public_profile=True,
+            last_seen_at__gte=now - PRESENCE_WINDOW,
+        ).filter(
+            Q(user__direct_conversations_first__second_user=request.user)
+            | Q(user__direct_conversations_second__first_user=request.user),
+        ).exclude(
+            user=request.user,
+        ).values_list(
+            'user_id',
+            flat=True,
+        ).distinct(),
+    )
+    return JsonResponse({
+        'is_online': is_online(now, now),
+        'online_user_ids': online_user_ids,
+    })
 
 
 @login_required

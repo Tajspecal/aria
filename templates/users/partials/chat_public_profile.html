@@ -1,0 +1,95 @@
+<section class="profile-hero chat-public-profile" style="background:{{ viewed_profile.theme }}">
+  <div class="hero-avatar chat-public-avatar">{{ viewed_profile.initial }}</div>
+  <h1 class="hero-name">{{ viewed_profile.name }}</h1>
+  <div class="hero-subline">@{{ viewed_profile.username }}</div>
+  <div class="hero-badges-row">
+    <span class="hero-country">{{ viewed_profile.country_flag }} {{ viewed_profile.country }}</span>
+    <span class="hero-country">{{ viewed_profile.language }}</span>
+  </div>
+  {% if viewed_profile.bio %}<p class="hero-bio">{{ viewed_profile.bio }}</p>{% endif %}
+  <div class="hero-social-row">
+    <span class="hero-social-stat">
+      <strong data-profile-followers>{{ viewed_profile.followers_count }}</strong>
+      <span>{{ ui.followers_word }}</span>
+    </span>
+    <span class="hero-social-dot">•</span>
+    <span class="hero-social-stat">
+      <strong>{{ viewed_profile.following_count }}</strong>
+      <span>{{ ui.following_word }}</span>
+    </span>
+  </div>
+  <div class="pub-actions-grid">
+    <button type="button"
+            class="pub-btn-follow{% if viewed_profile.is_following %} is-following{% endif %}"
+            data-public-follow-user="{{ viewed_profile.user_id }}"
+            data-follow-url="{% url 'profile_follow' %}"
+            data-follow-label="{{ ui.btn_follow }}"
+            data-following-label="{{ ui.btn_following }}"
+            aria-pressed="{{ viewed_profile.is_following|yesno:'true,false' }}">
+      {% if viewed_profile.is_following %}✓ {{ ui.btn_following }}{% else %}+ {{ ui.btn_follow }}{% endif %}
+    </button>
+    <button type="button" class="pub-btn-msg chat-public-message"
+            data-public-message-user="{{ viewed_profile.user_id }}"
+            data-request-url="{% url 'chats:create-request' %}"
+            data-request-sent="{{ ui.chat_request_pending }}">
+      ✉️ {{ ui.chat_start_request }}
+    </button>
+  </div>
+</section>
+
+<section class="card">
+  <div class="pub-stats-grid">
+    <div class="pub-stat-tile">
+      <span class="pub-stat-val">{{ viewed_profile.level }}</span>
+      <span class="pub-stat-lbl">{{ ui.pub_level_label }}</span>
+    </div>
+    <div class="pub-stat-tile">
+      <span class="pub-stat-val">{{ viewed_profile.xp }}</span>
+      <span class="pub-stat-lbl">{{ ui.pub_xp_label }}</span>
+    </div>
+    <div class="pub-stat-tile">
+      <span class="pub-stat-val">🔥 {{ viewed_profile.streak }}</span>
+      <span class="pub-stat-lbl">{{ ui.pub_streak_label }}</span>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head-row">
+    <h2 class="card-kicker">{{ ui.courses_kicker }}</h2>
+  </div>
+  <div class="lang-prog-list">
+    {% for language in viewed_profile.language_progress %}
+    <div class="lang-prog-item chat-public-language">
+      <div class="lang-prog-badge">{{ language.iso|upper }}</div>
+      <div class="lang-prog-body">
+        <div class="lang-prog-top">
+          <span class="lang-prog-name">{{ language.localized_name }}</span>
+          <span class="lang-prog-native">{{ language.native }}</span>
+        </div>
+        <div class="lang-prog-bar-row">
+          <div class="progress-track">
+            <div class="progress-fill" style="width:{{ language.progress }}%"></div>
+          </div>
+          <span class="lang-prog-pct">{{ language.progress }}%</span>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head-row">
+    <h2 class="card-kicker">{{ ui.pub_achievements_title }}</h2>
+    <span class="card-counter-pill">{{ viewed_profile.unlocked_achievement_count }} / {{ viewed_profile.achievements|length }}</span>
+  </div>
+  <div class="ach-grid chat-public-achievements">
+    {% for achievement in viewed_profile.achievements %}
+    <div class="ach-item{% if achievement.unlocked %} unlocked{% else %} locked{% endif %}"
+         aria-label="{{ achievement.localized_title }}">
+      <span class="ach-medal">{{ achievement.icon }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>

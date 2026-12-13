@@ -4,17 +4,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aria — Профиль и Настройки</title>
+  <title>Aria — {% if active_tab == 'chats' %}{{ ui.tab_chats }}{% else %}Профиль и Настройки{% endif %}</title>
   <link id="favicon-link" rel="icon" type="image/svg+xml" href="">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/profile.css' %}">
+  {% if active_tab == 'chats' %}<link rel="stylesheet" href="{% static 'css/chats.css' %}">{% endif %}
 </head>
 <body>
   <div class="toast" id="toast" hidden>{% for message in messages %}{{ message }}{% endfor %}</div>
 
-  <div class="app-shell">
+  <div class="app-shell" data-presence-url="{% url 'presence_ping' %}">
     <!-- КОНТЕКСТНАЯ ВЕРХНЯЯ ПАНЕЛЬ -->
     <header class="topbar">
       <div class="topbar-row">
@@ -47,6 +48,33 @@
           {% endif %}
         </div>
       </div>
+
+      {% if active_tab == 'chats' and selected_chat %}
+      <div class="context-sub-topbar chat-room-context">
+        <a class="icon-square-btn" href="{{ chat_back_url }}" aria-label="{{ ui.chat_back }}">←</a>
+        {% if selected_chat.profile_url %}<a class="chat-header-clickable has-profile-link" href="{{ selected_chat.profile_url }}" data-chat-profile-url="{{ selected_chat.profile_url }}">{% else %}<div class="chat-header-clickable">{% endif %}
+          <div class="chat-room-avatar {% if selected_chat.folder == 'channels' %}is-channel{% endif %}" style="background:{{ selected_chat.gradient }}">{{ selected_chat.initial }}</div>
+          <div style="min-width:0">
+            <div class="chat-room-title">
+              <span>{{ selected_chat.name }}</span>
+              {% if selected_chat.verified %}<span class="verified-tick" aria-label="{{ ui.chat_verified }}">✓</span>{% endif %}
+            </div>
+            <div class="chat-room-sub">{{ selected_chat.status_text }}</div>
+          </div>
+        {% if selected_chat.profile_url %}</a>{% else %}</div>{% endif %}
+      </div>
+      {% elif active_tab == 'chats' and viewed_profile %}
+      <div class="context-sub-topbar chat-room-context">
+        <a class="icon-square-btn" href="{{ chat_back_url }}" aria-label="{{ ui.chat_back }}">←</a>
+        <div class="chat-header-clickable">
+          <div class="chat-room-avatar" style="background:{{ viewed_profile.theme }}">{{ viewed_profile.initial }}</div>
+          <div style="min-width:0">
+            <div class="chat-room-title">{{ viewed_profile.name }}</div>
+            <div class="chat-room-sub">@{{ viewed_profile.username }}</div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
 
       <!-- 2-я строка шапки (Шугнанский + RU/TJ/EN/FA) — отображается ТОЛЬКО во вкладке «Уроки» -->
       <div class="topbar-row" id="lessons-context-row" {% if active_tab != 'lessons' %}hidden{% endif %}>
@@ -95,12 +123,18 @@
     </header>
 
     <!-- ЦЕНТРАЛЬНАЯ ОБЛАСТЬ -->
-    <main class="main-stage" id="main-stage">
+    <main class="main-stage{% if active_tab == 'chats' and selected_chat %} in-chat-room{% endif %}" id="main-stage">
       {% if active_tab == 'profile' %}
         {% if settings_view %}
           {% include 'users/partials/profile_settings.html' %}
         {% else %}
           {% include 'users/partials/profile_main.html' %}
+        {% endif %}
+      {% elif active_tab == 'chats' %}
+        {% if viewed_profile %}
+          {% include 'users/partials/chat_public_profile.html' %}
+        {% else %}
+          {% include 'users/partials/chats.html' %}
         {% endif %}
       {% else %}
         {% include 'users/partials/placeholder.html' %}
@@ -159,6 +193,8 @@
     </nav>
   </div>
 
+  <script defer src="{% static 'js/presence.js' %}"></script>
   <script defer src="{% static 'js/profile.js' %}"></script>
+  {% if active_tab == 'chats' %}<script defer src="{% static 'js/chats.js' %}"></script>{% endif %}
 </body>
 </html>

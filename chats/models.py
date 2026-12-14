@@ -14,6 +14,20 @@ def generate_channel_post_id():
     return uuid.uuid4().hex
 
 
+CHANNEL_COUNTRY_CHOICES = (
+    ('TJ', 'Таджикистан'),
+    ('IR', 'Иран'),
+    ('AF', 'Афганистан'),
+    ('RU', 'Россия'),
+    ('UZ', 'Узбекистан'),
+    ('KZ', 'Казахстан'),
+    ('KG', 'Кыргызстан'),
+    ('DE', 'Германия'),
+    ('US', 'США'),
+    ('OTHER', 'Другая страна'),
+)
+
+
 class DirectConversation(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     first_user = models.ForeignKey(
@@ -128,6 +142,7 @@ class MessageRequest(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    recipient_read_at = models.DateTimeField(null=True, blank=True, db_index=True)
     hidden_for_sender = models.BooleanField(default=False)
     hidden_for_recipient = models.BooleanField(default=False)
 
@@ -244,6 +259,11 @@ class Channel(models.Model):
     name = models.CharField(max_length=100)
     handle = models.SlugField(max_length=32, unique=True)
     language = models.CharField(max_length=10)
+    country_code = models.CharField(
+        max_length=5,
+        choices=CHANNEL_COUNTRY_CHOICES,
+        blank=True,
+    )
     initial = models.CharField(max_length=5, blank=True)
     description_ru = models.CharField(max_length=2000, blank=True)
     description_tg = models.CharField(max_length=2000, blank=True)

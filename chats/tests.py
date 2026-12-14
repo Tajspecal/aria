@@ -224,6 +224,72 @@ class ChatApiTests(TestCase):
             ).exists(),
         )
 
+    def test_unread_counts_include_new_messages_and_channel_posts_until_read(self):
+        conversation = self.create_conversation()
+        old_read_time = timezone.now() - timedelta(days=1)
+        ConversationMember.objects.filter(
+            conversation=conversation,
+            user=self.sender,
+        ).update(last_read_at=old_read_time)
+        ChatMessage.objects.create(
+            conversation=conversation,
+            sender=self.recipient,
+            content='Unread direct message',
+        )
+
+        ChannelSubscription.objects.create(
+            user=self.sender,
+            channel_id='ch_sgh',
+            last_read_at=timezone.now(),
+        )
+        ChannelPost.objects.create(
+            channel_id='ch_sgh',
+            sender='Admin',
+            text='Unread channel post',
+        )
+
+        url = reverse('chats:unread-counts')
+        counts = self.client.get(url).json()
+        self.assertEqual(counts['primary'], 1)
+        self.assertEqual(counts['channels'], 1)
+        self.assertEqual(counts['total'], 2)
+
+        self.client.get(
+            reverse('app'),
+            {'tab': 'chats', 'folder': 'channels', 'chat': 'ch_sgh'},
+        )
+        self.client.get(
+            reverse('chats:messages', args=[conversation.pk]),
+        )
+        counts = self.client.get(url).json()
+        self.assertEqual(counts['primary'], 0)
+        self.assertEqual(counts['channels'], 0)
+        self.assertEqual(counts['total'], 0)
+
+    def test_opening_incoming_request_clears_its_unread_badge(self):
+        message_request = MessageRequest.objects.create(
+            sender=self.recipient,
+            recipient=self.sender,
+            opening_message='Unread request',
+        )
+        url = reverse('chats:unread-counts')
+        self.assertEqual(self.client.get(url).json()['requests'], 1)
+
+        page = self.client.get(
+            reverse('app'),
+            {
+                'tab': 'chats',
+                'folder': 'requests',
+                'chat': f'req_{message_request.pk}',
+            },
+        )
+
+        self.assertEqual(page.status_code, 200)
+        message_request.refresh_from_db()
+        self.assertIsNotNone(message_request.recipient_read_at)
+        self.assertEqual(self.client.get(url).json()['requests'], 0)
+        self.assertEqual(page.context['request_count'], 1)
+
     def test_only_channel_administrator_can_publish_posts(self):
         channel = Channel.objects.get(pk='ch_sgh')
         channel.administrator = self.sender
@@ -515,6 +581,23 @@ class ChatApiTests(TestCase):
             group.members.get(user=self.sender).role,
             GroupMember.Role.OWNER,
         )
+
+    def test_group_creation_normalizes_legacy_language_codes(self):
+        ProfileFollow.objects.create(follower=self.sender, followed=self.recipient)
+        ProfileFollow.objects.create(follower=self.recipient, followed=self.sender)
+
+        response = self.post_json(
+            reverse('chats:create-group'),
+            {
+                'name': 'Tajik practice',
+                'language': 'tg',
+                'member_ids': [self.recipient.pk],
+            },
+        )
+
+        self.assertEqual(response.status_code, 201)
+        group = GroupConversation.objects.get(pk=response.json()['id'])
+        self.assertEqual(group.language, 'tj')
 
     def test_mutual_search_lists_mutual_followers_for_group_selection(self):
         outsider = self.outsider

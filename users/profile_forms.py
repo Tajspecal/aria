@@ -1,5 +1,6 @@
 from django import forms
 
+from .language_catalog import SUPPORTED_LANGUAGE_CODES, normalize_language_code
 from .models import Profile
 
 
@@ -40,8 +41,7 @@ class ProfileUpdateForm(forms.ModelForm):
         return value
 
     def clean_learning_language(self):
-        value = self.cleaned_data['learning_language']
-        allowed = {'sgh', 'tg', 'tgk', 'fa', 'fas', 'rush', 'rut', 'wbl', 'yai'}
-        if value not in allowed:
+        value = normalize_language_code(self.cleaned_data['learning_language'])
+        if value not in SUPPORTED_LANGUAGE_CODES:
             raise forms.ValidationError('Выберите язык из каталога.')
         return value

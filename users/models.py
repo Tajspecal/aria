@@ -97,6 +97,7 @@ class ChannelSubscription(models.Model):
     )
     channel_id = models.CharField(max_length=32, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    last_read_at = models.DateTimeField(null=True, blank=True, db_index=True)
 
     class Meta:
         constraints = [

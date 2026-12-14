@@ -195,7 +195,13 @@ function formatMessageTime(value) {
   return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
-function appendMessage(container, message) {
+function scrollToLatestMessage(container) {
+  const latestMessage = container.lastElementChild;
+  if (!latestMessage) return;
+  requestAnimationFrame(() => latestMessage.scrollIntoView({ block: 'end' }));
+}
+
+function appendMessage(container, message, shouldScroll = true) {
   if (container.querySelector(`[data-message-id="${message.id}"]`)) return;
 
   if (message.is_system) {
@@ -207,6 +213,7 @@ function appendMessage(container, message) {
     systemMessage.textContent = message.content;
     systemRow.append(systemMessage);
     container.append(systemRow);
+    if (shouldScroll) scrollToLatestMessage(container);
     return;
   }
 
@@ -231,8 +238,7 @@ function appendMessage(container, message) {
 
   row.append(bubble, time);
   container.append(row);
-  container.closest('.messages-feed').scrollTop =
-    container.closest('.messages-feed').scrollHeight;
+  if (shouldScroll) scrollToLatestMessage(container);
 }
 
 function connectConversationSocket(container) {
@@ -278,10 +284,20 @@ if (messageContainer) {
     })
     .then(data => {
       messageContainer.replaceChildren();
-      data.messages.forEach(message => appendMessage(messageContainer, message));
+      data.messages.forEach(
+        message => appendMessage(messageContainer, message, false),
+      );
+      scrollToLatestMessage(messageContainer);
       connectConversationSocket(messageContainer);
     })
     .catch(error => showChatNotice(error.message));
+}
+
+if (!messageContainer) {
+  const channelFeed = document.getElementById('messages-feed');
+  if (channelFeed?.querySelector('.channel-post-card')) {
+    scrollToLatestMessage(channelFeed);
+  }
 }
 
 document.addEventListener('submit', async event => {

@@ -14,10 +14,22 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from chats.models import ChannelComment, MessageRequest
+from chats.models import (
+    ChannelComment,
+    ConversationMember,
+    GroupMember,
+    MessageRequest,
+)
 
-from .chat_data import CHAT_FOLDERS, get_channel_data, get_chat_page_data
+from .chat_data import (
+    CHAT_FOLDERS,
+    get_channel_data,
+    get_chat_page_data,
+    get_unread_counts,
+    should_show_language_tag,
+)
 from .forms import RegistrationForm
+from .language_catalog import SUPPORTED_LANGUAGE_CODES, normalize_language_code
 from .models import (
     ChannelSubscription,
     Profile,
@@ -112,12 +124,12 @@ def forgot_view(request):
 @login_required
 def learn_view(request):
     languages = [
-        ('sgh', 'Shughni — Шугнанский'),
-        ('yai', 'Yaghnobi — Ягнобский'),
-        ('tg', 'Tajik — Тоҷикӣ'),
-        ('fa', 'Persian — فارسی'),
-        ('rush', 'Rushani — Рушанский'),
-        ('wbl', 'Wakhi — Ваханский'),
+        (
+            language['iso'],
+            f"{language['name']['en']} — {language['name']['ru']}",
+        )
+        for language in ACTIVE_LANGUAGES
+        if language.get('course_available') and not language.get('bridge')
     ]
     countries = [
         ('TJ', 'Таджикистан'), ('IR', 'Иран'), ('AF', 'Афганистан'),
@@ -128,7 +140,7 @@ def learn_view(request):
 
     error = None
     if request.method == 'POST':
-        language = request.POST.get('language', '')
+        language = normalize_language_code(request.POST.get('language', ''))
         country = request.POST.get('country', '')
         if language not in {code for code, _ in languages}:
             error = 'Выберите язык.'
@@ -153,7 +165,9 @@ def learn_view(request):
             'languages': languages,
             'countries': countries,
             'error': error,
-            'selected_language': request.POST.get('language', 'sgh'),
+            'selected_language': normalize_language_code(
+                request.POST.get('language', 'sgh'),
+            ),
             'selected_country': request.POST.get('country', 'TJ'),
         },
     )
@@ -209,13 +223,10 @@ def app_view(request):
                 return _redirect_to_app(tab='lessons')
             return _redirect_to_app(settings_view=settings_view)
         elif action == 'select_course':
-            allowed_languages = {
-                language['iso']
-                for language in ACTIVE_LANGUAGES
-                if not language.get('bridge')
-            }
-            value = request.POST.get('learning_language')
-            if value not in allowed_languages:
+            value = normalize_language_code(
+                request.POST.get('learning_language', ''),
+            )
+            if value not in SUPPORTED_LANGUAGE_CODES:
                 return HttpResponseBadRequest('Неизвестный язык обучения.')
             profile.learning_language = value
             profile.save()
@@ -227,11 +238,7 @@ def app_view(request):
         profile_form = ProfileEditForm(instance=profile)
 
     ui = get_ui_text(profile.ui_language)
-    language_aliases = {'fa': 'fas', 'rush': 'rut', 'tgk': 'tg'}
-    active_course_iso = language_aliases.get(
-        profile.learning_language,
-        profile.learning_language,
-    )
+    active_course_iso = normalize_language_code(profile.learning_language)
     active_tab = request.GET.get('tab', 'profile')
     if active_tab not in {'profile', 'lessons', 'games', 'dictionary', 'chats'}:
         active_tab = 'profile'
@@ -249,6 +256,10 @@ def app_view(request):
     learning_languages = [
         {
             **language,
+            'show_language_tag': should_show_language_tag(
+                language.get('country_code', ''),
+                language['iso'],
+            ),
             'localized_name': language['name'].get(
                 profile.ui_language,
                 language['name']['ru'],
@@ -334,7 +345,12 @@ def app_view(request):
             'name': channel['name'],
             'username': channel['handle'],
             'initial': channel['initial'],
+            'gradient': channel['gradient'],
             'avatar_style': channel['gradient'],
+            'country_code': channel['country_code'],
+            'country_flag': channel['country_flag'],
+            'language': channel['language'],
+            'show_language_tag': channel['show_language_tag'],
             'subtitle': (
                 f'{ui["channel_profile_kind"]} · '
                 f'{channel["status"].get(profile.ui_language, channel["status"]["ru"])}'
@@ -383,17 +399,19 @@ def app_view(request):
                     language['name']['ru'],
                 )
                 for language in ACTIVE_LANGUAGES
-                if language['iso'] == public_profile.learning_language
+                if language['iso'] == normalize_language_code(
+                    public_profile.learning_language,
+                )
             ),
-            public_profile.learning_language.upper(),
+            normalize_language_code(public_profile.learning_language).upper(),
         )
         public_name = public_profile.display_name or public_profile.user.username
         public_language_data = next(
             (
                 language for language in learning_languages
-                if language['iso'] == public_profile.learning_language
-                or language_aliases.get(public_profile.learning_language)
-                == language['iso']
+                if language['iso'] == normalize_language_code(
+                    public_profile.learning_language,
+                )
             ),
             None,
         )
@@ -424,7 +442,7 @@ def app_view(request):
             'username': public_profile.user.username,
             'initial': public_name[:1].upper(),
             'bio': public_profile.bio,
-            'country_flag': public_country['flag'],
+            'country_code': public_country['code'],
             'country': public_country['localized_name'],
             'language': public_language,
             'language_progress': (
@@ -512,6 +530,7 @@ def app_view(request):
             'chat_people': [],
         }
     )
+    unread_counts = get_unread_counts(request.user)
     if chat_data['selected_chat'] and chat_data['selected_chat']['folder'] == 'requests':
         chat_data['selected_chat']['status_text'] = ui['chat_folder_requests']
     if chat_data['selected_chat'] and chat_data['selected_chat'].get('is_group'):
@@ -535,6 +554,33 @@ def app_view(request):
     selected_post = None
     channel_comments = []
     selected_chat = chat_data['selected_chat']
+    if selected_chat:
+        read_at = timezone.now()
+        if selected_chat.get('is_group'):
+            GroupMember.objects.filter(
+                group_id=selected_chat['group_id'],
+                user=request.user,
+                deleted_at__isnull=True,
+            ).update(last_read_at=read_at)
+        elif selected_chat.get('folder') == 'channels':
+            ChannelSubscription.objects.filter(
+                user=request.user,
+                channel_id=selected_chat['id'],
+            ).update(last_read_at=read_at)
+        elif selected_chat.get('folder') == 'requests':
+            if selected_chat.get('incoming'):
+                MessageRequest.objects.filter(
+                    pk=selected_chat['request_id'],
+                    recipient=request.user,
+                    status=MessageRequest.Status.PENDING,
+                    recipient_read_at__isnull=True,
+                ).update(recipient_read_at=read_at)
+        elif selected_chat.get('conversation_id'):
+            ConversationMember.objects.filter(
+                conversation_id=selected_chat['conversation_id'],
+                user=request.user,
+                deleted_at__isnull=True,
+            ).update(last_read_at=read_at)
     if selected_chat and (
         selected_chat.get('is_group')
         or selected_chat.get('folder') == 'channels'
@@ -696,6 +742,7 @@ def app_view(request):
             'key': folder,
             'label': ui[f'chat_folder_{folder}'],
             'url': f'{reverse("app")}?{urlencode({**chat_params, "folder": folder})}',
+            'unread_count': unread_counts[folder],
         }
         for folder in CHAT_FOLDERS
         if folder != 'requests' or chat_data['request_count'] > 0
@@ -740,6 +787,7 @@ def app_view(request):
                 else f'chat_filter_{chat_filter}'
             ],
             'chat_folders': chat_folders,
+            'unread_counts': unread_counts,
             'chat_info_view': chat_info_view,
             'comments_view': comments_view,
             'selected_post': selected_post,

@@ -30,7 +30,12 @@
   <h1 class="hero-name">{{ viewed_profile.name }}</h1>
   <div class="hero-subline">@{{ viewed_profile.username }}</div>
   <div class="hero-badges-row">
-    <span class="hero-country">{{ viewed_profile.country_flag }} {{ viewed_profile.country }}</span>
+    <span class="hero-country">
+      {% if viewed_profile.country_code|length == 2 %}
+        {% include 'users/partials/country_flag.html' with country_code=viewed_profile.country_code flag_class='country-flag-icon' %}
+      {% endif %}
+      {{ viewed_profile.country }}
+    </span>
     <span class="hero-country">{{ viewed_profile.language }}</span>
   </div>
   {% if viewed_profile.bio %}<p class="hero-bio">{{ viewed_profile.bio }}</p>{% endif %}
@@ -129,7 +134,14 @@
   <div class="lang-prog-list">
     {% for language in viewed_profile.language_progress %}
     <div class="lang-prog-item chat-public-language">
-      <div class="lang-prog-badge">{{ language.iso|upper }}</div>
+      <div class="lang-prog-badge{% if language.country_code %} channel-avatar-with-flag{% endif %}">
+        {% if language.country_code %}
+          {% include 'users/partials/country_flag.html' with country_code=language.country_code flag_class='channel-country-flag' %}
+          {% if language.show_language_tag %}<span class="channel-language-tag">{{ language.iso }}</span>{% endif %}
+        {% else %}
+          {{ language.iso|upper }}
+        {% endif %}
+      </div>
       <div class="lang-prog-body">
         <div class="lang-prog-top">
           <span class="lang-prog-name">{{ language.localized_name }}</span>

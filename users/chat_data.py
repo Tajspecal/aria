@@ -1,20 +1,46 @@
 import uuid
 
-from django.db.models import Q
+from django.db.models import Count, F, Q
 from django.utils import timezone
 
 from chats.models import (
     Channel,
+    ChannelPost,
+    ConversationMember,
     DirectConversation,
     GroupConversation,
     GroupMember,
     MessageRequest,
 )
 from .models import ChannelSubscription, Profile, ProfileBlock, ProfileNote
-from .profile_data import PROFILE_THEMES
+from .language_catalog import normalize_language_code
+from .profile_data import ACTIVE_LANGUAGES, PROFILE_THEMES
 from .presence import is_online
 
 CHAT_FOLDERS = ('primary', 'channels', 'requests')
+COUNTRY_OFFICIAL_LANGUAGES = {
+    'TJ': {'tg', 'tgk', 'tj'},
+    'IR': {'fa', 'fas', 'pes'},
+    'AF': {'fa', 'fas', 'pes', 'ps', 'pus'},
+    'RU': {'ru', 'rus'},
+    'UZ': {'uz', 'uzb'},
+    'KZ': {'kk', 'kaz', 'ru', 'rus'},
+    'KG': {'ky', 'kir', 'ru', 'rus'},
+    'DE': {'de', 'deu', 'ger'},
+}
+LANGUAGE_COUNTRY_CODES = {
+    language['iso']: language.get('country_code', '')
+    for language in ACTIVE_LANGUAGES
+}
+
+
+def should_show_language_tag(country_code, language):
+    normalized_language = normalize_language_code(language)
+    return normalized_language not in COUNTRY_OFFICIAL_LANGUAGES.get(
+        country_code,
+        (),
+    )
+
 
 CHAT_GRADIENTS = (
     'linear-gradient(150deg, #35BDF8, #5865F2, #7E42F5)',
@@ -30,8 +56,15 @@ def get_channel_data(user=None):
     ).prefetch_related(
         'posts',
     )
+    subscriptions = {}
+    if user:
+        subscriptions = {
+            subscription.channel_id: subscription.last_read_at
+            for subscription in ChannelSubscription.objects.filter(user=user)
+        }
     channels = []
     for channel in channel_rows:
+        channel_language = normalize_language_code(channel.language)
         description_fallback = (
             channel.description_ru
             or channel.description_tg
@@ -59,6 +92,17 @@ def get_channel_data(user=None):
             for post in channel.posts.all()
             if post.is_published
         ]
+        last_read_at = subscriptions.get(channel.pk)
+        unread_count = 0
+        if (
+            last_read_at is not None
+            or channel.pk in subscriptions
+        ) and channel.administrator_id != getattr(user, 'pk', None):
+            unread_count = sum(
+                last_read_at is None or post.published_at > last_read_at
+                for post in channel.posts.all()
+                if post.is_published
+            )
         subscriber_count = channel.subscriber_count
         channels.append({
             'id': channel.pk,
@@ -67,11 +111,21 @@ def get_channel_data(user=None):
             'handle': channel.handle,
             'initial': channel.initial or channel.handle[:3].upper(),
             'gradient': channel.gradient,
-            'language': channel.language,
+            'language': channel_language,
+            'country_code': channel.country_code,
+            'country_flag': (
+                channel.country_code.lower()
+                if len(channel.country_code) == 2
+                else ''
+            ),
+            'show_language_tag': should_show_language_tag(
+                channel.country_code,
+                channel_language,
+            ),
             'description': descriptions,
             'online': channel.online,
             'verified': channel.verified,
-            'unread': channel.unread,
+            'unread': unread_count,
             'time': posts[-1]['time'] if posts else '',
             'status': {
                 'ru': f'{subscriber_count} подписчиков',
@@ -89,6 +143,90 @@ def get_channel_data(user=None):
             ),
         })
     return channels
+
+
+def get_unread_counts(user):
+    direct_memberships = ConversationMember.objects.filter(
+        user=user,
+        deleted_at__isnull=True,
+    ).annotate(
+        unread_count=Count(
+            'conversation__messages',
+            filter=(
+                ~Q(conversation__messages__sender_id=user.pk)
+                & (
+                    Q(last_read_at__isnull=True)
+                    | Q(conversation__messages__created_at__gt=F('last_read_at'))
+                )
+            ),
+            distinct=True,
+        ),
+    )
+    group_memberships = GroupMember.objects.filter(
+        user=user,
+        deleted_at__isnull=True,
+    ).annotate(
+        unread_count=Count(
+            'group__messages',
+            filter=(
+                ~Q(group__messages__sender_id=user.pk)
+                & (
+                    Q(last_read_at__isnull=True)
+                    | Q(group__messages__created_at__gt=F('last_read_at'))
+                )
+            ),
+            distinct=True,
+        ),
+    )
+    primary = sum(
+        membership.unread_count for membership in direct_memberships
+    ) + sum(
+        membership.unread_count for membership in group_memberships
+    )
+
+    blocked_user_ids = set(
+        ProfileBlock.objects.filter(
+            Q(blocker=user) | Q(blocked=user),
+        ).values_list('blocker_id', 'blocked_id'),
+    )
+    excluded_request_user_ids = set()
+    for blocker_id, blocked_id in blocked_user_ids:
+        excluded_request_user_ids.add(
+            blocked_id if blocker_id == user.pk else blocker_id,
+        )
+    requests = MessageRequest.objects.filter(
+        recipient=user,
+        status=MessageRequest.Status.PENDING,
+        hidden_for_recipient=False,
+        recipient_read_at__isnull=True,
+    )
+    if excluded_request_user_ids:
+        requests = requests.exclude(sender_id__in=excluded_request_user_ids)
+    request_count = requests.count()
+
+    channels = 0
+    subscriptions = ChannelSubscription.objects.filter(
+        user=user,
+        channel_id__in=Channel.objects.filter(is_active=True)
+        .exclude(administrator=user)
+        .values('pk'),
+    ).values('channel_id', 'last_read_at')
+    for subscription in subscriptions:
+        posts = ChannelPost.objects.filter(
+            channel_id=subscription['channel_id'],
+            is_published=True,
+        )
+        last_read_at = subscription['last_read_at']
+        if last_read_at is not None:
+            posts = posts.filter(published_at__gt=last_read_at)
+        channels += posts.count()
+
+    return {
+        'primary': primary,
+        'channels': channels,
+        'requests': request_count,
+        'total': primary + channels + request_count,
+    }
 
 
 def _user_name(user):
@@ -164,6 +302,7 @@ def _group_chat_data(user, group):
     elif member:
         unread_count = group.messages.exclude(sender=user).count()
 
+    group_language = normalize_language_code(group.language)
     return {
         'id': f'grp_{group.pk}',
         'group_id': str(group.pk),
@@ -180,7 +319,11 @@ def _group_chat_data(user, group):
         'status_text': f'{member_count} members',
         'last_message': latest.content if latest else '',
         'member_count': member_count,
-        'group_language': group.language,
+        'group_language': group_language,
+        'group_country_code': LANGUAGE_COUNTRY_CODES.get(
+            group_language,
+            '',
+        ),
         'description': group.description,
         '_updated_at': group.updated_at,
     }
@@ -200,7 +343,9 @@ def _request_chat_data(user, message_request):
         'gradient': CHAT_GRADIENTS[other_user.pk % len(CHAT_GRADIENTS)],
         'online': False,
         'verified': False,
-        'unread': int(incoming),
+        'unread': int(
+            incoming and message_request.recipient_read_at is None
+        ),
         'time': _chat_time(message_request.created_at),
         'status_text': 'Message request',
         'last_message': message_request.opening_message or '',

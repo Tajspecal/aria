@@ -16,12 +16,13 @@ class ChannelAdmin(admin.ModelAdmin):
         'name',
         'handle',
         'language',
+        'country_code',
         'administrator',
         'subscriber_count',
         'verified',
         'is_active',
     )
-    list_filter = ('language', 'verified', 'is_active')
+    list_filter = ('language', 'country_code', 'verified', 'is_active')
     search_fields = ('id', 'name', 'handle', 'administrator__username')
     list_editable = ('verified', 'is_active')
     fieldsets = (
@@ -31,6 +32,7 @@ class ChannelAdmin(admin.ModelAdmin):
                 'name',
                 'handle',
                 'language',
+                'country_code',
                 'initial',
                 'administrator',
             ),

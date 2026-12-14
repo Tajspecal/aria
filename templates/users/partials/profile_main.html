@@ -8,7 +8,12 @@
   <h1 class="hero-name">{{ profile.display_name|default:request.user.username }}</h1>
   <div class="hero-subline">@{{ request.user.username }} • {{ ui.level_line }}</div>
   {% if profile_country.code != 'NONE' %}
-    <div class="hero-country"><span>{{ profile_country.flag }}</span><span>{{ profile_country.localized_name }}</span></div>
+    <div class="hero-country">
+      {% if profile_country.code|length == 2 %}
+        {% include 'users/partials/country_flag.html' with country_code=profile_country.code flag_class='country-flag-icon' %}
+      {% endif %}
+      <span>{{ profile_country.localized_name }}</span>
+    </div>
   {% endif %}
   {% if profile.bio %}<p class="hero-bio">{{ profile.bio }}</p>{% endif %}
   <div class="hero-social-row">
@@ -82,7 +87,14 @@
         <input type="hidden" name="learning_language" value="{{ language.iso }}">
         <input type="hidden" name="return_view" value="lessons">
         <button type="submit" class="lang-prog-item {% if language.iso == active_course_iso %}is-active{% endif %}">
-          <div class="lang-prog-badge">{{ language.iso }}</div>
+          <div class="lang-prog-badge{% if language.country_code %} channel-avatar-with-flag{% endif %}">
+            {% if language.country_code %}
+              {% include 'users/partials/country_flag.html' with country_code=language.country_code flag_class='channel-country-flag' %}
+              {% if language.show_language_tag %}<span class="channel-language-tag">{{ language.iso }}</span>{% endif %}
+            {% else %}
+              {{ language.iso }}
+            {% endif %}
+          </div>
           <div class="lang-prog-body">
             <div class="lang-prog-top">
               <span class="lang-prog-name">{{ language.localized_name }}</span>
@@ -132,7 +144,7 @@
         <label class="field-label" for="country-select">{{ ui.country_label }}</label>
         <select id="country-select" name="country_code" class="select-input">
           {% for country in countries %}
-            <option value="{{ country.code }}" {% if profile_form.country_code.value == country.code %}selected{% endif %}>{{ country.flag }} {{ country.localized_name }}</option>
+            <option value="{{ country.code }}" {% if profile_form.country_code.value == country.code %}selected{% endif %}>{{ country.localized_name }}</option>
           {% endfor %}
         </select>
       </div>

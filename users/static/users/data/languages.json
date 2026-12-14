@@ -1,0 +1,4453 @@
+{
+  "meta": {
+    "title": "Справочник языков мира",
+    "version": "1.0",
+    "language_count": 193,
+    "family_count": 22,
+    "note": "Классификация упрощённая; охвачены основные языки, структуру можно расширять.",
+    "app_code_policy": "Use app_code internally; ISO 639-3 remains in iso_639_3. Tajik tgk maps to app code tj."
+  },
+  "iranian_overview": {
+    "periods": [
+      "древнеиранский (до IV в. до н. э.): авестийский, древнеперсидский, мидийский",
+      "среднеиранский (IV в. до н. э. – IX в. н. э.): среднеперсидский, парфянский, согдийский, хорезмийский, бактрийский, хотаносакский",
+      "новоиранский (с IX в.): современные языки"
+    ],
+    "main_split": {
+      "west": "юго-западные (персидский, дари, таджикский, лурские) и северо-западные (курдские, белуджский, прикаспийские, заза-горани)",
+      "east": "северо-восточные (осетинский, ягнобский, памирские) и юго-восточные (пушту, ормури, парачи)"
+    },
+    "note": "Деление упрощено; точные границы между языками и диалектами спорны (например, персидский/дари/таджикский — часто варианты одного языка)"
+  },
+  "families": [
+    {
+      "name_ru": "Индоевропейская",
+      "name_en": "Indo-European",
+      "note": "",
+      "branches": [
+        {
+          "name_ru": "Германская",
+          "name_en": "Germanic",
+          "groups": [
+            {
+              "name_ru": "Западногерманская",
+              "name_en": "West Germanic",
+              "languages": [
+                {
+                  "name_ru": "Английский",
+                  "name_en": "English",
+                  "iso_639_3": "eng",
+                  "script": "латиница",
+                  "region": "Великобритания, США, мир",
+                  "status": "живой",
+                  "app_code": "eng"
+                },
+                {
+                  "name_ru": "Немецкий",
+                  "name_en": "German",
+                  "iso_639_3": "deu",
+                  "script": "латиница",
+                  "region": "Германия, Австрия, Швейцария",
+                  "status": "живой",
+                  "app_code": "deu"
+                },
+                {
+                  "name_ru": "Нидерландский",
+                  "name_en": "Dutch",
+                  "iso_639_3": "nld",
+                  "script": "латиница",
+                  "region": "Нидерланды, Бельгия",
+                  "status": "живой",
+                  "app_code": "nld"
+                },
+                {
+                  "name_ru": "Африкаанс",
+                  "name_en": "Afrikaans",
+                  "iso_639_3": "afr",
+                  "script": "латиница",
+                  "region": "ЮАР, Намибия",
+                  "status": "живой",
+                  "app_code": "afr"
+                },
+                {
+                  "name_ru": "Фризский",
+                  "name_en": "Frisian",
+                  "iso_639_3": "fry",
+                  "script": "латиница",
+                  "region": "Нидерланды",
+                  "status": "живой",
+                  "app_code": "fry"
+                },
+                {
+                  "name_ru": "Идиш",
+                  "name_en": "Yiddish",
+                  "iso_639_3": "yid",
+                  "script": "иврит",
+                  "region": "диаспора",
+                  "status": "живой",
+                  "app_code": "yid"
+                },
+                {
+                  "name_ru": "Люксембургский",
+                  "name_en": "Luxembourgish",
+                  "iso_639_3": "ltz",
+                  "script": "латиница",
+                  "region": "Люксембург",
+                  "status": "живой",
+                  "app_code": "ltz"
+                }
+              ]
+            },
+            {
+              "name_ru": "Северогерманская",
+              "name_en": "North Germanic",
+              "languages": [
+                {
+                  "name_ru": "Шведский",
+                  "name_en": "Swedish",
+                  "iso_639_3": "swe",
+                  "script": "латиница",
+                  "region": "Швеция, Финляндия",
+                  "status": "живой",
+                  "app_code": "swe"
+                },
+                {
+                  "name_ru": "Датский",
+                  "name_en": "Danish",
+                  "iso_639_3": "dan",
+                  "script": "латиница",
+                  "region": "Дания",
+                  "status": "живой",
+                  "app_code": "dan"
+                },
+                {
+                  "name_ru": "Норвежский",
+                  "name_en": "Norwegian",
+                  "iso_639_3": "nor",
+                  "script": "латиница",
+                  "region": "Норвегия",
+                  "status": "живой",
+                  "app_code": "nor"
+                },
+                {
+                  "name_ru": "Исландский",
+                  "name_en": "Icelandic",
+                  "iso_639_3": "isl",
+                  "script": "латиница",
+                  "region": "Исландия",
+                  "status": "живой",
+                  "app_code": "isl"
+                },
+                {
+                  "name_ru": "Фарерский",
+                  "name_en": "Faroese",
+                  "iso_639_3": "fao",
+                  "script": "латиница",
+                  "region": "Фарерские острова",
+                  "status": "живой",
+                  "app_code": "fao"
+                }
+              ]
+            },
+            {
+              "name_ru": "Восточногерманская",
+              "name_en": "East Germanic",
+              "languages": [
+                {
+                  "name_ru": "Готский",
+                  "name_en": "Gothic",
+                  "iso_639_3": "got",
+                  "script": "готское письмо",
+                  "region": "Европа (древность)",
+                  "status": "мёртвый",
+                  "app_code": "got"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name_ru": "Романская",
+          "name_en": "Romance",
+          "groups": [
+            {
+              "name_ru": "Западнороманская",
+              "name_en": "Western Romance",
+              "languages": [
+                {
+                  "name_ru": "Французский",
+                  "name_en": "French",
+                  "iso_639_3": "fra",
+                  "script": "латиница",
+                  "region": "Франция, Канада, Африка",
+                  "status": "живой",
+                  "app_code": "fra"
+                },
+                {
+                  "name_ru": "Испанский",
+                  "name_en": "Spanish",
+                  "iso_639_3": "spa",
+                  "script": "латиница",
+                  "region": "Испания, Латинская Америка",
+                  "status": "живой",
+                  "app_code": "spa"
+                },
+                {
+                  "name_ru": "Португальский",
+                  "name_en": "Portuguese",
+                  "iso_639_3": "por",
+                  "script": "латиница",
+                  "region": "Португалия, Бразилия",
+                  "status": "живой",
+                  "app_code": "por"
+                },
+                {
+                  "name_ru": "Каталанский",
+                  "name_en": "Catalan",
+                  "iso_639_3": "cat",
+                  "script": "латиница",
+                  "region": "Каталония, Андорра",
+                  "status": "живой",
+                  "app_code": "cat"
+                },
+                {
+                  "name_ru": "Окситанский",
+                  "name_en": "Occitan",
+                  "iso_639_3": "oci",
+                  "script": "латиница",
+                  "region": "юг Франции",
+                  "status": "живой",
+                  "app_code": "oci"
+                },
+                {
+                  "name_ru": "Галисийский",
+                  "name_en": "Galician",
+                  "iso_639_3": "glg",
+                  "script": "латиница",
+                  "region": "Галисия",
+                  "status": "живой",
+                  "app_code": "glg"
+                }
+              ]
+            },
+            {
+              "name_ru": "Итало-романская",
+              "name_en": "Italo-Romance",
+              "languages": [
+                {
+                  "name_ru": "Итальянский",
+                  "name_en": "Italian",
+                  "iso_639_3": "ita",
+                  "script": "латиница",
+                  "region": "Италия, Швейцария",
+                  "status": "живой",
+                  "app_code": "ita"
+                },
+                {
+                  "name_ru": "Сардинский",
+                  "name_en": "Sardinian",
+                  "iso_639_3": "srd",
+                  "script": "латиница",
+                  "region": "Сардиния",
+                  "status": "живой",
+                  "app_code": "srd"
+                }
+              ]
+            },
+            {
+              "name_ru": "Восточнороманская",
+              "name_en": "Eastern Romance",
+              "languages": [
+                {
+                  "name_ru": "Румынский",
+                  "name_en": "Romanian",
+                  "iso_639_3": "ron",
+                  "script": "латиница",
+                  "region": "Румыния, Молдова",
+                  "status": "живой",
+                  "app_code": "ron"
+                }
+              ]
+            },
+            {
+              "name_ru": "Италийская (предок)",
+              "name_en": "Italic",
+              "languages": [
+                {
+                  "name_ru": "Латинский",
+                  "name_en": "Latin",
+                  "iso_639_3": "lat",
+                  "script": "латиница",
+                  "region": "Древний Рим",
+                  "status": "мёртвый",
+                  "app_code": "lat"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name_ru": "Славянская",
+          "name_en": "Slavic",
+          "groups": [
+            {
+              "name_ru": "Восточнославянская",
+              "name_en": "East Slavic",
+              "languages": [
+                {
+                  "name_ru": "Русский",
+                  "name_en": "Russian",
+                  "iso_639_3": "rus",
+                  "script": "кириллица",
+                  "region": "Россия, СНГ",
+                  "status": "живой",
+                  "app_code": "rus",
+                  "country_code": "RU",
+                  "native": "Русский",
+                  "name_tg": "Русӣ (ёрирасон)",
+                  "name_fa": "روسی (کمکی)",
+                  "course_order": 6,
+                  "bridge": true
+                },
+                {
+                  "name_ru": "Украинский",
+                  "name_en": "Ukrainian",
+                  "iso_639_3": "ukr",
+                  "script": "кириллица",
+                  "region": "Украина",
+                  "status": "живой",
+                  "app_code": "ukr"
+                },
+                {
+                  "name_ru": "Белорусский",
+                  "name_en": "Belarusian",
+                  "iso_639_3": "bel",
+                  "script": "кириллица",
+                  "region": "Беларусь",
+                  "status": "живой",
+                  "app_code": "bel"
+                }
+              ]
+            },
+            {
+              "name_ru": "Западнославянская",
+              "name_en": "West Slavic",
+              "languages": [
+                {
+                  "name_ru": "Польский",
+                  "name_en": "Polish",
+                  "iso_639_3": "pol",
+                  "script": "латиница",
+                  "region": "Польша",
+                  "status": "живой",
+                  "app_code": "pol"
+                },
+                {
+                  "name_ru": "Чешский",
+                  "name_en": "Czech",
+                  "iso_639_3": "ces",
+                  "script": "латиница",
+                  "region": "Чехия",
+                  "status": "живой",
+                  "app_code": "ces"
+                },
+                {
+                  "name_ru": "Словацкий",
+                  "name_en": "Slovak",
+                  "iso_639_3": "slk",
+                  "script": "латиница",
+                  "region": "Словакия",
+                  "status": "живой",
+                  "app_code": "slk"
+                }
+              ]
+            },
+            {
+              "name_ru": "Южнославянская",
+              "name_en": "South Slavic",
+              "languages": [
+                {
+                  "name_ru": "Болгарский",
+                  "name_en": "Bulgarian",
+                  "iso_639_3": "bul",
+                  "script": "кириллица",
+                  "region": "Болгария",
+                  "status": "живой",
+                  "app_code": "bul"
+                },
+                {
+                  "name_ru": "Сербский",
+                  "name_en": "Serbian",
+                  "iso_639_3": "srp",
+                  "script": "кириллица, латиница",
+                  "region": "Сербия",
+                  "status": "живой",
+                  "app_code": "srp"
+                },
+                {
+                  "name_ru": "Хорватский",
+                  "name_en": "Croatian",
+                  "iso_639_3": "hrv",
+                  "script": "латиница",
+                  "region": "Хорватия",
+                  "status": "живой",
+                  "app_code": "hrv"
+                },
+                {
+                  "name_ru": "Словенский",
+                  "name_en": "Slovene",
+                  "iso_639_3": "slv",
+                  "script": "латиница",
+                  "region": "Словения",
+                  "status": "живой",
+                  "app_code": "slv"
+                },
+                {
+                  "name_ru": "Македонский",
+                  "name_en": "Macedonian",
+                  "iso_639_3": "mkd",
+                  "script": "кириллица",
+                  "region": "Северная Македония",
+                  "status": "живой",
+                  "app_code": "mkd"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name_ru": "Балтийская",
+          "name_en": "Baltic",
+          "groups": [
+            {
+              "name_ru": "Балтийская",
+              "name_en": "Baltic",
+              "languages": [
+                {
+                  "name_ru": "Литовский",
+                  "name_en": "Lithuanian",
+                  "iso_639_3": "lit",
+                  "script": "латиница",
+                  "region": "Литва",
+                  "status": "живой",
+                  "app_code": "lit"
+                },
+                {
+                  "name_ru": "Латышский",
+                  "name_en": "Latvian",
+                  "iso_639_3": "lav",
+                  "script": "латиница",
+                  "region": "Латвия",
+                  "status": "живой",
+                  "app_code": "lav"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name_ru": "Кельтская",
+          "name_en": "Celtic",
+          "groups": [
+            {
+              "name_ru": "Кельтская",
+              "name_en": "Celtic",
+              "languages": [
+                {
+                  "name_ru": "Ирландский",
+                  "name_en": "Irish",
+                  "iso_639_3": "gle",
+                  "script": "латиница",
+                  "region": "Ирландия",
+                  "status": "живой",
+                  "app_code": "gle"
+                },
+                {
+                  "name_ru": "Валлийский",
+                  "name_en": "Welsh",
+                  "iso_639_3": "cym",
+                  "script": "латиница",
+                  "region": "Уэльс",
+                  "status": "живой",
+                  "app_code": "cym"
+                },
+                {
+                  "name_ru": "Шотландский гэльский",
+                  "name_en": "Scottish Gaelic",
+                  "iso_639_3": "gla",
+                  "script": "латиница",
+                  "region": "Шотландия",
+                  "status": "живой",
+                  "app_code": "gla"
+                },
+                {
+                  "name_ru": "Бретонский",
+                  "name_en": "Breton",
+                  "iso_639_3": "bre",
+                  "script": "латиница",
+                  "region": "Бретань",
+                  "status": "живой",
+                  "app_code": "bre"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name_ru": "Эллинская",
+          "name_en": "Hellenic",
+          "groups": [
+            {
+              "name_ru": "Греческая",
+              "name_en": "Greek",
+              "languages": [
+                {
+                  "name_ru": "Греческий",
+                  "name_en": "Greek",
+                  "iso_639_3": "ell",
+                  "script": "греческая",
+                  "region": "Греция, Кипр",
+                  "status": "живой",
+                  "app_code": "ell"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name_ru": "Албанская",
+          "name_en": "Albanian",
+          "groups": [
+            {
+              "name_ru": "Албанская",
+              "name_en": "Albanian",
+              "languages": [
+                {
+                  "name_ru": "Албанский",
+                  "name_en": "Albanian",
+                  "iso_639_3": "sqi",
+                  "script": "латиница",
+                  "region": "Албания, Косово",
+                  "status": "живой",
+                  "app_code": "sqi"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name_ru": "Армянская",
+          "name_en": "Armenian",
+          "groups": [
+            {
+              "name_ru": "Армянская",
+              "name_en": "Armenian",
+              "languages": [
+                {
+                  "name_ru": "Армянский",
+                  "name_en": "Armenian",
+                  "iso_639_3": "hye",
+                  "script": "армянская",
+                  "region": "Армения",
+                  "status": "живой",
+                  "app_code": "hye"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name_ru": "Индоарийская",
+          "name_en": "Indo-Aryan",
+          "groups": [
+            {
+              "name_ru": "Индоарийская",
+              "name_en": "Indo-Aryan",
+              "languages": [
+                {
+                  "name_ru": "Хинди",
+                  "name_en": "Hindi",
+                  "iso_639_3": "hin",
+                  "script": "деванагари",
+                  "region": "Индия",
+                  "status": "живой",
+                  "app_code": "hin"
+                },
+                {
+                  "name_ru": "Урду",
+                  "name_en": "Urdu",
+                  "iso_639_3": "urd",
+                  "script": "арабица (насталик)",
+                  "region": "Пакистан, Индия",
+                  "status": "живой",
+                  "app_code": "urd"
+                },
+                {
+                  "name_ru": "Бенгальский",
+                  "name_en": "Bengali",
+                  "iso_639_3": "ben",
+                  "script": "бенгальская",
+                  "region": "Бангладеш, Индия",
+                  "status": "живой",
+                  "app_code": "ben"
+                },
+                {
+                  "name_ru": "Панджаби",
+                  "name_en": "Punjabi",
+                  "iso_639_3": "pan",
+                  "script": "гурмукхи, шахмукхи",
+                  "region": "Пенджаб",
+                  "status": "живой",
+                  "app_code": "pan"
+                },
+                {
+                  "name_ru": "Маратхи",
+                  "name_en": "Marathi",
+                  "iso_639_3": "mar",
+                  "script": "деванагари",
+                  "region": "Индия",
+                  "status": "живой",
+                  "app_code": "mar"
+                },
+                {
+                  "name_ru": "Гуджарати",
+                  "name_en": "Gujarati",
+                  "iso_639_3": "guj",
+                  "script": "гуджарати",
+                  "region": "Индия",
+                  "status": "живой",
+                  "app_code": "guj"
+                },
+                {
+                  "name_ru": "Непальский",
+                  "name_en": "Nepali",
+                  "iso_639_3": "nep",
+                  "script": "деванагари",
+                  "region": "Непал",
+                  "status": "живой",
+                  "app_code": "nep"
+                },
+                {
+                  "name_ru": "Сингальский",
+                  "name_en": "Sinhala",
+                  "iso_639_3": "sin",
+                  "script": "сингальская",
+                  "region": "Шри-Ланка",
+                  "status": "живой",
+                  "app_code": "sin"
+                },
+                {
+                  "name_ru": "Санскрит",
+                  "name_en": "Sanskrit",
+                  "iso_639_3": "san",
+                  "script": "деванагари",
+                  "region": "Индия (древность)",
+                  "status": "мёртвый (литургический)",
+                  "app_code": "san"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name_ru": "Иранская",
+          "name_en": "Iranian",
+          "groups": [
+            {
+              "name_ru": "Юго-западная (персидская)",
+              "name_en": "Southwestern Iranian",
+              "languages": [
+                {
+                  "name_ru": "Персидский (фарси)",
+                  "name_en": "Persian (Farsi)",
+                  "iso_639_3": "pes",
+                  "script": "арабица",
+                  "region": "Иран",
+                  "status": "живой",
+                  "dialects": [
+                    "тегеранский",
+                    "исфаханский",
+                    "ширазский",
+                    "мешхедский"
+                  ],
+                  "note": "официальный язык Ирана; литературная норма — тегеранская",
+                  "app_code": "pes",
+                  "aliases": [
+                    "fas",
+                    "fa"
+                  ],
+                  "country_code": "IR",
+                  "native": "فارسی",
+                  "name_tg": "Форсӣ",
+                  "name_fa": "فارسی",
+                  "course_order": 3,
+                  "course_available": true
+                },
+                {
+                  "name_ru": "Дари",
+                  "name_en": "Dari",
+                  "iso_639_3": "prs",
+                  "script": "арабица",
+                  "region": "Афганистан",
+                  "status": "живой",
+                  "dialects": [
+                    "кабульский",
+                    "гератский",
+                    "мазари"
+                  ],
+                  "note": "официальный язык Афганистана",
+                  "app_code": "prs"
+                },
+                {
+                  "name_ru": "Таджикский",
+                  "name_en": "Tajik",
+                  "iso_639_3": "tgk",
+                  "script": "кириллица (в Иране/Афганистане — арабица)",
+                  "region": "Таджикистан, Узбекистан",
+                  "status": "живой",
+                  "dialects": [
+                    "северный (ходжентский, истаравшанский)",
+                    "центральный (гиссарский, каратегинский)",
+                    "южный (кулябский)",
+                    "юго-западный"
+                  ],
+                  "note": "государственный язык Таджикистана; в 1920–30-х письмо менялось: арабица → латиница → кириллица",
+                  "app_code": "tj",
+                  "aliases": [
+                    "tg"
+                  ],
+                  "country_code": "TJ",
+                  "native": "Тоҷикӣ",
+                  "name_tg": "Тоҷикӣ",
+                  "name_fa": "تاجیکی",
+                  "course_order": 2,
+                  "course_available": true
+                },
+                {
+                  "name_ru": "Бухарский (бухори)",
+                  "name_en": "Bukhori (Judeo-Tajik)",
+                  "iso_639_3": "bhh",
+                  "script": "кириллица, иврит",
+                  "region": "Бухара, Самарканд, Израиль, США",
+                  "status": "живой",
+                  "note": "диалект таджикского языка бухарских евреев",
+                  "app_code": "bhh"
+                },
+                {
+                  "name_ru": "Иудео-персидский",
+                  "name_en": "Judeo-Persian",
+                  "iso_639_3": "jpr",
+                  "script": "иврит",
+                  "region": "Иран, Афганистан, диаспора",
+                  "status": "живой",
+                  "note": "персидский, записанный еврейским письмом",
+                  "app_code": "jpr"
+                },
+                {
+                  "name_ru": "Хазарейский",
+                  "name_en": "Hazaragi",
+                  "iso_639_3": "haz",
+                  "script": "арабица",
+                  "region": "Центральный Афганистан",
+                  "status": "живой",
+                  "note": "диалект дари с монгольскими заимствованиями",
+                  "app_code": "haz"
+                },
+                {
+                  "name_ru": "Аймакский",
+                  "name_en": "Aimaq",
+                  "iso_639_3": "aiq",
+                  "script": "арабица",
+                  "region": "Афганистан, Иран",
+                  "status": "живой",
+                  "app_code": "aiq"
+                },
+                {
+                  "name_ru": "Северный лурский",
+                  "name_en": "Northern Luri",
+                  "iso_639_3": "lrc",
+                  "script": "арабица",
+                  "region": "Иран (Лурестан)",
+                  "status": "живой",
+                  "app_code": "lrc"
+                },
+                {
+                  "name_ru": "Южный лурский",
+                  "name_en": "Southern Luri",
+                  "iso_639_3": "luz",
+                  "script": "арабица",
+                  "region": "Иран (Фарс, Хузестан)",
+                  "status": "живой",
+                  "app_code": "luz"
+                },
+                {
+                  "name_ru": "Бахтиарский",
+                  "name_en": "Bakhtiari",
+                  "iso_639_3": "bqi",
+                  "script": "арабица",
+                  "region": "Иран (Бахтиария)",
+                  "status": "живой",
+                  "app_code": "bqi"
+                },
+                {
+                  "name_ru": "Ларский",
+                  "name_en": "Lari",
+                  "iso_639_3": "lrl",
+                  "script": "арабица",
+                  "region": "Иран (Ларестан)",
+                  "status": "живой",
+                  "app_code": "lrl"
+                },
+                {
+                  "name_ru": "Кумзари",
+                  "name_en": "Kumzari",
+                  "iso_639_3": "zum",
+                  "script": "арабица",
+                  "region": "Мусандам (Оман)",
+                  "status": "живой",
+                  "note": "малочисленный язык, ирано-арабский контакт",
+                  "app_code": "zum"
+                },
+                {
+                  "name_ru": "Башкардский",
+                  "name_en": "Bashkardi",
+                  "iso_639_3": "bsg",
+                  "script": "арабица",
+                  "region": "Иран (Хормозган)",
+                  "status": "живой",
+                  "app_code": "bsg"
+                },
+                {
+                  "name_ru": "Кавказский тат",
+                  "name_en": "Caucasian Tat",
+                  "iso_639_3": "ttt",
+                  "script": "кириллица, латиница",
+                  "region": "Азербайджан, Дагестан",
+                  "status": "живой",
+                  "app_code": "ttt"
+                },
+                {
+                  "name_ru": "Иудео-тат (горско-еврейский)",
+                  "name_en": "Judeo-Tat",
+                  "iso_639_3": "jdt",
+                  "script": "кириллица, иврит",
+                  "region": "Дагестан, Азербайджан, Израиль",
+                  "status": "живой",
+                  "app_code": "jdt"
+                }
+              ]
+            },
+            {
+              "name_ru": "Северо-западная: курдская",
+              "name_en": "Kurdish",
+              "languages": [
+                {
+                  "name_ru": "Курманджи",
+                  "name_en": "Kurmanji",
+                  "iso_639_3": "kmr",
+                  "script": "латиница",
+                  "region": "Турция, Сирия, Ирак, Иран",
+                  "status": "живой",
+                  "note": "самый распространённый курдский язык",
+                  "app_code": "kmr"
+                },
+                {
+                  "name_ru": "Сорани",
+                  "name_en": "Sorani",
+                  "iso_639_3": "ckb",
+                  "script": "арабица",
+                  "region": "Ирак, Иран",
+                  "status": "живой",
+                  "note": "официальный язык Курдистана Ирака",
+                  "app_code": "ckb"
+                },
+                {
+                  "name_ru": "Южнокурдский",
+                  "name_en": "Southern Kurdish",
+                  "iso_639_3": "sdh",
+                  "script": "арабица",
+                  "region": "Иран (Керманшах), Ирак",
+                  "status": "живой",
+                  "app_code": "sdh"
+                },
+                {
+                  "name_ru": "Лакский",
+                  "name_en": "Laki",
+                  "iso_639_3": "lki",
+                  "script": "арабица",
+                  "region": "Иран",
+                  "status": "живой",
+                  "app_code": "lki"
+                }
+              ]
+            },
+            {
+              "name_ru": "Северо-западная: зазаки-горани",
+              "name_en": "Zaza-Gorani",
+              "languages": [
+                {
+                  "name_ru": "Заза (зазаки)",
+                  "name_en": "Zazaki",
+                  "iso_639_3": "zza",
+                  "script": "латиница",
+                  "region": "Восточная Турция",
+                  "status": "живой",
+                  "dialects": [
+                    "северный (кирманджки)",
+                    "южный (дымли)",
+                    "центральный"
+                  ],
+                  "note": "отдельная ветвь, не курдский",
+                  "app_code": "zza"
+                },
+                {
+                  "name_ru": "Горани",
+                  "name_en": "Gorani",
+                  "iso_639_3": "hac",
+                  "script": "арабица",
+                  "region": "Иран, Ирак",
+                  "status": "живой",
+                  "note": "литературный язык курдской эпохи Ардалан",
+                  "app_code": "hac"
+                }
+              ]
+            },
+            {
+              "name_ru": "Северо-западная: прикаспийская",
+              "name_en": "Caspian",
+              "languages": [
+                {
+                  "name_ru": "Талышский",
+                  "name_en": "Talysh",
+                  "iso_639_3": "tly",
+                  "script": "кириллица, латиница, арабица",
+                  "region": "Азербайджан, Иран",
+                  "status": "живой",
+                  "app_code": "tly"
+                },
+                {
+                  "name_ru": "Гилянский",
+                  "name_en": "Gilaki",
+                  "iso_639_3": "glk",
+                  "script": "арабица",
+                  "region": "Иран (Гилян)",
+                  "status": "живой",
+                  "app_code": "glk"
+                },
+                {
+                  "name_ru": "Мазендеранский",
+                  "name_en": "Mazanderani",
+                  "iso_639_3": "mzn",
+                  "script": "арабица",
+                  "region": "Иран (Мазендеран)",
+                  "status": "живой",
+                  "app_code": "mzn"
+                },
+                {
+                  "name_ru": "Семнанский",
+                  "name_en": "Semnani",
+                  "iso_639_3": "smy",
+                  "script": "арабица",
+                  "region": "Иран (Семнан)",
+                  "status": "живой",
+                  "app_code": "smy"
+                },
+                {
+                  "name_ru": "Сангисари",
+                  "name_en": "Sangisari",
+                  "iso_639_3": "sgr",
+                  "script": "арабица",
+                  "region": "Иран",
+                  "status": "живой",
+                  "app_code": "sgr"
+                },
+                {
+                  "name_ru": "Тати (южный)",
+                  "name_en": "Southern Tati",
+                  "iso_639_3": "tks",
+                  "script": "арабица",
+                  "region": "Иран (Казвин, Тахеспар)",
+                  "status": "живой",
+                  "app_code": "tks"
+                }
+              ]
+            },
+            {
+              "name_ru": "Северо-западная: белуджская",
+              "name_en": "Balochi",
+              "languages": [
+                {
+                  "name_ru": "Белуджский западный",
+                  "name_en": "Western Balochi",
+                  "iso_639_3": "bgn",
+                  "script": "арабица",
+                  "region": "Иран, Афганистан, Туркменистан",
+                  "status": "живой",
+                  "app_code": "bgn"
+                },
+                {
+                  "name_ru": "Белуджский южный",
+                  "name_en": "Southern Balochi",
+                  "iso_639_3": "bcc",
+                  "script": "арабица",
+                  "region": "Пакистан, Иран, Оман",
+                  "status": "живой",
+                  "app_code": "bcc"
+                },
+                {
+                  "name_ru": "Белуджский восточный",
+                  "name_en": "Eastern Balochi",
+                  "iso_639_3": "bgp",
+                  "script": "арабица",
+                  "region": "Пакистан (Пенджаб, Синд)",
+                  "status": "живой",
+                  "app_code": "bgp"
+                }
+              ]
+            },
+            {
+              "name_ru": "Восточная: осетино-ягнобская",
+              "name_en": "Scytho-Sarmatian",
+              "languages": [
+                {
+                  "name_ru": "Осетинский",
+                  "name_en": "Ossetian",
+                  "iso_639_3": "oss",
+                  "script": "кириллица (Северная), кириллица, латиница (Южная)",
+                  "region": "Северная и Южная Осетия",
+                  "status": "живой",
+                  "dialects": [
+                    "иронский",
+                    "дигорский"
+                  ],
+                  "note": "потомок аланского; единственный живой язык северо-восточных иранских",
+                  "app_code": "oss"
+                },
+                {
+                  "name_ru": "Ягнобский",
+                  "name_en": "Yaghnobi",
+                  "iso_639_3": "yai",
+                  "script": "кириллица, латиница",
+                  "region": "Таджикистан (долина Ягноб)",
+                  "status": "живой",
+                  "note": "прямой потомок согдийского",
+                  "app_code": "yai",
+                  "country_code": "TJ",
+                  "native": "Яғнобӣ",
+                  "name_tg": "Яғнобӣ",
+                  "name_fa": "یغنابی",
+                  "course_order": 5,
+                  "course_available": true
+                }
+              ]
+            },
+            {
+              "name_ru": "Восточная: памирская",
+              "name_en": "Pamir",
+              "languages": [
+                {
+                  "name_ru": "Шугнанский",
+                  "name_en": "Shughni",
+                  "iso_639_3": "sgh",
+                  "script": "кириллица, латиница",
+                  "region": "Горный Бадахшан (Таджикистан), Афганистан",
+                  "status": "живой",
+                  "dialects": [
+                    "шугнанский",
+                    "рушанский",
+                    "бартангский",
+                    "орошорский",
+                    "хуфский"
+                  ],
+                  "app_code": "sgh",
+                  "country_code": "TJ",
+                  "native": "Хуғнӯн зив",
+                  "name_tg": "Шуғнонӣ",
+                  "name_fa": "شغنانی",
+                  "course_order": 1,
+                  "course_available": true
+                },
+                {
+                  "name_ru": "Ваханский",
+                  "name_en": "Wakhi",
+                  "iso_639_3": "wbl",
+                  "script": "кириллица, латиница, арабица",
+                  "region": "Таджикистан, Афганистан, Пакистан, Китай",
+                  "status": "живой",
+                  "app_code": "wbl",
+                  "country_code": "TJ",
+                  "native": "Х̌иквор",
+                  "name_tg": "Вахонӣ",
+                  "name_fa": "وخی",
+                  "course_order": 4,
+                  "course_available": true
+                },
+                {
+                  "name_ru": "Язгулямский",
+                  "name_en": "Yazgulyami",
+                  "iso_639_3": "yah",
+                  "script": "кириллица, латиница",
+                  "region": "Таджикистан (долина Язгулем)",
+                  "status": "живой",
+                  "app_code": "yah"
+                },
+                {
+                  "name_ru": "Ишкашимский",
+                  "name_en": "Ishkashimi",
+                  "iso_639_3": "isk",
+                  "script": "кириллица, латиница",
+                  "region": "Таджикистан, Афганистан",
+                  "status": "живой",
+                  "app_code": "isk"
+                },
+                {
+                  "name_ru": "Сарыкольский",
+                  "name_en": "Sarikoli",
+                  "iso_639_3": "srh",
+                  "script": "арабица",
+                  "region": "Китай (Синьцзян)",
+                  "status": "живой",
+                  "app_code": "srh"
+                },
+                {
+                  "name_ru": "Мунджанский",
+                  "name_en": "Munji",
+                  "iso_639_3": "mnj",
+                  "script": "арабица",
+                  "region": "Афганистан (Мунджан)",
+                  "status": "живой",
+                  "app_code": "mnj"
+                },
+                {
+                  "name_ru": "Идга",
+                  "name_en": "Yidgha",
+                  "iso_639_3": "ydg",
+                  "script": "арабица",
+                  "region": "Пакистан (Читрал)",
+                  "status": "живой",
+                  "app_code": "ydg"
+                }
+              ]
+            },
+            {
+              "name_ru": "Восточная: пуштунская",
+              "name_en": "Pashtoic",
+              "languages": [
+                {
+                  "name_ru": "Пушту южный (кандагарский)",
+                  "name_en": "Southern Pashto",
+                  "iso_639_3": "pbt",
+                  "script": "арабица",
+                  "region": "Афганистан, Пакистан",
+                  "status": "живой",
+                  "app_code": "pbt"
+                },
+                {
+                  "name_ru": "Пушту северный (пешаварский)",
+                  "name_en": "Northern Pashto",
+                  "iso_639_3": "pbu",
+                  "script": "арабица",
+                  "region": "Пакистан",
+                  "status": "живой",
+                  "app_code": "pbu"
+                },
+                {
+                  "name_ru": "Пушту центральный",
+                  "name_en": "Central Pashto",
+                  "iso_639_3": "pst",
+                  "script": "арабица",
+                  "region": "Пакистан (Вазиристан)",
+                  "status": "живой",
+                  "app_code": "pst"
+                }
+              ]
+            },
+            {
+              "name_ru": "Восточная: ормури-парачи",
+              "name_en": "Ormuri-Parachi",
+              "languages": [
+                {
+                  "name_ru": "Ормури",
+                  "name_en": "Ormuri",
+                  "iso_639_3": "oru",
+                  "script": "арабица",
+                  "region": "Афганистан, Пакистан",
+                  "status": "живой",
+                  "app_code": "oru"
+                },
+                {
+                  "name_ru": "Парачи",
+                  "name_en": "Parachi",
+                  "iso_639_3": "prc",
+                  "script": "арабица",
+                  "region": "Афганистан",
+                  "status": "живой",
+                  "app_code": "prc"
+                }
+              ]
+            },
+            {
+              "name_ru": "Древние и средние (мёртвые)",
+              "name_en": "Ancient and Middle Iranian",
+              "languages": [
+                {
+                  "name_ru": "Авестийский",
+                  "name_en": "Avestan",
+                  "iso_639_3": "ave",
+                  "script": "авестийская",
+                  "region": "Древний Иран",
+                  "status": "мёртвый",
+                  "period": "древнеиранский",
+                  "note": "язык Авесты",
+                  "app_code": "ave"
+                },
+                {
+                  "name_ru": "Древнеперсидский",
+                  "name_en": "Old Persian",
+                  "iso_639_3": "peo",
+                  "script": "клинопись",
+                  "region": "Персия (Ахемениды)",
+                  "status": "мёртвый",
+                  "period": "древнеиранский",
+                  "app_code": "peo"
+                },
+                {
+                  "name_ru": "Мидийский",
+                  "name_en": "Median",
+                  "iso_639_3": "xme",
+                  "script": "нет письменности",
+                  "region": "Мидия",
+                  "status": "мёртвый",
+                  "period": "древнеиранский",
+                  "app_code": "xme"
+                },
+                {
+                  "name_ru": "Среднеперсидский (пехлеви)",
+                  "name_en": "Middle Persian",
+                  "iso_639_3": "pal",
+                  "script": "пехлевийская, манихейская",
+                  "region": "Сасанидский Иран",
+                  "status": "мёртвый",
+                  "period": "среднеиранский",
+                  "app_code": "pal"
+                },
+                {
+                  "name_ru": "Парфянский",
+                  "name_en": "Parthian",
+                  "iso_639_3": "xpr",
+                  "script": "парфянская",
+                  "region": "Парфия",
+                  "status": "мёртвый",
+                  "period": "среднеиранский",
+                  "app_code": "xpr"
+                },
+                {
+                  "name_ru": "Согдийский",
+                  "name_en": "Sogdian",
+                  "iso_639_3": "sog",
+                  "script": "согдийская, манихейская",
+                  "region": "Согдиана (Самарканд, Пенджикент)",
+                  "status": "мёртвый",
+                  "period": "среднеиранский",
+                  "app_code": "sog"
+                },
+                {
+                  "name_ru": "Хорезмийский",
+                  "name_en": "Khwarezmian",
+                  "iso_639_3": "xco",
+                  "script": "хорезмийская",
+                  "region": "Хорезм",
+                  "status": "мёртвый",
+                  "period": "среднеиранский",
+                  "app_code": "xco"
+                },
+                {
+                  "name_ru": "Бактрийский",
+                  "name_en": "Bactrian",
+                  "iso_639_3": "xbc",
+                  "script": "греческая",
+                  "region": "Бактрия (Кушанское царство)",
+                  "status": "мёртвый",
+                  "period": "среднеиранский",
+                  "app_code": "xbc"
+                },
+                {
+                  "name_ru": "Хотаносакский",
+                  "name_en": "Khotanese",
+                  "iso_639_3": "kho",
+                  "script": "брахми",
+                  "region": "Хотан (Синьцзян)",
+                  "status": "мёртвый",
+                  "period": "среднеиранский",
+                  "app_code": "kho"
+                },
+                {
+                  "name_ru": "Скифский",
+                  "name_en": "Scythian",
+                  "iso_639_3": "xsc",
+                  "script": "нет письменности",
+                  "region": "Северное Причерноморье, Евразия",
+                  "status": "мёртвый",
+                  "period": "древне/среднеиранский",
+                  "app_code": "xsc"
+                },
+                {
+                  "name_ru": "Аланский",
+                  "name_en": "Alanic",
+                  "iso_639_3": "xln",
+                  "script": "нет письменности",
+                  "region": "Северный Кавказ",
+                  "status": "мёртвый",
+                  "period": "среднеиранский",
+                  "note": "предок осетинского",
+                  "app_code": "xln"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name_ru": "Уральская",
+      "name_en": "Uralic",
+      "note": "",
+      "branches": [
+        {
+          "name_ru": "Финно-угорская",
+          "name_en": "Finno-Ugric",
+          "groups": [
+            {
+              "name_ru": "Прибалтийско-финская",
+              "name_en": "Finnic",
+              "languages": [
+                {
+                  "name_ru": "Финский",
+                  "name_en": "Finnish",
+                  "iso_639_3": "fin",
+                  "script": "латиница",
+                  "region": "Финляндия",
+                  "status": "живой",
+                  "app_code": "fin"
+                },
+                {
+                  "name_ru": "Эстонский",
+                  "name_en": "Estonian",
+                  "iso_639_3": "est",
+                  "script": "латиница",
+                  "region": "Эстония",
+                  "status": "живой",
+                  "app_code": "est"
+                },
+                {
+                  "name_ru": "Карельский",
+                  "name_en": "Karelian",
+                  "iso_639_3": "krl",
+                  "script": "латиница, кириллица",
+                  "region": "Карелия",
+                  "status": "живой",
+                  "app_code": "krl"
+                }
+              ]
+            },
+            {
+              "name_ru": "Угорская",
+              "name_en": "Ugric",
+              "languages": [
+                {
+                  "name_ru": "Венгерский",
+                  "name_en": "Hungarian",
+                  "iso_639_3": "hun",
+                  "script": "латиница",
+                  "region": "Венгрия",
+                  "status": "живой",
+                  "app_code": "hun"
+                }
+              ]
+            },
+            {
+              "name_ru": "Саамская",
+              "name_en": "Sami",
+              "languages": [
+                {
+                  "name_ru": "Северносаамский",
+                  "name_en": "Northern Sami",
+                  "iso_639_3": "sme",
+                  "script": "латиница",
+                  "region": "Лапландия",
+                  "status": "живой",
+                  "app_code": "sme"
+                }
+              ]
+            },
+            {
+              "name_ru": "Пермская",
+              "name_en": "Permic",
+              "languages": [
+                {
+                  "name_ru": "Удмуртский",
+                  "name_en": "Udmurt",
+                  "iso_639_3": "udm",
+                  "script": "кириллица",
+                  "region": "Удмуртия",
+                  "status": "живой",
+                  "app_code": "udm"
+                },
+                {
+                  "name_ru": "Коми",
+                  "name_en": "Komi",
+                  "iso_639_3": "kom",
+                  "script": "кириллица",
+                  "region": "Республика Коми",
+                  "status": "живой",
+                  "app_code": "kom"
+                }
+              ]
+            },
+            {
+              "name_ru": "Волжская",
+              "name_en": "Volgaic",
+              "languages": [
+                {
+                  "name_ru": "Марийский",
+                  "name_en": "Mari",
+                  "iso_639_3": "mhr",
+                  "script": "кириллица",
+                  "region": "Марий Эл",
+                  "status": "живой",
+                  "app_code": "mhr"
+                },
+                {
+                  "name_ru": "Эрзянский",
+                  "name_en": "Erzya",
+                  "iso_639_3": "myv",
+                  "script": "кириллица",
+                  "region": "Мордовия",
+                  "status": "живой",
+                  "app_code": "myv"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name_ru": "Самодийская",
+          "name_en": "Samoyedic",
+          "groups": [
+            {
+              "name_ru": "Самодийская",
+              "name_en": "Samoyedic",
+              "languages": [
+                {
+                  "name_ru": "Ненецкий",
+                  "name_en": "Nenets",
+                  "iso_639_3": "yrk",
+                  "script": "кириллица",
+                  "region": "Ямал",
+                  "status": "живой",
+                  "app_code": "yrk"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name_ru": "Тюркская",
+      "name_en": "Turkic",
+      "note": "",
+      "branches": [
+        {
+          "name_ru": "Тюркская",
+          "name_en": "Turkic",
+          "groups": [
+            {
+              "name_ru": "Огузская",
+              "name_en": "Oghuz",
+              "languages": [
+                {
+                  "name_ru": "Турецкий",
+                  "name_en": "Turkish",
+                  "iso_639_3": "tur",
+                  "script": "латиница",
+                  "region": "Турция",
+                  "status": "живой",
+                  "app_code": "tur"
+                },
+                {
+                  "name_ru": "Азербайджанский",
+                  "name_en": "Azerbaijani",
+                  "iso_639_3": "aze",
+                  "script": "латиница",
+                  "region": "Азербайджан",
+                  "status": "живой",
+                  "app_code": "aze"
+                },
+                {
+                  "name_ru": "Туркменский",
+                  "name_en": "Turkmen",
+                  "iso_639_3": "tuk",
+                  "script": "латиница",
+                  "region": "Туркменистан",
+                  "status": "живой",
+                  "app_code": "tuk"
+                }
+              ]
+            },
+            {
+              "name_ru": "Кыпчакская",
+              "name_en": "Kipchak",
+              "languages": [
+                {
+                  "name_ru": "Казахский",
+                  "name_en": "Kazakh",
+                  "iso_639_3": "kaz",
+                  "script": "кириллица",
+                  "region": "Казахстан",
+                  "status": "живой",
+                  "app_code": "kaz"
+                },
+                {
+                  "name_ru": "Киргизский",
+                  "name_en": "Kyrgyz",
+                  "iso_639_3": "kir",
+                  "script": "кириллица",
+                  "region": "Киргизия",
+                  "status": "живой",
+                  "app_code": "kir"
+                },
+                {
+                  "name_ru": "Татарский",
+                  "name_en": "Tatar",
+                  "iso_639_3": "tat",
+                  "script": "кириллица",
+                  "region": "Татарстан",
+                  "status": "живой",
+                  "app_code": "tat"
+                },
+                {
+                  "name_ru": "Башкирский",
+                  "name_en": "Bashkir",
+                  "iso_639_3": "bak",
+                  "script": "кириллица",
+                  "region": "Башкортостан",
+                  "status": "живой",
+                  "app_code": "bak"
+                }
+              ]
+            },
+            {
+              "name_ru": "Карлукская",
+              "name_en": "Karluk",
+              "languages": [
+                {
+                  "name_ru": "Узбекский",
+                  "name_en": "Uzbek",
+                  "iso_639_3": "uzb",
+                  "script": "латиница",
+                  "region": "Узбекистан",
+                  "status": "живой",
+                  "app_code": "uzb"
+                },
+                {
+                  "name_ru": "Уйгурский",
+                  "name_en": "Uyghur",
+                  "iso_639_3": "uig",
+                  "script": "арабица",
+                  "region": "Синьцзян",
+                  "status": "живой",
+                  "app_code": "uig"
+                }
+              ]
+            },
+            {
+              "name_ru": "Сибирская",
+              "name_en": "Siberian",
+              "languages": [
+                {
+                  "name_ru": "Якутский",
+                  "name_en": "Yakut",
+                  "iso_639_3": "sah",
+                  "script": "кириллица",
+                  "region": "Якутия",
+                  "status": "живой",
+                  "app_code": "sah"
+                },
+                {
+                  "name_ru": "Тувинский",
+                  "name_en": "Tuvan",
+                  "iso_639_3": "tyv",
+                  "script": "кириллица",
+                  "region": "Тыва",
+                  "status": "живой",
+                  "app_code": "tyv"
+                }
+              ]
+            },
+            {
+              "name_ru": "Огурская",
+              "name_en": "Oghur",
+              "languages": [
+                {
+                  "name_ru": "Чувашский",
+                  "name_en": "Chuvash",
+                  "iso_639_3": "chv",
+                  "script": "кириллица",
+                  "region": "Чувашия",
+                  "status": "живой",
+                  "app_code": "chv"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name_ru": "Монгольская",
+      "name_en": "Mongolic",
+      "note": "",
+      "branches": [
+        {
+          "name_ru": "Монгольская",
+          "name_en": "Mongolic",
+          "groups": [
+            {
+              "name_ru": "Монгольская",
+              "name_en": "Mongolic",
+              "languages": [
+                {
+                  "name_ru": "Монгольский",
+                  "name_en": "Mongolian",
+                  "iso_639_3": "khk",
+                  "script": "кириллица",
+                  "region": "Монголия",
+                  "status": "живой",
+                  "app_code": "khk"
+                },
+                {
+                  "name_ru": "Калмыцкий",
+                  "name_en": "Kalmyk",
+                  "iso_639_3": "xal",
+                  "script": "кириллица",
+                  "region": "Калмыкия",
+                  "status": "живой",
+                  "app_code": "xal"
+                },
+                {
+                  "name_ru": "Бурятский",
+                  "name_en": "Buryat",
+                  "iso_639_3": "bua",
+                  "script": "кириллица",
+                  "region": "Бурятия",
+                  "status": "живой",
+                  "app_code": "bua"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name_ru": "Тунгусо-маньчжурская",
+      "name_en": "Tungusic",
+      "note": "",
+      "branches": [
+        {
+          "name_ru": "Тунгусо-маньчжурская",
+          "name_en": "Tungusic",
+          "groups": [
+            {
+              "name_ru": "Тунгусская",
+              "name_en": "Tungusic",
+              "languages": [
+                {
+                  "name_ru": "Эвенкийский",
+                  "name_en": "Evenki",
+                  "iso_639_3": "evn",
+                  "script": "кириллица",
+                  "region": "Сибирь",
+                  "status": "живой",
+                  "app_code": "evn"
+                },
+                {
+                  "name_ru": "Маньчжурский",
+                  "name_en": "Manchu",
+                  "iso_639_3": "mnc",
+                  "script": "маньчжурская",
+                  "region": "Северо-Восточный Китай",
+                  "status": "почти вымер",
+                  "app_code": "mnc"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name_ru": "Корейская",
+      "name_en": "Koreanic",
+      "note": "часто считается изолятом",
+      "branches": [
+        {
+          "name_ru": "Корейская",
+          "name_en": "Koreanic",
+          "groups": [
+            {
+              "name_ru": "Корейская",
+              "name_en": "Koreanic",
+              "languages": [
+                {
+                  "name_ru": "Корейский",
+                  "name_en": "Korean",
+                  "iso_639_3": "kor",
+                  "script": "хангыль",
+                  "region": "Корея",
+                  "status": "живой",
+                  "app_code": "kor"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name_ru": "Японская",
+      "name_en": "Japonic",
+      "note": "",
+      "branches": [
+        {
+          "name_ru": "Японская",
+          "name_en": "Japonic",
+          "groups": [
+            {
+              "name_ru": "Японская",
+              "name_en": "Japonic",
+              "languages": [
+                {
+                  "name_ru": "Японский",
+                  "name_en": "Japanese",
+                  "iso_639_3": "jpn",
+                  "script": "кандзи, хирагана, катакана",
+                  "region": "Япония",
+                  "status": "живой",
+                  "app_code": "jpn"
+                },
+                {
+                  "name_ru": "Рюкюсский (окинавский)",
+                  "name_en": "Okinawan",
+                  "iso_639_3": "ryu",
+                  "script": "кана",
+                  "region": "Окинава",
+                  "status": "живой",
+                  "app_code": "ryu"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name_ru": "Сино-тибетская",
+      "name_en": "Sino-Tibetan",
+      "note": "",
+      "branches": [
+        {
+          "name_ru": "Китайская",
+          "name_en": "Sinitic",
+          "groups": [
+            {
+              "name_ru": "Китайские языки",
+              "name_en": "Chinese",
+              "languages": [
+                {
+                  "name_ru": "Мандаринский",
+                  "name_en": "Mandarin",
+                  "iso_639_3": "cmn",
+                  "script": "китайская (упрощ.)",
+                  "region": "Китай",
+                  "status": "живой",
+                  "app_code": "cmn"
+                },
+                {
+                  "name_ru": "У",
+                  "name_en": "Wu",
+                  "iso_639_3": "wuu",
+                  "script": "китайская",
+                  "region": "Шанхай",
+                  "status": "живой",
+                  "app_code": "wuu"
+                },
+                {
+                  "name_ru": "Юэ (кантонский)",
+                  "name_en": "Yue",
+                  "iso_639_3": "yue",
+                  "script": "китайская (традиц.)",
+                  "region": "Гуандун, Гонконг",
+                  "status": "живой",
+                  "app_code": "yue"
+                },
+                {
+                  "name_ru": "Южноминьский",
+                  "name_en": "Min Nan",
+                  "iso_639_3": "nan",
+                  "script": "китайская, латиница",
+                  "region": "Фуцзянь, Тайвань",
+                  "status": "живой",
+                  "app_code": "nan"
+                },
+                {
+                  "name_ru": "Хакка",
+                  "name_en": "Hakka",
+                  "iso_639_3": "hak",
+                  "script": "китайская",
+                  "region": "Юг Китая",
+                  "status": "живой",
+                  "app_code": "hak"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name_ru": "Тибето-бирманская",
+          "name_en": "Tibeto-Burman",
+          "groups": [
+            {
+              "name_ru": "Тибето-бирманская",
+              "name_en": "Tibeto-Burman",
+              "languages": [
+                {
+                  "name_ru": "Тибетский",
+                  "name_en": "Tibetan",
+                  "iso_639_3": "bod",
+                  "script": "тибетская",
+                  "region": "Тибет",
+                  "status": "живой",
+                  "app_code": "bod"
+                },
+                {
+                  "name_ru": "Бирманский",
+                  "name_en": "Burmese",
+                  "iso_639_3": "mya",
+                  "script": "бирманская",
+                  "region": "Мьянма",
+                  "status": "живой",
+                  "app_code": "mya"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name_ru": "Афразийская",
+      "name_en": "Afroasiatic",
+      "note": "",
+      "branches": [
+        {
+          "name_ru": "Семитская",
+          "name_en": "Semitic",
+          "groups": [
+            {
+              "name_ru": "Центральносемитская",
+              "name_en": "Central Semitic",
+              "languages": [
+                {
+                  "name_ru": "Арабский",
+                  "name_en": "Arabic",
+                  "iso_639_3": "arb",
+                  "script": "арабица",
+                  "region": "Ближний Восток, Северная Африка",
+                  "status": "живой",
+                  "app_code": "arb"
+                },
+                {
+                  "name_ru": "Иврит",
+                  "name_en": "Hebrew",
+                  "iso_639_3": "heb",
+                  "script": "иврит",
+                  "region": "Израиль",
+                  "status": "живой",
+                  "app_code": "heb"
+                },
+                {
+                  "name_ru": "Мальтийский",
+                  "name_en": "Maltese",
+                  "iso_639_3": "mlt",
+                  "script": "латиница",
+                  "region": "Мальта",
+                  "status": "живой",
+                  "app_code": "mlt"
+                }
+              ]
+            },
+            {
+              "name_ru": "Эфиосемитская",
+              "name_en": "Ethiopic",
+              "languages": [
+                {
+                  "name_ru": "Амхарский",
+                  "name_en": "Amharic",
+                  "iso_639_3": "amh",
+                  "script": "геэз",
+                  "region": "Эфиопия",
+                  "status": "живой",
+                  "app_code": "amh"
+                },
+                {
+                  "name_ru": "Тигринья",
+                  "name_en": "Tigrinya",
+                  "iso_639_3": "tir",
+                  "script": "геэз",
+                  "region": "Эритрея, Эфиопия",
+                  "status": "живой",
+                  "app_code": "tir"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name_ru": "Берберская",
+          "name_en": "Berber",
+          "groups": [
+            {
+              "name_ru": "Берберская",
+              "name_en": "Berber",
+              "languages": [
+                {
+                  "name_ru": "Тамазигхт",
+                  "name_en": "Tamazight",
+                  "iso_639_3": "tzm",
+                  "script": "тифинаг, латиница",
+                  "region": "Марокко",
+                  "status": "живой",
+                  "app_code": "tzm"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name_ru": "Кушитская",
+          "name_en": "Cushitic",
+          "groups": [
+            {
+              "name_ru": "Кушитская",
+              "name_en": "Cushitic",
+              "languages": [
+                {
+                  "name_ru": "Сомали",
+                  "name_en": "Somali",
+                  "iso_639_3": "som",
+                  "script": "латиница",
+                  "region": "Сомали",
+                  "status": "живой",
+                  "app_code": "som"
+                },
+                {
+                  "name_ru": "Оромо",
+                  "name_en": "Oromo",
+                  "iso_639_3": "orm",
+                  "script": "латиница",
+                  "region": "Эфиопия",
+                  "status": "живой",
+                  "app_code": "orm"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name_ru": "Чадская",
+          "name_en": "Chadic",
+          "groups": [
+            {
+              "name_ru": "Чадская",
+              "name_en": "Chadic",
+              "languages": [
+                {
+                  "name_ru": "Хауса",
+                  "name_en": "Hausa",
+                  "iso_639_3": "hau",
+                  "script": "латиница, аджами",
+                  "region": "Нигерия, Нигер",
+                  "status": "живой",
+                  "app_code": "hau"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name_ru": "Египетская",
+          "name_en": "Egyptian",
+          "groups": [
+            {
+              "name_ru": "Египетская",
+              "name_en": "Egyptian",
+              "languages": [
+                {
+                  "name_ru": "Коптский",
+                  "name_en": "Coptic",
+                  "iso_639_3": "cop",
+                  "script": "коптская",
+                  "region": "Египет",
+                  "status": "мёртвый (литургический)",
+                  "app_code": "cop"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name_ru": "Нигер-конголезская",
+      "name_en": "Niger-Congo",
+      "note": "",
+      "branches": [
+        {
+          "name_ru": "Банту",
+          "name_en": "Bantu",
+          "groups": [
+            {
+              "name_ru": "Банту",
+              "name_en": "Bantu",
+              "languages": [
+                {
+                  "name_ru": "Суахили",
+                  "name_en": "Swahili",
+                  "iso_639_3": "swh",
+                  "script": "латиница",
+                  "region": "Восточная Африка",
+                  "status": "живой",
+                  "app_code": "swh"
+                },
+                {
+                  "name_ru": "Зулу",
+                  "name_en": "Zulu",
+                  "iso_639_3": "zul",
+                  "script": "латиница",
+                  "region": "ЮАР",
+                  "status": "живой",
+                  "app_code": "zul"
+                },
+                {
+                  "name_ru": "Коса",
+                  "name_en": "Xhosa",
+                  "iso_639_3": "xho",
+                  "script": "латиница",
+                  "region": "ЮАР",
+                  "status": "живой",
+                  "app_code": "xho"
+                },
+                {
+                  "name_ru": "Шона",
+                  "name_en": "Shona",
+                  "iso_639_3": "sna",
+                  "script": "латиница",
+                  "region": "Зимбабве",
+                  "status": "живой",
+                  "app_code": "sna"
+                },
+                {
+                  "name_ru": "Лингала",
+                  "name_en": "Lingala",
+                  "iso_639_3": "lin",
+                  "script": "латиница",
+                  "region": "ДР Конго",
+                  "status": "живой",
+                  "app_code": "lin"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name_ru": "Атлантическая",
+          "name_en": "Atlantic",
+          "groups": [
+            {
+              "name_ru": "Атлантическая",
+              "name_en": "Atlantic",
+              "languages": [
+                {
+                  "name_ru": "Волоф",
+                  "name_en": "Wolof",
+                  "iso_639_3": "wol",
+                  "script": "латиница",
+                  "region": "Сенегал",
+                  "status": "живой",
+                  "app_code": "wol"
+                },
+                {
+                  "name_ru": "Фула",
+                  "name_en": "Fula",
+                  "iso_639_3": "ful",
+                  "script": "латиница",
+                  "region": "Западная Африка",
+                  "status": "живой",
+                  "app_code": "ful"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name_ru": "Вольта-нигерская",
+          "name_en": "Volta-Niger",
+          "groups": [
+            {
+              "name_ru": "Вольта-нигерская",
+              "name_en": "Volta-Niger",
+              "languages": [
+                {
+                  "name_ru": "Йоруба",
+                  "name_en": "Yoruba",
+                  "iso_639_3": "yor",
+                  "script": "латиница",
+                  "region": "Нигерия",
+                  "status": "живой",
+                  "app_code": "yor"
+                },
+                {
+                  "name_ru": "Игбо",
+                  "name_en": "Igbo",
+                  "iso_639_3": "ibo",
+                  "script": "латиница",
+                  "region": "Нигерия",
+                  "status": "живой",
+                  "app_code": "ibo"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name_ru": "Кву",
+          "name_en": "Kwa",
+          "groups": [
+            {
+              "name_ru": "Кву",
+              "name_en": "Kwa",
+              "languages": [
+                {
+                  "name_ru": "Тви (акан)",
+                  "name_en": "Twi",
+                  "iso_639_3": "twi",
+                  "script": "латиница",
+                  "region": "Гана",
+                  "status": "живой",
+                  "app_code": "twi"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name_ru": "Австронезийская",
+      "name_en": "Austronesian",
+      "note": "",
+      "branches": [
+        {
+          "name_ru": "Малайско-полинезийская",
+          "name_en": "Malayo-Polynesian",
+          "groups": [
+            {
+              "name_ru": "Западная",
+              "name_en": "Western",
+              "languages": [
+                {
+                  "name_ru": "Индонезийский",
+                  "name_en": "Indonesian",
+                  "iso_639_3": "ind",
+                  "script": "латиница",
+                  "region": "Индонезия",
+                  "status": "живой",
+                  "app_code": "ind"
+                },
+                {
+                  "name_ru": "Малайский",
+                  "name_en": "Malay",
+                  "iso_639_3": "zsm",
+                  "script": "латиница",
+                  "region": "Малайзия",
+                  "status": "живой",
+                  "app_code": "zsm"
+                },
+                {
+                  "name_ru": "Тагальский (филиппинский)",
+                  "name_en": "Tagalog",
+                  "iso_639_3": "tgl",
+                  "script": "латиница",
+                  "region": "Филиппины",
+                  "status": "живой",
+                  "app_code": "tgl"
+                },
+                {
+                  "name_ru": "Яванский",
+                  "name_en": "Javanese",
+                  "iso_639_3": "jav",
+                  "script": "латиница",
+                  "region": "Ява",
+                  "status": "живой",
+                  "app_code": "jav"
+                },
+                {
+                  "name_ru": "Малагасийский",
+                  "name_en": "Malagasy",
+                  "iso_639_3": "mlg",
+                  "script": "латиница",
+                  "region": "Мадагаскар",
+                  "status": "живой",
+                  "app_code": "mlg"
+                }
+              ]
+            },
+            {
+              "name_ru": "Океанийская",
+              "name_en": "Oceanic",
+              "languages": [
+                {
+                  "name_ru": "Маори",
+                  "name_en": "Maori",
+                  "iso_639_3": "mri",
+                  "script": "латиница",
+                  "region": "Новая Зеландия",
+                  "status": "живой",
+                  "app_code": "mri"
+                },
+                {
+                  "name_ru": "Гавайский",
+                  "name_en": "Hawaiian",
+                  "iso_639_3": "haw",
+                  "script": "латиница",
+                  "region": "Гавайи",
+                  "status": "живой",
+                  "app_code": "haw"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name_ru": "Австроазиатская",
+      "name_en": "Austroasiatic",
+      "note": "",
+      "branches": [
+        {
+          "name_ru": "Монские-кхмерские",
+          "name_en": "Mon-Khmer",
+          "groups": [
+            {
+              "name_ru": "Вьетская",
+              "name_en": "Vietic",
+              "languages": [
+                {
+                  "name_ru": "Вьетнамский",
+                  "name_en": "Vietnamese",
+                  "iso_639_3": "vie",
+                  "script": "латиница",
+                  "region": "Вьетнам",
+                  "status": "живой",
+                  "app_code": "vie"
+                }
+              ]
+            },
+            {
+              "name_ru": "Кхмерская",
+              "name_en": "Khmeric",
+              "languages": [
+                {
+                  "name_ru": "Кхмерский",
+                  "name_en": "Khmer",
+                  "iso_639_3": "khm",
+                  "script": "кхмерская",
+                  "region": "Камбоджа",
+                  "status": "живой",
+                  "app_code": "khm"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name_ru": "Тай-кадай",
+      "name_en": "Kra-Dai",
+      "note": "",
+      "branches": [
+        {
+          "name_ru": "Тайская",
+          "name_en": "Tai",
+          "groups": [
+            {
+              "name_ru": "Тайская",
+              "name_en": "Tai",
+              "languages": [
+                {
+                  "name_ru": "Тайский",
+                  "name_en": "Thai",
+                  "iso_639_3": "tha",
+                  "script": "тайская",
+                  "region": "Таиланд",
+                  "status": "живой",
+                  "app_code": "tha"
+                },
+                {
+                  "name_ru": "Лаосский",
+                  "name_en": "Lao",
+                  "iso_639_3": "lao",
+                  "script": "лаосская",
+                  "region": "Лаос",
+                  "status": "живой",
+                  "app_code": "lao"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name_ru": "Дравидийская",
+      "name_en": "Dravidian",
+      "note": "",
+      "branches": [
+        {
+          "name_ru": "Южнодравидийская",
+          "name_en": "South Dravidian",
+          "groups": [
+            {
+              "name_ru": "Дравидийская",
+              "name_en": "Dravidian",
+              "languages": [
+                {
+                  "name_ru": "Тамильский",
+                  "name_en": "Tamil",
+                  "iso_639_3": "tam",
+                  "script": "тамильская",
+                  "region": "Тамилнад, Шри-Ланка",
+                  "status": "живой",
+                  "app_code": "tam"
+                },
+                {
+                  "name_ru": "Телугу",
+                  "name_en": "Telugu",
+                  "iso_639_3": "tel",
+                  "script": "телугу",
+                  "region": "Андхра-Прадеш",
+                  "status": "живой",
+                  "app_code": "tel"
+                },
+                {
+                  "name_ru": "Каннада",
+                  "name_en": "Kannada",
+                  "iso_639_3": "kan",
+                  "script": "каннада",
+                  "region": "Карнатака",
+                  "status": "живой",
+                  "app_code": "kan"
+                },
+                {
+                  "name_ru": "Малаялам",
+                  "name_en": "Malayalam",
+                  "iso_639_3": "mal",
+                  "script": "малаялам",
+                  "region": "Керала",
+                  "status": "живой",
+                  "app_code": "mal"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name_ru": "Картвельская",
+      "name_en": "Kartvelian",
+      "note": "",
+      "branches": [
+        {
+          "name_ru": "Картвельская",
+          "name_en": "Kartvelian",
+          "groups": [
+            {
+              "name_ru": "Картвельская",
+              "name_en": "Kartvelian",
+              "languages": [
+                {
+                  "name_ru": "Грузинский",
+                  "name_en": "Georgian",
+                  "iso_639_3": "kat",
+                  "script": "мхедрули",
+                  "region": "Грузия",
+                  "status": "живой",
+                  "app_code": "kat"
+                },
+                {
+                  "name_ru": "Мегрельский",
+                  "name_en": "Megrelian",
+                  "iso_639_3": "xmf",
+                  "script": "грузинская",
+                  "region": "Грузия",
+                  "status": "живой",
+                  "app_code": "xmf"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name_ru": "Северокавказская",
+      "name_en": "North Caucasian",
+      "note": "",
+      "branches": [
+        {
+          "name_ru": "Нахско-дагестанская",
+          "name_en": "Nakh-Daghestanian",
+          "groups": [
+            {
+              "name_ru": "Нахско-дагестанская",
+              "name_en": "Nakh-Daghestanian",
+              "languages": [
+                {
+                  "name_ru": "Чеченский",
+                  "name_en": "Chechen",
+                  "iso_639_3": "che",
+                  "script": "кириллица",
+                  "region": "Чечня",
+                  "status": "живой",
+                  "app_code": "che"
+                },
+                {
+                  "name_ru": "Аварский",
+                  "name_en": "Avar",
+                  "iso_639_3": "ava",
+                  "script": "кириллица",
+                  "region": "Дагестан",
+                  "status": "живой",
+                  "app_code": "ava"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name_ru": "Абхазо-адыгская",
+          "name_en": "Northwest Caucasian",
+          "groups": [
+            {
+              "name_ru": "Абхазо-адыгская",
+              "name_en": "Northwest Caucasian",
+              "languages": [
+                {
+                  "name_ru": "Абхазский",
+                  "name_en": "Abkhaz",
+                  "iso_639_3": "abk",
+                  "script": "кириллица",
+                  "region": "Абхазия",
+                  "status": "живой",
+                  "app_code": "abk"
+                },
+                {
+                  "name_ru": "Адыгейский",
+                  "name_en": "Adyghe",
+                  "iso_639_3": "ady",
+                  "script": "кириллица",
+                  "region": "Адыгея",
+                  "status": "живой",
+                  "app_code": "ady"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name_ru": "Эскимосско-алеутская",
+      "name_en": "Eskaleut",
+      "note": "",
+      "branches": [
+        {
+          "name_ru": "Эскимосская",
+          "name_en": "Eskimo",
+          "groups": [
+            {
+              "name_ru": "Эскимосская",
+              "name_en": "Eskimo",
+              "languages": [
+                {
+                  "name_ru": "Инуктитут",
+                  "name_en": "Inuktitut",
+                  "iso_639_3": "iku",
+                  "script": "слоговая, латиница",
+                  "region": "Канада",
+                  "status": "живой",
+                  "app_code": "iku"
+                },
+                {
+                  "name_ru": "Гренландский",
+                  "name_en": "Greenlandic",
+                  "iso_639_3": "kal",
+                  "script": "латиница",
+                  "region": "Гренландия",
+                  "status": "живой",
+                  "app_code": "kal"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name_ru": "На-дене",
+      "name_en": "Na-Dene",
+      "note": "",
+      "branches": [
+        {
+          "name_ru": "Атабаскская",
+          "name_en": "Athabaskan",
+          "groups": [
+            {
+              "name_ru": "Атабаскская",
+              "name_en": "Athabaskan",
+              "languages": [
+                {
+                  "name_ru": "Навахо",
+                  "name_en": "Navajo",
+                  "iso_639_3": "nav",
+                  "script": "латиница",
+                  "region": "США",
+                  "status": "живой",
+                  "app_code": "nav"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name_ru": "Юто-ацтекская",
+      "name_en": "Uto-Aztecan",
+      "note": "",
+      "branches": [
+        {
+          "name_ru": "Ацтекская",
+          "name_en": "Aztecan",
+          "groups": [
+            {
+              "name_ru": "Ацтекская",
+              "name_en": "Aztecan",
+              "languages": [
+                {
+                  "name_ru": "Науатль",
+                  "name_en": "Nahuatl",
+                  "iso_639_3": "nci",
+                  "script": "латиница",
+                  "region": "Мексика",
+                  "status": "живой",
+                  "app_code": "nci"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name_ru": "Кечуанская",
+      "name_en": "Quechuan",
+      "note": "",
+      "branches": [
+        {
+          "name_ru": "Кечуа",
+          "name_en": "Quechua",
+          "groups": [
+            {
+              "name_ru": "Кечуа",
+              "name_en": "Quechua",
+              "languages": [
+                {
+                  "name_ru": "Кечуа",
+                  "name_en": "Quechua",
+                  "iso_639_3": "que",
+                  "script": "латиница",
+                  "region": "Анды",
+                  "status": "живой",
+                  "app_code": "que"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name_ru": "Тупи-гуарани",
+      "name_en": "Tupian",
+      "note": "",
+      "branches": [
+        {
+          "name_ru": "Гуарани",
+          "name_en": "Guarani",
+          "groups": [
+            {
+              "name_ru": "Гуарани",
+              "name_en": "Guarani",
+              "languages": [
+                {
+                  "name_ru": "Гуарани",
+                  "name_en": "Guarani",
+                  "iso_639_3": "grn",
+                  "script": "латиница",
+                  "region": "Парагвай",
+                  "status": "живой",
+                  "app_code": "grn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name_ru": "Языки-изоляты",
+      "name_en": "Language isolates",
+      "note": "языки без доказанного родства",
+      "branches": [
+        {
+          "name_ru": "Изоляты",
+          "name_en": "Isolates",
+          "groups": [
+            {
+              "name_ru": "Изоляты",
+              "name_en": "Isolates",
+              "languages": [
+                {
+                  "name_ru": "Баскский",
+                  "name_en": "Basque",
+                  "iso_639_3": "eus",
+                  "script": "латиница",
+                  "region": "Страна Басков",
+                  "status": "живой",
+                  "app_code": "eus"
+                },
+                {
+                  "name_ru": "Айнский",
+                  "name_en": "Ainu",
+                  "iso_639_3": "ain",
+                  "script": "катакана, латиница",
+                  "region": "Хоккайдо",
+                  "status": "почти вымер",
+                  "app_code": "ain"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "language_index": [
+    {
+      "iso_639_3": "eng",
+      "name_ru": "Английский",
+      "name_en": "English",
+      "family": "Индоевропейская",
+      "branch": "Германская",
+      "group": "Западногерманская",
+      "app_code": "eng"
+    },
+    {
+      "iso_639_3": "deu",
+      "name_ru": "Немецкий",
+      "name_en": "German",
+      "family": "Индоевропейская",
+      "branch": "Германская",
+      "group": "Западногерманская",
+      "app_code": "deu"
+    },
+    {
+      "iso_639_3": "nld",
+      "name_ru": "Нидерландский",
+      "name_en": "Dutch",
+      "family": "Индоевропейская",
+      "branch": "Германская",
+      "group": "Западногерманская",
+      "app_code": "nld"
+    },
+    {
+      "iso_639_3": "afr",
+      "name_ru": "Африкаанс",
+      "name_en": "Afrikaans",
+      "family": "Индоевропейская",
+      "branch": "Германская",
+      "group": "Западногерманская",
+      "app_code": "afr"
+    },
+    {
+      "iso_639_3": "fry",
+      "name_ru": "Фризский",
+      "name_en": "Frisian",
+      "family": "Индоевропейская",
+      "branch": "Германская",
+      "group": "Западногерманская",
+      "app_code": "fry"
+    },
+    {
+      "iso_639_3": "yid",
+      "name_ru": "Идиш",
+      "name_en": "Yiddish",
+      "family": "Индоевропейская",
+      "branch": "Германская",
+      "group": "Западногерманская",
+      "app_code": "yid"
+    },
+    {
+      "iso_639_3": "ltz",
+      "name_ru": "Люксембургский",
+      "name_en": "Luxembourgish",
+      "family": "Индоевропейская",
+      "branch": "Германская",
+      "group": "Западногерманская",
+      "app_code": "ltz"
+    },
+    {
+      "iso_639_3": "swe",
+      "name_ru": "Шведский",
+      "name_en": "Swedish",
+      "family": "Индоевропейская",
+      "branch": "Германская",
+      "group": "Северогерманская",
+      "app_code": "swe"
+    },
+    {
+      "iso_639_3": "dan",
+      "name_ru": "Датский",
+      "name_en": "Danish",
+      "family": "Индоевропейская",
+      "branch": "Германская",
+      "group": "Северогерманская",
+      "app_code": "dan"
+    },
+    {
+      "iso_639_3": "nor",
+      "name_ru": "Норвежский",
+      "name_en": "Norwegian",
+      "family": "Индоевропейская",
+      "branch": "Германская",
+      "group": "Северогерманская",
+      "app_code": "nor"
+    },
+    {
+      "iso_639_3": "isl",
+      "name_ru": "Исландский",
+      "name_en": "Icelandic",
+      "family": "Индоевропейская",
+      "branch": "Германская",
+      "group": "Северогерманская",
+      "app_code": "isl"
+    },
+    {
+      "iso_639_3": "fao",
+      "name_ru": "Фарерский",
+      "name_en": "Faroese",
+      "family": "Индоевропейская",
+      "branch": "Германская",
+      "group": "Северогерманская",
+      "app_code": "fao"
+    },
+    {
+      "iso_639_3": "got",
+      "name_ru": "Готский",
+      "name_en": "Gothic",
+      "family": "Индоевропейская",
+      "branch": "Германская",
+      "group": "Восточногерманская",
+      "app_code": "got"
+    },
+    {
+      "iso_639_3": "fra",
+      "name_ru": "Французский",
+      "name_en": "French",
+      "family": "Индоевропейская",
+      "branch": "Романская",
+      "group": "Западнороманская",
+      "app_code": "fra"
+    },
+    {
+      "iso_639_3": "spa",
+      "name_ru": "Испанский",
+      "name_en": "Spanish",
+      "family": "Индоевропейская",
+      "branch": "Романская",
+      "group": "Западнороманская",
+      "app_code": "spa"
+    },
+    {
+      "iso_639_3": "por",
+      "name_ru": "Португальский",
+      "name_en": "Portuguese",
+      "family": "Индоевропейская",
+      "branch": "Романская",
+      "group": "Западнороманская",
+      "app_code": "por"
+    },
+    {
+      "iso_639_3": "cat",
+      "name_ru": "Каталанский",
+      "name_en": "Catalan",
+      "family": "Индоевропейская",
+      "branch": "Романская",
+      "group": "Западнороманская",
+      "app_code": "cat"
+    },
+    {
+      "iso_639_3": "oci",
+      "name_ru": "Окситанский",
+      "name_en": "Occitan",
+      "family": "Индоевропейская",
+      "branch": "Романская",
+      "group": "Западнороманская",
+      "app_code": "oci"
+    },
+    {
+      "iso_639_3": "glg",
+      "name_ru": "Галисийский",
+      "name_en": "Galician",
+      "family": "Индоевропейская",
+      "branch": "Романская",
+      "group": "Западнороманская",
+      "app_code": "glg"
+    },
+    {
+      "iso_639_3": "ita",
+      "name_ru": "Итальянский",
+      "name_en": "Italian",
+      "family": "Индоевропейская",
+      "branch": "Романская",
+      "group": "Итало-романская",
+      "app_code": "ita"
+    },
+    {
+      "iso_639_3": "srd",
+      "name_ru": "Сардинский",
+      "name_en": "Sardinian",
+      "family": "Индоевропейская",
+      "branch": "Романская",
+      "group": "Итало-романская",
+      "app_code": "srd"
+    },
+    {
+      "iso_639_3": "ron",
+      "name_ru": "Румынский",
+      "name_en": "Romanian",
+      "family": "Индоевропейская",
+      "branch": "Романская",
+      "group": "Восточнороманская",
+      "app_code": "ron"
+    },
+    {
+      "iso_639_3": "lat",
+      "name_ru": "Латинский",
+      "name_en": "Latin",
+      "family": "Индоевропейская",
+      "branch": "Романская",
+      "group": "Италийская (предок)",
+      "app_code": "lat"
+    },
+    {
+      "iso_639_3": "rus",
+      "name_ru": "Русский",
+      "name_en": "Russian",
+      "family": "Индоевропейская",
+      "branch": "Славянская",
+      "group": "Восточнославянская",
+      "app_code": "rus",
+      "country_code": "RU",
+      "native": "Русский",
+      "name_tg": "Русӣ (ёрирасон)",
+      "name_fa": "روسی (کمکی)",
+      "course_order": 6,
+      "bridge": true
+    },
+    {
+      "iso_639_3": "ukr",
+      "name_ru": "Украинский",
+      "name_en": "Ukrainian",
+      "family": "Индоевропейская",
+      "branch": "Славянская",
+      "group": "Восточнославянская",
+      "app_code": "ukr"
+    },
+    {
+      "iso_639_3": "bel",
+      "name_ru": "Белорусский",
+      "name_en": "Belarusian",
+      "family": "Индоевропейская",
+      "branch": "Славянская",
+      "group": "Восточнославянская",
+      "app_code": "bel"
+    },
+    {
+      "iso_639_3": "pol",
+      "name_ru": "Польский",
+      "name_en": "Polish",
+      "family": "Индоевропейская",
+      "branch": "Славянская",
+      "group": "Западнославянская",
+      "app_code": "pol"
+    },
+    {
+      "iso_639_3": "ces",
+      "name_ru": "Чешский",
+      "name_en": "Czech",
+      "family": "Индоевропейская",
+      "branch": "Славянская",
+      "group": "Западнославянская",
+      "app_code": "ces"
+    },
+    {
+      "iso_639_3": "slk",
+      "name_ru": "Словацкий",
+      "name_en": "Slovak",
+      "family": "Индоевропейская",
+      "branch": "Славянская",
+      "group": "Западнославянская",
+      "app_code": "slk"
+    },
+    {
+      "iso_639_3": "bul",
+      "name_ru": "Болгарский",
+      "name_en": "Bulgarian",
+      "family": "Индоевропейская",
+      "branch": "Славянская",
+      "group": "Южнославянская",
+      "app_code": "bul"
+    },
+    {
+      "iso_639_3": "srp",
+      "name_ru": "Сербский",
+      "name_en": "Serbian",
+      "family": "Индоевропейская",
+      "branch": "Славянская",
+      "group": "Южнославянская",
+      "app_code": "srp"
+    },
+    {
+      "iso_639_3": "hrv",
+      "name_ru": "Хорватский",
+      "name_en": "Croatian",
+      "family": "Индоевропейская",
+      "branch": "Славянская",
+      "group": "Южнославянская",
+      "app_code": "hrv"
+    },
+    {
+      "iso_639_3": "slv",
+      "name_ru": "Словенский",
+      "name_en": "Slovene",
+      "family": "Индоевропейская",
+      "branch": "Славянская",
+      "group": "Южнославянская",
+      "app_code": "slv"
+    },
+    {
+      "iso_639_3": "mkd",
+      "name_ru": "Македонский",
+      "name_en": "Macedonian",
+      "family": "Индоевропейская",
+      "branch": "Славянская",
+      "group": "Южнославянская",
+      "app_code": "mkd"
+    },
+    {
+      "iso_639_3": "lit",
+      "name_ru": "Литовский",
+      "name_en": "Lithuanian",
+      "family": "Индоевропейская",
+      "branch": "Балтийская",
+      "group": "Балтийская",
+      "app_code": "lit"
+    },
+    {
+      "iso_639_3": "lav",
+      "name_ru": "Латышский",
+      "name_en": "Latvian",
+      "family": "Индоевропейская",
+      "branch": "Балтийская",
+      "group": "Балтийская",
+      "app_code": "lav"
+    },
+    {
+      "iso_639_3": "gle",
+      "name_ru": "Ирландский",
+      "name_en": "Irish",
+      "family": "Индоевропейская",
+      "branch": "Кельтская",
+      "group": "Кельтская",
+      "app_code": "gle"
+    },
+    {
+      "iso_639_3": "cym",
+      "name_ru": "Валлийский",
+      "name_en": "Welsh",
+      "family": "Индоевропейская",
+      "branch": "Кельтская",
+      "group": "Кельтская",
+      "app_code": "cym"
+    },
+    {
+      "iso_639_3": "gla",
+      "name_ru": "Шотландский гэльский",
+      "name_en": "Scottish Gaelic",
+      "family": "Индоевропейская",
+      "branch": "Кельтская",
+      "group": "Кельтская",
+      "app_code": "gla"
+    },
+    {
+      "iso_639_3": "bre",
+      "name_ru": "Бретонский",
+      "name_en": "Breton",
+      "family": "Индоевропейская",
+      "branch": "Кельтская",
+      "group": "Кельтская",
+      "app_code": "bre"
+    },
+    {
+      "iso_639_3": "ell",
+      "name_ru": "Греческий",
+      "name_en": "Greek",
+      "family": "Индоевропейская",
+      "branch": "Эллинская",
+      "group": "Греческая",
+      "app_code": "ell"
+    },
+    {
+      "iso_639_3": "sqi",
+      "name_ru": "Албанский",
+      "name_en": "Albanian",
+      "family": "Индоевропейская",
+      "branch": "Албанская",
+      "group": "Албанская",
+      "app_code": "sqi"
+    },
+    {
+      "iso_639_3": "hye",
+      "name_ru": "Армянский",
+      "name_en": "Armenian",
+      "family": "Индоевропейская",
+      "branch": "Армянская",
+      "group": "Армянская",
+      "app_code": "hye"
+    },
+    {
+      "iso_639_3": "hin",
+      "name_ru": "Хинди",
+      "name_en": "Hindi",
+      "family": "Индоевропейская",
+      "branch": "Индоарийская",
+      "group": "Индоарийская",
+      "app_code": "hin"
+    },
+    {
+      "iso_639_3": "urd",
+      "name_ru": "Урду",
+      "name_en": "Urdu",
+      "family": "Индоевропейская",
+      "branch": "Индоарийская",
+      "group": "Индоарийская",
+      "app_code": "urd"
+    },
+    {
+      "iso_639_3": "ben",
+      "name_ru": "Бенгальский",
+      "name_en": "Bengali",
+      "family": "Индоевропейская",
+      "branch": "Индоарийская",
+      "group": "Индоарийская",
+      "app_code": "ben"
+    },
+    {
+      "iso_639_3": "pan",
+      "name_ru": "Панджаби",
+      "name_en": "Punjabi",
+      "family": "Индоевропейская",
+      "branch": "Индоарийская",
+      "group": "Индоарийская",
+      "app_code": "pan"
+    },
+    {
+      "iso_639_3": "mar",
+      "name_ru": "Маратхи",
+      "name_en": "Marathi",
+      "family": "Индоевропейская",
+      "branch": "Индоарийская",
+      "group": "Индоарийская",
+      "app_code": "mar"
+    },
+    {
+      "iso_639_3": "guj",
+      "name_ru": "Гуджарати",
+      "name_en": "Gujarati",
+      "family": "Индоевропейская",
+      "branch": "Индоарийская",
+      "group": "Индоарийская",
+      "app_code": "guj"
+    },
+    {
+      "iso_639_3": "nep",
+      "name_ru": "Непальский",
+      "name_en": "Nepali",
+      "family": "Индоевропейская",
+      "branch": "Индоарийская",
+      "group": "Индоарийская",
+      "app_code": "nep"
+    },
+    {
+      "iso_639_3": "sin",
+      "name_ru": "Сингальский",
+      "name_en": "Sinhala",
+      "family": "Индоевропейская",
+      "branch": "Индоарийская",
+      "group": "Индоарийская",
+      "app_code": "sin"
+    },
+    {
+      "iso_639_3": "san",
+      "name_ru": "Санскрит",
+      "name_en": "Sanskrit",
+      "family": "Индоевропейская",
+      "branch": "Индоарийская",
+      "group": "Индоарийская",
+      "app_code": "san"
+    },
+    {
+      "iso_639_3": "pes",
+      "name_ru": "Персидский (фарси)",
+      "name_en": "Persian (Farsi)",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Юго-западная (персидская)",
+      "app_code": "pes",
+      "aliases": [
+        "fas",
+        "fa"
+      ],
+      "country_code": "IR",
+      "native": "فارسی",
+      "name_tg": "Форсӣ",
+      "name_fa": "فارسی",
+      "course_order": 3,
+      "course_available": true
+    },
+    {
+      "iso_639_3": "prs",
+      "name_ru": "Дари",
+      "name_en": "Dari",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Юго-западная (персидская)",
+      "app_code": "prs"
+    },
+    {
+      "iso_639_3": "tgk",
+      "name_ru": "Таджикский",
+      "name_en": "Tajik",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Юго-западная (персидская)",
+      "app_code": "tj",
+      "aliases": [
+        "tg"
+      ],
+      "country_code": "TJ",
+      "native": "Тоҷикӣ",
+      "name_tg": "Тоҷикӣ",
+      "name_fa": "تاجیکی",
+      "course_order": 2,
+      "course_available": true
+    },
+    {
+      "iso_639_3": "bhh",
+      "name_ru": "Бухарский (бухори)",
+      "name_en": "Bukhori (Judeo-Tajik)",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Юго-западная (персидская)",
+      "app_code": "bhh"
+    },
+    {
+      "iso_639_3": "jpr",
+      "name_ru": "Иудео-персидский",
+      "name_en": "Judeo-Persian",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Юго-западная (персидская)",
+      "app_code": "jpr"
+    },
+    {
+      "iso_639_3": "haz",
+      "name_ru": "Хазарейский",
+      "name_en": "Hazaragi",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Юго-западная (персидская)",
+      "app_code": "haz"
+    },
+    {
+      "iso_639_3": "aiq",
+      "name_ru": "Аймакский",
+      "name_en": "Aimaq",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Юго-западная (персидская)",
+      "app_code": "aiq"
+    },
+    {
+      "iso_639_3": "lrc",
+      "name_ru": "Северный лурский",
+      "name_en": "Northern Luri",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Юго-западная (персидская)",
+      "app_code": "lrc"
+    },
+    {
+      "iso_639_3": "luz",
+      "name_ru": "Южный лурский",
+      "name_en": "Southern Luri",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Юго-западная (персидская)",
+      "app_code": "luz"
+    },
+    {
+      "iso_639_3": "bqi",
+      "name_ru": "Бахтиарский",
+      "name_en": "Bakhtiari",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Юго-западная (персидская)",
+      "app_code": "bqi"
+    },
+    {
+      "iso_639_3": "lrl",
+      "name_ru": "Ларский",
+      "name_en": "Lari",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Юго-западная (персидская)",
+      "app_code": "lrl"
+    },
+    {
+      "iso_639_3": "zum",
+      "name_ru": "Кумзари",
+      "name_en": "Kumzari",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Юго-западная (персидская)",
+      "app_code": "zum"
+    },
+    {
+      "iso_639_3": "bsg",
+      "name_ru": "Башкардский",
+      "name_en": "Bashkardi",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Юго-западная (персидская)",
+      "app_code": "bsg"
+    },
+    {
+      "iso_639_3": "ttt",
+      "name_ru": "Кавказский тат",
+      "name_en": "Caucasian Tat",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Юго-западная (персидская)",
+      "app_code": "ttt"
+    },
+    {
+      "iso_639_3": "jdt",
+      "name_ru": "Иудео-тат (горско-еврейский)",
+      "name_en": "Judeo-Tat",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Юго-западная (персидская)",
+      "app_code": "jdt"
+    },
+    {
+      "iso_639_3": "kmr",
+      "name_ru": "Курманджи",
+      "name_en": "Kurmanji",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Северо-западная: курдская",
+      "app_code": "kmr"
+    },
+    {
+      "iso_639_3": "ckb",
+      "name_ru": "Сорани",
+      "name_en": "Sorani",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Северо-западная: курдская",
+      "app_code": "ckb"
+    },
+    {
+      "iso_639_3": "sdh",
+      "name_ru": "Южнокурдский",
+      "name_en": "Southern Kurdish",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Северо-западная: курдская",
+      "app_code": "sdh"
+    },
+    {
+      "iso_639_3": "lki",
+      "name_ru": "Лакский",
+      "name_en": "Laki",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Северо-западная: курдская",
+      "app_code": "lki"
+    },
+    {
+      "iso_639_3": "zza",
+      "name_ru": "Заза (зазаки)",
+      "name_en": "Zazaki",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Северо-западная: зазаки-горани",
+      "app_code": "zza"
+    },
+    {
+      "iso_639_3": "hac",
+      "name_ru": "Горани",
+      "name_en": "Gorani",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Северо-западная: зазаки-горани",
+      "app_code": "hac"
+    },
+    {
+      "iso_639_3": "tly",
+      "name_ru": "Талышский",
+      "name_en": "Talysh",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Северо-западная: прикаспийская",
+      "app_code": "tly"
+    },
+    {
+      "iso_639_3": "glk",
+      "name_ru": "Гилянский",
+      "name_en": "Gilaki",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Северо-западная: прикаспийская",
+      "app_code": "glk"
+    },
+    {
+      "iso_639_3": "mzn",
+      "name_ru": "Мазендеранский",
+      "name_en": "Mazanderani",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Северо-западная: прикаспийская",
+      "app_code": "mzn"
+    },
+    {
+      "iso_639_3": "smy",
+      "name_ru": "Семнанский",
+      "name_en": "Semnani",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Северо-западная: прикаспийская",
+      "app_code": "smy"
+    },
+    {
+      "iso_639_3": "sgr",
+      "name_ru": "Сангисари",
+      "name_en": "Sangisari",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Северо-западная: прикаспийская",
+      "app_code": "sgr"
+    },
+    {
+      "iso_639_3": "tks",
+      "name_ru": "Тати (южный)",
+      "name_en": "Southern Tati",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Северо-западная: прикаспийская",
+      "app_code": "tks"
+    },
+    {
+      "iso_639_3": "bgn",
+      "name_ru": "Белуджский западный",
+      "name_en": "Western Balochi",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Северо-западная: белуджская",
+      "app_code": "bgn"
+    },
+    {
+      "iso_639_3": "bcc",
+      "name_ru": "Белуджский южный",
+      "name_en": "Southern Balochi",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Северо-западная: белуджская",
+      "app_code": "bcc"
+    },
+    {
+      "iso_639_3": "bgp",
+      "name_ru": "Белуджский восточный",
+      "name_en": "Eastern Balochi",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Северо-западная: белуджская",
+      "app_code": "bgp"
+    },
+    {
+      "iso_639_3": "oss",
+      "name_ru": "Осетинский",
+      "name_en": "Ossetian",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Восточная: осетино-ягнобская",
+      "app_code": "oss"
+    },
+    {
+      "iso_639_3": "yai",
+      "name_ru": "Ягнобский",
+      "name_en": "Yaghnobi",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Восточная: осетино-ягнобская",
+      "app_code": "yai",
+      "country_code": "TJ",
+      "native": "Яғнобӣ",
+      "name_tg": "Яғнобӣ",
+      "name_fa": "یغنابی",
+      "course_order": 5,
+      "course_available": true
+    },
+    {
+      "iso_639_3": "sgh",
+      "name_ru": "Шугнанский",
+      "name_en": "Shughni",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Восточная: памирская",
+      "app_code": "sgh",
+      "country_code": "TJ",
+      "native": "Хуғнӯн зив",
+      "name_tg": "Шуғнонӣ",
+      "name_fa": "شغنانی",
+      "course_order": 1,
+      "course_available": true
+    },
+    {
+      "iso_639_3": "wbl",
+      "name_ru": "Ваханский",
+      "name_en": "Wakhi",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Восточная: памирская",
+      "app_code": "wbl",
+      "country_code": "TJ",
+      "native": "Х̌иквор",
+      "name_tg": "Вахонӣ",
+      "name_fa": "وخی",
+      "course_order": 4,
+      "course_available": true
+    },
+    {
+      "iso_639_3": "yah",
+      "name_ru": "Язгулямский",
+      "name_en": "Yazgulyami",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Восточная: памирская",
+      "app_code": "yah"
+    },
+    {
+      "iso_639_3": "isk",
+      "name_ru": "Ишкашимский",
+      "name_en": "Ishkashimi",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Восточная: памирская",
+      "app_code": "isk"
+    },
+    {
+      "iso_639_3": "srh",
+      "name_ru": "Сарыкольский",
+      "name_en": "Sarikoli",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Восточная: памирская",
+      "app_code": "srh"
+    },
+    {
+      "iso_639_3": "mnj",
+      "name_ru": "Мунджанский",
+      "name_en": "Munji",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Восточная: памирская",
+      "app_code": "mnj"
+    },
+    {
+      "iso_639_3": "ydg",
+      "name_ru": "Идга",
+      "name_en": "Yidgha",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Восточная: памирская",
+      "app_code": "ydg"
+    },
+    {
+      "iso_639_3": "pbt",
+      "name_ru": "Пушту южный (кандагарский)",
+      "name_en": "Southern Pashto",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Восточная: пуштунская",
+      "app_code": "pbt"
+    },
+    {
+      "iso_639_3": "pbu",
+      "name_ru": "Пушту северный (пешаварский)",
+      "name_en": "Northern Pashto",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Восточная: пуштунская",
+      "app_code": "pbu"
+    },
+    {
+      "iso_639_3": "pst",
+      "name_ru": "Пушту центральный",
+      "name_en": "Central Pashto",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Восточная: пуштунская",
+      "app_code": "pst"
+    },
+    {
+      "iso_639_3": "oru",
+      "name_ru": "Ормури",
+      "name_en": "Ormuri",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Восточная: ормури-парачи",
+      "app_code": "oru"
+    },
+    {
+      "iso_639_3": "prc",
+      "name_ru": "Парачи",
+      "name_en": "Parachi",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Восточная: ормури-парачи",
+      "app_code": "prc"
+    },
+    {
+      "iso_639_3": "ave",
+      "name_ru": "Авестийский",
+      "name_en": "Avestan",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Древние и средние (мёртвые)",
+      "app_code": "ave"
+    },
+    {
+      "iso_639_3": "peo",
+      "name_ru": "Древнеперсидский",
+      "name_en": "Old Persian",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Древние и средние (мёртвые)",
+      "app_code": "peo"
+    },
+    {
+      "iso_639_3": "xme",
+      "name_ru": "Мидийский",
+      "name_en": "Median",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Древние и средние (мёртвые)",
+      "app_code": "xme"
+    },
+    {
+      "iso_639_3": "pal",
+      "name_ru": "Среднеперсидский (пехлеви)",
+      "name_en": "Middle Persian",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Древние и средние (мёртвые)",
+      "app_code": "pal"
+    },
+    {
+      "iso_639_3": "xpr",
+      "name_ru": "Парфянский",
+      "name_en": "Parthian",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Древние и средние (мёртвые)",
+      "app_code": "xpr"
+    },
+    {
+      "iso_639_3": "sog",
+      "name_ru": "Согдийский",
+      "name_en": "Sogdian",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Древние и средние (мёртвые)",
+      "app_code": "sog"
+    },
+    {
+      "iso_639_3": "xco",
+      "name_ru": "Хорезмийский",
+      "name_en": "Khwarezmian",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Древние и средние (мёртвые)",
+      "app_code": "xco"
+    },
+    {
+      "iso_639_3": "xbc",
+      "name_ru": "Бактрийский",
+      "name_en": "Bactrian",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Древние и средние (мёртвые)",
+      "app_code": "xbc"
+    },
+    {
+      "iso_639_3": "kho",
+      "name_ru": "Хотаносакский",
+      "name_en": "Khotanese",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Древние и средние (мёртвые)",
+      "app_code": "kho"
+    },
+    {
+      "iso_639_3": "xsc",
+      "name_ru": "Скифский",
+      "name_en": "Scythian",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Древние и средние (мёртвые)",
+      "app_code": "xsc"
+    },
+    {
+      "iso_639_3": "xln",
+      "name_ru": "Аланский",
+      "name_en": "Alanic",
+      "family": "Индоевропейская",
+      "branch": "Иранская",
+      "group": "Древние и средние (мёртвые)",
+      "app_code": "xln"
+    },
+    {
+      "iso_639_3": "fin",
+      "name_ru": "Финский",
+      "name_en": "Finnish",
+      "family": "Уральская",
+      "branch": "Финно-угорская",
+      "group": "Прибалтийско-финская",
+      "app_code": "fin"
+    },
+    {
+      "iso_639_3": "est",
+      "name_ru": "Эстонский",
+      "name_en": "Estonian",
+      "family": "Уральская",
+      "branch": "Финно-угорская",
+      "group": "Прибалтийско-финская",
+      "app_code": "est"
+    },
+    {
+      "iso_639_3": "krl",
+      "name_ru": "Карельский",
+      "name_en": "Karelian",
+      "family": "Уральская",
+      "branch": "Финно-угорская",
+      "group": "Прибалтийско-финская",
+      "app_code": "krl"
+    },
+    {
+      "iso_639_3": "hun",
+      "name_ru": "Венгерский",
+      "name_en": "Hungarian",
+      "family": "Уральская",
+      "branch": "Финно-угорская",
+      "group": "Угорская",
+      "app_code": "hun"
+    },
+    {
+      "iso_639_3": "sme",
+      "name_ru": "Северносаамский",
+      "name_en": "Northern Sami",
+      "family": "Уральская",
+      "branch": "Финно-угорская",
+      "group": "Саамская",
+      "app_code": "sme"
+    },
+    {
+      "iso_639_3": "udm",
+      "name_ru": "Удмуртский",
+      "name_en": "Udmurt",
+      "family": "Уральская",
+      "branch": "Финно-угорская",
+      "group": "Пермская",
+      "app_code": "udm"
+    },
+    {
+      "iso_639_3": "kom",
+      "name_ru": "Коми",
+      "name_en": "Komi",
+      "family": "Уральская",
+      "branch": "Финно-угорская",
+      "group": "Пермская",
+      "app_code": "kom"
+    },
+    {
+      "iso_639_3": "mhr",
+      "name_ru": "Марийский",
+      "name_en": "Mari",
+      "family": "Уральская",
+      "branch": "Финно-угорская",
+      "group": "Волжская",
+      "app_code": "mhr"
+    },
+    {
+      "iso_639_3": "myv",
+      "name_ru": "Эрзянский",
+      "name_en": "Erzya",
+      "family": "Уральская",
+      "branch": "Финно-угорская",
+      "group": "Волжская",
+      "app_code": "myv"
+    },
+    {
+      "iso_639_3": "yrk",
+      "name_ru": "Ненецкий",
+      "name_en": "Nenets",
+      "family": "Уральская",
+      "branch": "Самодийская",
+      "group": "Самодийская",
+      "app_code": "yrk"
+    },
+    {
+      "iso_639_3": "tur",
+      "name_ru": "Турецкий",
+      "name_en": "Turkish",
+      "family": "Тюркская",
+      "branch": "Тюркская",
+      "group": "Огузская",
+      "app_code": "tur"
+    },
+    {
+      "iso_639_3": "aze",
+      "name_ru": "Азербайджанский",
+      "name_en": "Azerbaijani",
+      "family": "Тюркская",
+      "branch": "Тюркская",
+      "group": "Огузская",
+      "app_code": "aze"
+    },
+    {
+      "iso_639_3": "tuk",
+      "name_ru": "Туркменский",
+      "name_en": "Turkmen",
+      "family": "Тюркская",
+      "branch": "Тюркская",
+      "group": "Огузская",
+      "app_code": "tuk"
+    },
+    {
+      "iso_639_3": "kaz",
+      "name_ru": "Казахский",
+      "name_en": "Kazakh",
+      "family": "Тюркская",
+      "branch": "Тюркская",
+      "group": "Кыпчакская",
+      "app_code": "kaz"
+    },
+    {
+      "iso_639_3": "kir",
+      "name_ru": "Киргизский",
+      "name_en": "Kyrgyz",
+      "family": "Тюркская",
+      "branch": "Тюркская",
+      "group": "Кыпчакская",
+      "app_code": "kir"
+    },
+    {
+      "iso_639_3": "tat",
+      "name_ru": "Татарский",
+      "name_en": "Tatar",
+      "family": "Тюркская",
+      "branch": "Тюркская",
+      "group": "Кыпчакская",
+      "app_code": "tat"
+    },
+    {
+      "iso_639_3": "bak",
+      "name_ru": "Башкирский",
+      "name_en": "Bashkir",
+      "family": "Тюркская",
+      "branch": "Тюркская",
+      "group": "Кыпчакская",
+      "app_code": "bak"
+    },
+    {
+      "iso_639_3": "uzb",
+      "name_ru": "Узбекский",
+      "name_en": "Uzbek",
+      "family": "Тюркская",
+      "branch": "Тюркская",
+      "group": "Карлукская",
+      "app_code": "uzb"
+    },
+    {
+      "iso_639_3": "uig",
+      "name_ru": "Уйгурский",
+      "name_en": "Uyghur",
+      "family": "Тюркская",
+      "branch": "Тюркская",
+      "group": "Карлукская",
+      "app_code": "uig"
+    },
+    {
+      "iso_639_3": "sah",
+      "name_ru": "Якутский",
+      "name_en": "Yakut",
+      "family": "Тюркская",
+      "branch": "Тюркская",
+      "group": "Сибирская",
+      "app_code": "sah"
+    },
+    {
+      "iso_639_3": "tyv",
+      "name_ru": "Тувинский",
+      "name_en": "Tuvan",
+      "family": "Тюркская",
+      "branch": "Тюркская",
+      "group": "Сибирская",
+      "app_code": "tyv"
+    },
+    {
+      "iso_639_3": "chv",
+      "name_ru": "Чувашский",
+      "name_en": "Chuvash",
+      "family": "Тюркская",
+      "branch": "Тюркская",
+      "group": "Огурская",
+      "app_code": "chv"
+    },
+    {
+      "iso_639_3": "khk",
+      "name_ru": "Монгольский",
+      "name_en": "Mongolian",
+      "family": "Монгольская",
+      "branch": "Монгольская",
+      "group": "Монгольская",
+      "app_code": "khk"
+    },
+    {
+      "iso_639_3": "xal",
+      "name_ru": "Калмыцкий",
+      "name_en": "Kalmyk",
+      "family": "Монгольская",
+      "branch": "Монгольская",
+      "group": "Монгольская",
+      "app_code": "xal"
+    },
+    {
+      "iso_639_3": "bua",
+      "name_ru": "Бурятский",
+      "name_en": "Buryat",
+      "family": "Монгольская",
+      "branch": "Монгольская",
+      "group": "Монгольская",
+      "app_code": "bua"
+    },
+    {
+      "iso_639_3": "evn",
+      "name_ru": "Эвенкийский",
+      "name_en": "Evenki",
+      "family": "Тунгусо-маньчжурская",
+      "branch": "Тунгусо-маньчжурская",
+      "group": "Тунгусская",
+      "app_code": "evn"
+    },
+    {
+      "iso_639_3": "mnc",
+      "name_ru": "Маньчжурский",
+      "name_en": "Manchu",
+      "family": "Тунгусо-маньчжурская",
+      "branch": "Тунгусо-маньчжурская",
+      "group": "Тунгусская",
+      "app_code": "mnc"
+    },
+    {
+      "iso_639_3": "kor",
+      "name_ru": "Корейский",
+      "name_en": "Korean",
+      "family": "Корейская",
+      "branch": "Корейская",
+      "group": "Корейская",
+      "app_code": "kor"
+    },
+    {
+      "iso_639_3": "jpn",
+      "name_ru": "Японский",
+      "name_en": "Japanese",
+      "family": "Японская",
+      "branch": "Японская",
+      "group": "Японская",
+      "app_code": "jpn"
+    },
+    {
+      "iso_639_3": "ryu",
+      "name_ru": "Рюкюсский (окинавский)",
+      "name_en": "Okinawan",
+      "family": "Японская",
+      "branch": "Японская",
+      "group": "Японская",
+      "app_code": "ryu"
+    },
+    {
+      "iso_639_3": "cmn",
+      "name_ru": "Мандаринский",
+      "name_en": "Mandarin",
+      "family": "Сино-тибетская",
+      "branch": "Китайская",
+      "group": "Китайские языки",
+      "app_code": "cmn"
+    },
+    {
+      "iso_639_3": "wuu",
+      "name_ru": "У",
+      "name_en": "Wu",
+      "family": "Сино-тибетская",
+      "branch": "Китайская",
+      "group": "Китайские языки",
+      "app_code": "wuu"
+    },
+    {
+      "iso_639_3": "yue",
+      "name_ru": "Юэ (кантонский)",
+      "name_en": "Yue",
+      "family": "Сино-тибетская",
+      "branch": "Китайская",
+      "group": "Китайские языки",
+      "app_code": "yue"
+    },
+    {
+      "iso_639_3": "nan",
+      "name_ru": "Южноминьский",
+      "name_en": "Min Nan",
+      "family": "Сино-тибетская",
+      "branch": "Китайская",
+      "group": "Китайские языки",
+      "app_code": "nan"
+    },
+    {
+      "iso_639_3": "hak",
+      "name_ru": "Хакка",
+      "name_en": "Hakka",
+      "family": "Сино-тибетская",
+      "branch": "Китайская",
+      "group": "Китайские языки",
+      "app_code": "hak"
+    },
+    {
+      "iso_639_3": "bod",
+      "name_ru": "Тибетский",
+      "name_en": "Tibetan",
+      "family": "Сино-тибетская",
+      "branch": "Тибето-бирманская",
+      "group": "Тибето-бирманская",
+      "app_code": "bod"
+    },
+    {
+      "iso_639_3": "mya",
+      "name_ru": "Бирманский",
+      "name_en": "Burmese",
+      "family": "Сино-тибетская",
+      "branch": "Тибето-бирманская",
+      "group": "Тибето-бирманская",
+      "app_code": "mya"
+    },
+    {
+      "iso_639_3": "arb",
+      "name_ru": "Арабский",
+      "name_en": "Arabic",
+      "family": "Афразийская",
+      "branch": "Семитская",
+      "group": "Центральносемитская",
+      "app_code": "arb"
+    },
+    {
+      "iso_639_3": "heb",
+      "name_ru": "Иврит",
+      "name_en": "Hebrew",
+      "family": "Афразийская",
+      "branch": "Семитская",
+      "group": "Центральносемитская",
+      "app_code": "heb"
+    },
+    {
+      "iso_639_3": "mlt",
+      "name_ru": "Мальтийский",
+      "name_en": "Maltese",
+      "family": "Афразийская",
+      "branch": "Семитская",
+      "group": "Центральносемитская",
+      "app_code": "mlt"
+    },
+    {
+      "iso_639_3": "amh",
+      "name_ru": "Амхарский",
+      "name_en": "Amharic",
+      "family": "Афразийская",
+      "branch": "Семитская",
+      "group": "Эфиосемитская",
+      "app_code": "amh"
+    },
+    {
+      "iso_639_3": "tir",
+      "name_ru": "Тигринья",
+      "name_en": "Tigrinya",
+      "family": "Афразийская",
+      "branch": "Семитская",
+      "group": "Эфиосемитская",
+      "app_code": "tir"
+    },
+    {
+      "iso_639_3": "tzm",
+      "name_ru": "Тамазигхт",
+      "name_en": "Tamazight",
+      "family": "Афразийская",
+      "branch": "Берберская",
+      "group": "Берберская",
+      "app_code": "tzm"
+    },
+    {
+      "iso_639_3": "som",
+      "name_ru": "Сомали",
+      "name_en": "Somali",
+      "family": "Афразийская",
+      "branch": "Кушитская",
+      "group": "Кушитская",
+      "app_code": "som"
+    },
+    {
+      "iso_639_3": "orm",
+      "name_ru": "Оромо",
+      "name_en": "Oromo",
+      "family": "Афразийская",
+      "branch": "Кушитская",
+      "group": "Кушитская",
+      "app_code": "orm"
+    },
+    {
+      "iso_639_3": "hau",
+      "name_ru": "Хауса",
+      "name_en": "Hausa",
+      "family": "Афразийская",
+      "branch": "Чадская",
+      "group": "Чадская",
+      "app_code": "hau"
+    },
+    {
+      "iso_639_3": "cop",
+      "name_ru": "Коптский",
+      "name_en": "Coptic",
+      "family": "Афразийская",
+      "branch": "Египетская",
+      "group": "Египетская",
+      "app_code": "cop"
+    },
+    {
+      "iso_639_3": "swh",
+      "name_ru": "Суахили",
+      "name_en": "Swahili",
+      "family": "Нигер-конголезская",
+      "branch": "Банту",
+      "group": "Банту",
+      "app_code": "swh"
+    },
+    {
+      "iso_639_3": "zul",
+      "name_ru": "Зулу",
+      "name_en": "Zulu",
+      "family": "Нигер-конголезская",
+      "branch": "Банту",
+      "group": "Банту",
+      "app_code": "zul"
+    },
+    {
+      "iso_639_3": "xho",
+      "name_ru": "Коса",
+      "name_en": "Xhosa",
+      "family": "Нигер-конголезская",
+      "branch": "Банту",
+      "group": "Банту",
+      "app_code": "xho"
+    },
+    {
+      "iso_639_3": "sna",
+      "name_ru": "Шона",
+      "name_en": "Shona",
+      "family": "Нигер-конголезская",
+      "branch": "Банту",
+      "group": "Банту",
+      "app_code": "sna"
+    },
+    {
+      "iso_639_3": "lin",
+      "name_ru": "Лингала",
+      "name_en": "Lingala",
+      "family": "Нигер-конголезская",
+      "branch": "Банту",
+      "group": "Банту",
+      "app_code": "lin"
+    },
+    {
+      "iso_639_3": "wol",
+      "name_ru": "Волоф",
+      "name_en": "Wolof",
+      "family": "Нигер-конголезская",
+      "branch": "Атлантическая",
+      "group": "Атлантическая",
+      "app_code": "wol"
+    },
+    {
+      "iso_639_3": "ful",
+      "name_ru": "Фула",
+      "name_en": "Fula",
+      "family": "Нигер-конголезская",
+      "branch": "Атлантическая",
+      "group": "Атлантическая",
+      "app_code": "ful"
+    },
+    {
+      "iso_639_3": "yor",
+      "name_ru": "Йоруба",
+      "name_en": "Yoruba",
+      "family": "Нигер-конголезская",
+      "branch": "Вольта-нигерская",
+      "group": "Вольта-нигерская",
+      "app_code": "yor"
+    },
+    {
+      "iso_639_3": "ibo",
+      "name_ru": "Игбо",
+      "name_en": "Igbo",
+      "family": "Нигер-конголезская",
+      "branch": "Вольта-нигерская",
+      "group": "Вольта-нигерская",
+      "app_code": "ibo"
+    },
+    {
+      "iso_639_3": "twi",
+      "name_ru": "Тви (акан)",
+      "name_en": "Twi",
+      "family": "Нигер-конголезская",
+      "branch": "Кву",
+      "group": "Кву",
+      "app_code": "twi"
+    },
+    {
+      "iso_639_3": "ind",
+      "name_ru": "Индонезийский",
+      "name_en": "Indonesian",
+      "family": "Австронезийская",
+      "branch": "Малайско-полинезийская",
+      "group": "Западная",
+      "app_code": "ind"
+    },
+    {
+      "iso_639_3": "zsm",
+      "name_ru": "Малайский",
+      "name_en": "Malay",
+      "family": "Австронезийская",
+      "branch": "Малайско-полинезийская",
+      "group": "Западная",
+      "app_code": "zsm"
+    },
+    {
+      "iso_639_3": "tgl",
+      "name_ru": "Тагальский (филиппинский)",
+      "name_en": "Tagalog",
+      "family": "Австронезийская",
+      "branch": "Малайско-полинезийская",
+      "group": "Западная",
+      "app_code": "tgl"
+    },
+    {
+      "iso_639_3": "jav",
+      "name_ru": "Яванский",
+      "name_en": "Javanese",
+      "family": "Австронезийская",
+      "branch": "Малайско-полинезийская",
+      "group": "Западная",
+      "app_code": "jav"
+    },
+    {
+      "iso_639_3": "mlg",
+      "name_ru": "Малагасийский",
+      "name_en": "Malagasy",
+      "family": "Австронезийская",
+      "branch": "Малайско-полинезийская",
+      "group": "Западная",
+      "app_code": "mlg"
+    },
+    {
+      "iso_639_3": "mri",
+      "name_ru": "Маори",
+      "name_en": "Maori",
+      "family": "Австронезийская",
+      "branch": "Малайско-полинезийская",
+      "group": "Океанийская",
+      "app_code": "mri"
+    },
+    {
+      "iso_639_3": "haw",
+      "name_ru": "Гавайский",
+      "name_en": "Hawaiian",
+      "family": "Австронезийская",
+      "branch": "Малайско-полинезийская",
+      "group": "Океанийская",
+      "app_code": "haw"
+    },
+    {
+      "iso_639_3": "vie",
+      "name_ru": "Вьетнамский",
+      "name_en": "Vietnamese",
+      "family": "Австроазиатская",
+      "branch": "Монские-кхмерские",
+      "group": "Вьетская",
+      "app_code": "vie"
+    },
+    {
+      "iso_639_3": "khm",
+      "name_ru": "Кхмерский",
+      "name_en": "Khmer",
+      "family": "Австроазиатская",
+      "branch": "Монские-кхмерские",
+      "group": "Кхмерская",
+      "app_code": "khm"
+    },
+    {
+      "iso_639_3": "tha",
+      "name_ru": "Тайский",
+      "name_en": "Thai",
+      "family": "Тай-кадай",
+      "branch": "Тайская",
+      "group": "Тайская",
+      "app_code": "tha"
+    },
+    {
+      "iso_639_3": "lao",
+      "name_ru": "Лаосский",
+      "name_en": "Lao",
+      "family": "Тай-кадай",
+      "branch": "Тайская",
+      "group": "Тайская",
+      "app_code": "lao"
+    },
+    {
+      "iso_639_3": "tam",
+      "name_ru": "Тамильский",
+      "name_en": "Tamil",
+      "family": "Дравидийская",
+      "branch": "Южнодравидийская",
+      "group": "Дравидийская",
+      "app_code": "tam"
+    },
+    {
+      "iso_639_3": "tel",
+      "name_ru": "Телугу",
+      "name_en": "Telugu",
+      "family": "Дравидийская",
+      "branch": "Южнодравидийская",
+      "group": "Дравидийская",
+      "app_code": "tel"
+    },
+    {
+      "iso_639_3": "kan",
+      "name_ru": "Каннада",
+      "name_en": "Kannada",
+      "family": "Дравидийская",
+      "branch": "Южнодравидийская",
+      "group": "Дравидийская",
+      "app_code": "kan"
+    },
+    {
+      "iso_639_3": "mal",
+      "name_ru": "Малаялам",
+      "name_en": "Malayalam",
+      "family": "Дравидийская",
+      "branch": "Южнодравидийская",
+      "group": "Дравидийская",
+      "app_code": "mal"
+    },
+    {
+      "iso_639_3": "kat",
+      "name_ru": "Грузинский",
+      "name_en": "Georgian",
+      "family": "Картвельская",
+      "branch": "Картвельская",
+      "group": "Картвельская",
+      "app_code": "kat"
+    },
+    {
+      "iso_639_3": "xmf",
+      "name_ru": "Мегрельский",
+      "name_en": "Megrelian",
+      "family": "Картвельская",
+      "branch": "Картвельская",
+      "group": "Картвельская",
+      "app_code": "xmf"
+    },
+    {
+      "iso_639_3": "che",
+      "name_ru": "Чеченский",
+      "name_en": "Chechen",
+      "family": "Северокавказская",
+      "branch": "Нахско-дагестанская",
+      "group": "Нахско-дагестанская",
+      "app_code": "che"
+    },
+    {
+      "iso_639_3": "ava",
+      "name_ru": "Аварский",
+      "name_en": "Avar",
+      "family": "Северокавказская",
+      "branch": "Нахско-дагестанская",
+      "group": "Нахско-дагестанская",
+      "app_code": "ava"
+    },
+    {
+      "iso_639_3": "abk",
+      "name_ru": "Абхазский",
+      "name_en": "Abkhaz",
+      "family": "Северокавказская",
+      "branch": "Абхазо-адыгская",
+      "group": "Абхазо-адыгская",
+      "app_code": "abk"
+    },
+    {
+      "iso_639_3": "ady",
+      "name_ru": "Адыгейский",
+      "name_en": "Adyghe",
+      "family": "Северокавказская",
+      "branch": "Абхазо-адыгская",
+      "group": "Абхазо-адыгская",
+      "app_code": "ady"
+    },
+    {
+      "iso_639_3": "iku",
+      "name_ru": "Инуктитут",
+      "name_en": "Inuktitut",
+      "family": "Эскимосско-алеутская",
+      "branch": "Эскимосская",
+      "group": "Эскимосская",
+      "app_code": "iku"
+    },
+    {
+      "iso_639_3": "kal",
+      "name_ru": "Гренландский",
+      "name_en": "Greenlandic",
+      "family": "Эскимосско-алеутская",
+      "branch": "Эскимосская",
+      "group": "Эскимосская",
+      "app_code": "kal"
+    },
+    {
+      "iso_639_3": "nav",
+      "name_ru": "Навахо",
+      "name_en": "Navajo",
+      "family": "На-дене",
+      "branch": "Атабаскская",
+      "group": "Атабаскская",
+      "app_code": "nav"
+    },
+    {
+      "iso_639_3": "nci",
+      "name_ru": "Науатль",
+      "name_en": "Nahuatl",
+      "family": "Юто-ацтекская",
+      "branch": "Ацтекская",
+      "group": "Ацтекская",
+      "app_code": "nci"
+    },
+    {
+      "iso_639_3": "que",
+      "name_ru": "Кечуа",
+      "name_en": "Quechua",
+      "family": "Кечуанская",
+      "branch": "Кечуа",
+      "group": "Кечуа",
+      "app_code": "que"
+    },
+    {
+      "iso_639_3": "grn",
+      "name_ru": "Гуарани",
+      "name_en": "Guarani",
+      "family": "Тупи-гуарани",
+      "branch": "Гуарани",
+      "group": "Гуарани",
+      "app_code": "grn"
+    },
+    {
+      "iso_639_3": "eus",
+      "name_ru": "Баскский",
+      "name_en": "Basque",
+      "family": "Языки-изоляты",
+      "branch": "Изоляты",
+      "group": "Изоляты",
+      "app_code": "eus"
+    },
+    {
+      "iso_639_3": "ain",
+      "name_ru": "Айнский",
+      "name_en": "Ainu",
+      "family": "Языки-изоляты",
+      "branch": "Изоляты",
+      "group": "Изоляты",
+      "app_code": "ain"
+    }
+  ]
+}

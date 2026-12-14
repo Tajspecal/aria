@@ -20,16 +20,6 @@
   `);
   document.querySelectorAll('.aria-logo-img').forEach(img => img.src = ARIA_LOGO_URI);
 
-  // 2. Целевые памирские и иранские языки
-  const LEARN = [
-    { code: 'sgh',  name: 'Xuɣ̌nůnī (Хуғнӯнӣ)', tag: 'Шугнанский', enTag: 'Shughni' },
-    { code: 'yai',  name: 'Yaγnobī (Яғнобӣ)',  tag: 'Ягнобский',   enTag: 'Yaghnobi' },
-    { code: 'tg',   name: 'Тоҷикӣ',            tag: 'Таджикский',  enTag: 'Tajik' },
-    { code: 'fa',   name: 'فارسی',             tag: 'Персидский',  enTag: 'Persian' },
-    { code: 'rush', name: 'Rux̌ōnī (Рухшонӣ)',  tag: 'Рушанский',   enTag: 'Rushani' },
-    { code: 'wbl',  name: 'X̌ikwor (Х̌иквор)',   tag: 'Ваханский',   enTag: 'Wakhi' }
-  ];
-
   // 5. Страны
   const COUNTRIES = [
     ['TJ',    { ru: 'Таджикистан',    en: 'Tajikistan',    tg: 'Тоҷикистон',  fa: 'تاجیکستان' }],
@@ -48,6 +38,9 @@
   const BACK = { login: 'welcome', register: 'welcome', forgot: 'welcome', learn: 'register' };
   const USER_RE = /^[\p{L}\p{N}_]{3,}$/u;
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  let LEARN = [];
+  let catalogLoaded = false;
+  let catalogLoadError = false;
 
   const state = {
     lang: 'ru',
@@ -55,8 +48,8 @@
     flow: 'register', // 'register' или 'login'
     username: '',
     email: '',
-    learn: 'sgh',
-    country: 'TJ'
+    learn: document.querySelector('#learn-lang')?.dataset.selectedLanguage || 'sgh',
+    country: document.querySelector('#learn-lang')?.dataset.selectedCountry || 'TJ'
   };
 
   const $ = s => document.querySelector(s);
@@ -90,8 +83,27 @@
     cs.value = state.country;
 
     const ls = $('#learn-lang');
-    ls.innerHTML = LEARN.map(l => `<option value="${l.code}">${l.name} — ${state.lang === 'en' ? l.enTag : l.tag}</option>`).join('');
-    ls.value = state.learn;
+    if (!catalogLoaded) {
+      ls.innerHTML = `<option value="">${t('languages_loading')}</option>`;
+      ls.disabled = true;
+      $('#learn-next').disabled = true;
+    } else {
+      ls.innerHTML = '';
+      LEARN.forEach(language => {
+        const localizedName = language[`name_${state.lang}`]
+          || language.name_ru
+          || language.name_en;
+        const option = document.createElement('option');
+        option.value = language.app_code;
+        option.textContent = `${language.native} — ${localizedName}`;
+        ls.appendChild(option);
+      });
+      ls.disabled = false;
+      if (!LEARN.some(language => language.app_code === state.learn)) {
+        state.learn = LEARN[0]?.app_code || '';
+      }
+      ls.value = state.learn;
+    }
   }
 
   function setLang(l) {
@@ -100,6 +112,47 @@
     document.documentElement.dir = l === 'fa' ? 'rtl' : 'ltr';
     $$('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
     applyText();
+  }
+
+  async function loadLanguageCatalog() {
+    const select = $('#learn-lang');
+    try {
+      const response = await fetch(select.dataset.catalogUrl, {
+        headers: { Accept: 'application/json' }
+      });
+      if (!response.ok) {
+        throw new Error(`Language catalog request failed: ${response.status}`);
+      }
+
+      const catalog = await response.json();
+      const languages = [];
+      (catalog.families || []).forEach(family => {
+        (family.branches || []).forEach(branch => {
+          (branch.groups || []).forEach(group => {
+            (group.languages || []).forEach(language => {
+              if (language.course_available && !language.bridge) {
+                languages.push(language);
+              }
+            });
+          });
+        });
+      });
+      languages.sort((a, b) => (a.course_order || 999) - (b.course_order || 999));
+      if (!languages.length || languages.some(language => !language.app_code)) {
+        throw new Error('Language catalog contains no selectable courses.');
+      }
+
+      LEARN = languages;
+      catalogLoaded = true;
+      $('#learn-next').disabled = false;
+      applyText();
+    } catch (error) {
+      console.error('Unable to load the language catalog.', error);
+      setErr('learn-err', t('catalog_load_error'));
+      catalogLoadError = true;
+      select.disabled = true;
+      $('#learn-next').disabled = true;
+    }
   }
 
   // Управление 3-шаговым индикатором регистрации
@@ -179,6 +232,9 @@
       ['l-err', 'r-err', 'f-err', 'learn-err'].forEach(id => setErr(id, ''));
       $('#f-ok').hidden = true;
     }
+    if (catalogLoadError && name === 'learn') {
+      setErr('learn-err', t('catalog_load_error'));
+    }
     renderStepper(name);
     if (name !== 'loading') clearInterval(loadTimer);
     if (name === 'loading') runLoading();
@@ -216,7 +272,13 @@
     }
   });
 
+  document.addEventListener('change', e => {
+    if (e.target.matches('#learn-lang')) state.learn = e.target.value;
+    if (e.target.matches('#country')) state.country = e.target.value;
+  });
+
   // Инициализация
   setLang('ru');
   const activeScreen = document.querySelector('.screen.active');
   if (activeScreen) go(activeScreen.dataset.screen, false);
+  loadLanguageCatalog();

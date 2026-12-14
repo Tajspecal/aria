@@ -56,6 +56,8 @@
     .chat-room-avatar {
       width: 36px;
       height: 36px;
+      position: relative;
+      overflow: hidden;
       border-radius: 50%;
       color: #FFF;
       font-size: 14px;
@@ -69,6 +71,13 @@
       border-radius: 12px;
       font-size: 11px;
       letter-spacing: .03em;
+    }
+
+    .channel-post-badge.channel-avatar-with-flag .channel-language-tag {
+      bottom: 1px;
+      left: 1px;
+      padding: 0 2px;
+      font-size: 5px;
     }
 
     .chat-room-avatar.is-group {
@@ -296,6 +305,7 @@
     }
 
     .chat-pill-tab {
+      position: relative;
       height: 36px;
       border-radius: 11px;
       border: 1px solid var(--line);
@@ -309,6 +319,10 @@
       gap: 4px;
       padding: 0 8px;
       transition: background .15s, color .15s, border-color .15s;
+    }
+
+    .chat-pill-tab .unread-badge {
+      background: #E11D48;
     }
 
     .chat-pill-tab.active {
@@ -444,6 +458,9 @@
     }
 
     .group-lang-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       font-size: 9.5px;
       font-weight: 800;
       text-transform: uppercase;
@@ -452,6 +469,14 @@
       background: var(--soft);
       color: #6C78FF;
       flex: none;
+    }
+
+    .group-language-flag {
+      display: block;
+      width: 14px;
+      height: 11px;
+      flex: none;
+      border-radius: 1px;
     }
 
     .verified-tick {
@@ -499,6 +524,10 @@
       font-weight: 800;
       display: inline-grid;
       place-items: center;
+    }
+
+    [data-unread-badge][hidden] {
+      display: none !important;
     }
 
     /* Блок «Кого читать» / Рекомендации + Результаты глобального поиска */
@@ -872,6 +901,8 @@
     .channel-post-badge {
       width: 24px;
       height: 24px;
+      position: relative;
+      overflow: hidden;
       border-radius: 7px;
       color: #FFF;
       font-size: 9.5px;
@@ -1568,6 +1599,8 @@
     .channel-info-avatar {
       width: 78px;
       height: 78px;
+      position: relative;
+      overflow: hidden;
       margin: 0 auto 12px;
       display: grid;
       place-items: center;
@@ -1577,6 +1610,13 @@
       color: #FFF;
       font-size: 24px;
       font-weight: 800;
+    }
+
+    .channel-info-avatar.channel-avatar-with-flag .channel-language-tag {
+      bottom: 6px;
+      left: 6px;
+      padding: 2px 5px;
+      font-size: 10px;
     }
 
     .channel-info-hero h1,

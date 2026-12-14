@@ -143,7 +143,14 @@
     <div class="panel">
       <div class="field">
         <label for="learn-lang" data-i="learn_lang"></label>
-        <select class="input" id="learn-lang" name="language"></select>
+        <select
+          class="input"
+          id="learn-lang"
+          name="language"
+          data-catalog-url="{% static 'users/data/languages.json' %}"
+          data-selected-language="{{ selected_language|default:'sgh' }}"
+          data-selected-country="{{ selected_country|default:'TJ' }}"
+        ></select>
       </div>
       <div class="field">
         <label for="country" data-i="country"></label>

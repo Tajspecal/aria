@@ -42,7 +42,11 @@
       {% for person in social_following %}
       <div class="user-row">
         <a class="user-row-left social-person-link" href="{{ person.profile_url }}">
-          <span class="mini-avatar{% if person.channel_id %} channel-mini-avatar{% endif %}" style="background:{{ person.avatar_style|default:'var(--grad-diag)' }}">{{ person.initial }}</span>
+          {% if person.channel_id %}
+            {% include 'users/partials/channel_avatar.html' with channel=person avatar_class='mini-avatar channel-mini-avatar' %}
+          {% else %}
+            <span class="mini-avatar" style="background:{{ person.avatar_style|default:'var(--grad-diag)' }}">{{ person.initial }}</span>
+          {% endif %}
           <span class="social-user-copy">
             <span class="social-name-line">
               {% if person.country_code and person.country_code != 'NONE' %}<span class="social-country-code">{{ person.country_code }}</span>{% endif %}

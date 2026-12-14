@@ -9,13 +9,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/profile.css' %}?v=5">
-  {% if active_tab == 'chats' %}<link rel="stylesheet" href="{% static 'css/chats.css' %}?v=6">{% endif %}
+  <link rel="stylesheet" href="{% static 'css/profile.css' %}?v=10">
+  {% if active_tab == 'chats' %}<link rel="stylesheet" href="{% static 'css/chats.css' %}?v=11">{% endif %}
 </head>
 <body>
   <div class="toast" id="toast" hidden>{% for message in messages %}{{ message }}{% endfor %}</div>
 
-  <div class="app-shell" data-presence-url="{% url 'presence_ping' %}">
+  <div class="app-shell"
+       data-presence-url="{% url 'presence_ping' %}"
+       data-unread-url="{% url 'chats:unread-counts' %}">
     <!-- КОНТЕКСТНАЯ ВЕРХНЯЯ ПАНЕЛЬ -->
     <header class="topbar">
       <div class="topbar-row">
@@ -79,7 +81,11 @@
           {% else %}
           <div class="chat-header-clickable">
           {% endif %}
-            <div class="chat-room-avatar{% if selected_chat.folder == 'channels' %} is-channel{% elif selected_chat.is_group %} is-group{% endif %}" style="background:{{ selected_chat.gradient }}">{{ selected_chat.initial }}</div>
+            {% if selected_chat.folder == 'channels' %}
+              {% include 'users/partials/channel_avatar.html' with channel=selected_chat avatar_class='chat-room-avatar is-channel' %}
+            {% else %}
+              <div class="chat-room-avatar{% if selected_chat.is_group %} is-group{% endif %}" style="background:{{ selected_chat.gradient }}">{{ selected_chat.initial }}</div>
+            {% endif %}
             <div style="min-width:0">
               <div class="chat-room-title">
                 <span>{{ selected_chat.name }}</span>
@@ -208,6 +214,9 @@
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
             </svg>
+            <span class="unread-badge bnav-unread-badge"
+                  data-unread-badge="total"
+                  {% if not unread_counts.total %}hidden{% endif %}>{{ unread_counts.total }}</span>
           </span>
           <span class="bnav-text">{{ ui.tab_chats }}</span>
         </a>
@@ -225,7 +234,8 @@
   </div>
 
   <script defer src="{% static 'js/presence.js' %}"></script>
+  <script defer src="{% static 'js/unread.js' %}?v=1"></script>
   <script defer src="{% static 'js/profile.js' %}?v=3"></script>
-  {% if active_tab == 'chats' %}<script defer src="{% static 'js/chats.js' %}?v=4"></script>{% endif %}
+  {% if active_tab == 'chats' %}<script defer src="{% static 'js/chats.js' %}?v=6"></script>{% endif %}
 </body>
 </html>

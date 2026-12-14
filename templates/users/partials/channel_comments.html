@@ -2,7 +2,7 @@
   <article class="channel-post-card channel-comments-post">
     <div class="channel-post-head">
       <div class="channel-post-author">
-        <div class="channel-post-badge" style="background:{{ selected_chat.gradient }}">{{ selected_chat.initial }}</div>
+        {% include 'users/partials/channel_avatar.html' with channel=selected_chat avatar_class='channel-post-badge' %}
         <span class="channel-post-author-name">{{ selected_post.sender }}</span>
       </div>
       <div class="channel-post-meta">

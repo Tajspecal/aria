@@ -19,7 +19,9 @@ from users.models import (
     ProfileFollow,
     ProfileNote,
 )
-from users.profile_data import ACTIVE_LANGUAGES, PROFILE_THEMES
+from users.chat_data import get_unread_counts
+from users.language_catalog import SUPPORTED_LANGUAGE_CODES, normalize_language_code
+from users.profile_data import PROFILE_THEMES
 from users.translations import get_ui_text
 
 from .models import (
@@ -343,6 +345,8 @@ def create_group(request):
     name = body.get('name')
     description = body.get('description', '')
     language = body.get('language', 'general')
+    if isinstance(language, str):
+        language = normalize_language_code(language)
     member_ids = body.get('member_ids')
     try:
         theme_index = int(body.get('theme_index', 0))
@@ -359,9 +363,7 @@ def create_group(request):
             {'error': _text(request.user, 'chat_api_error_invalid')},
             status=400,
         )
-    allowed_languages = {
-        item['iso'] for item in ACTIVE_LANGUAGES if not item.get('bridge')
-    } | {'general'}
+    allowed_languages = SUPPORTED_LANGUAGE_CODES | {'general'}
     if (
         not isinstance(language, str)
         or language not in allowed_languages
@@ -662,6 +664,12 @@ def delete_note(request):
     return JsonResponse({'ok': True})
 
 
+@require_GET
+@_api_login_required
+def unread_counts(request):
+    return JsonResponse(get_unread_counts(request.user))
+
+
 @require_http_methods(['POST'])
 @_api_login_required
 def create_channel_post(request, channel_id):
@@ -806,6 +814,7 @@ def channel_subscription_toggle(request, channel_id):
         ChannelSubscription.objects.create(
             user=request.user,
             channel_id=channel_id,
+            last_read_at=timezone.now(),
         )
         subscribed = True
     return JsonResponse({'subscribed': subscribed})

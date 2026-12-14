@@ -6,6 +6,7 @@ from . import views
 app_name = 'chats'
 
 urlpatterns = [
+    path('api/unread/', views.unread_counts, name='unread-counts'),
     path('api/users/', views.search_users, name='search-users'),
     path('api/groups/', views.create_group, name='create-group'),
     path(

@@ -5,7 +5,7 @@
       <article class="channel-post-card">
         <div class="channel-post-head">
           <div class="channel-post-author">
-            <div class="channel-post-badge" style="background:{{ selected_chat.gradient }}">{{ selected_chat.initial }}</div>
+            {% include 'users/partials/channel_avatar.html' with channel=selected_chat avatar_class='channel-post-badge' %}
             <span class="channel-post-author-name">{{ post.sender }}</span>
           </div>
           <div class="channel-post-meta">
@@ -166,7 +166,10 @@
       {% for item in chat_folders %}
       <a class="chat-pill-tab{% if item.key == chat_folder %} active{% endif %}" href="{{ item.url }}" {% if item.key == chat_folder %}aria-current="page"{% endif %}>
         <span>{{ item.label }}</span>
-        {% if item.key == 'requests' and request_count %}<span class="req-dot">{{ request_count }}</span>{% endif %}
+        <span class="unread-badge"
+              data-unread-badge="folder"
+              data-folder="{{ item.key }}"
+              {% if not item.unread_count %}hidden{% endif %}>{{ item.unread_count }}</span>
       </a>
       {% endfor %}
     </nav>
@@ -197,6 +200,7 @@
             </div>
           </div>
           <div class="suggest-actions">
+            {% if chat.unread %}<span class="unread-badge">{{ chat.unread }}</span>{% endif %}
             {% if chat.incoming %}
             <a class="follow-blue-btn" href="{{ chat.detail_url }}">{{ ui.chat_reply_request }}</a>
             {% else %}
@@ -207,14 +211,25 @@
         {% else %}
         <a class="chat-row" href="{{ chat.detail_url }}">
           <div class="chat-avatar-box{% if chat.folder == 'channels' %} is-channel{% elif chat.is_group %} is-group{% endif %}{% if chat.online %} has-story{% endif %}"{% if chat.info_url %} data-chat-profile-url="{{ chat.info_url }}"{% elif chat.profile_url %} data-chat-profile-url="{{ chat.profile_url }}"{% endif %}>
-            <div class="chat-avatar-inner" style="background:{{ chat.gradient }}">{{ chat.initial }}</div>
+            {% if chat.folder == 'channels' %}
+              {% include 'users/partials/channel_avatar.html' with channel=chat avatar_class='chat-avatar-inner' %}
+            {% else %}
+              <div class="chat-avatar-inner" style="background:{{ chat.gradient }}">{{ chat.initial }}</div>
+            {% endif %}
             {% if chat.online and chat.folder != 'channels' %}<span class="chat-online-badge"></span>{% endif %}
           </div>
           <div class="chat-mid">
             <div class="chat-name-row">
               {% if chat.is_group %}<span aria-hidden="true">👥</span>{% endif %}
               <span class="chat-title">{{ chat.name }}</span>
-              {% if chat.group_language and chat.group_language != 'general' %}<span class="group-lang-badge">{{ chat.group_language|upper }}</span>{% endif %}
+              {% if chat.group_language and chat.group_language != 'general' %}
+                <span class="group-lang-badge">
+                  {% if chat.group_country_code %}
+                    {% include 'users/partials/country_flag.html' with country_code=chat.group_country_code flag_class='group-language-flag' %}
+                  {% endif %}
+                  {{ chat.group_language|upper }}
+                </span>
+              {% endif %}
               {% if chat.verified %}<span class="verified-tick" aria-label="{{ ui.chat_verified }}">✓</span>{% endif %}
             </div>
             <div class="chat-preview{% if chat.unread %} unread{% endif %}">{{ chat.last_message }}</div>

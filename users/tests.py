@@ -44,6 +44,18 @@ class AuthenticationTests(TestCase):
         response = self.client.get(reverse('app'))
         self.assertRedirects(response, f"{reverse('login')}?next={reverse('app')}")
 
+    def test_learn_screen_uses_only_courses_in_the_language_catalog(self):
+        user = User.objects.create_user(username='catalog_user', password='simple')
+        self.client.force_login(user)
+
+        response = self.client.get(reverse('learn'))
+
+        self.assertEqual(
+            [code for code, _ in response.context['languages']],
+            ['sgh', 'tj', 'pes', 'wbl', 'yai'],
+        )
+        self.assertContains(response, 'users/data/languages.json')
+
     def test_internal_app_uses_selected_learning_language(self):
         user = User.objects.create_user(username='aria_user', password='simple')
         self.client.force_login(user)
@@ -54,7 +66,7 @@ class AuthenticationTests(TestCase):
 
         response = self.client.get(reverse('app'))
 
-        self.assertEqual(response.context['active_course_iso'], 'fas')
+        self.assertEqual(response.context['active_course_iso'], 'pes')
         self.assertContains(response, 'css/profile.css')
         self.assertContains(response, 'js/profile.js')
 
@@ -93,6 +105,7 @@ class AuthenticationTests(TestCase):
         response = self.client.get(reverse('app'))
         self.assertEqual(response.context['profile'].display_name, 'Aria Learner')
         self.assertEqual(response.context['profile'].daily_goal, 100)
+        self.assertContains(response, 'country-flags.svg#tj')
 
     def test_profile_and_settings_are_rendered_by_django(self):
         user = User.objects.create_user(username='template_user', password='simple')
@@ -104,6 +117,18 @@ class AuthenticationTests(TestCase):
         self.assertContains(profile_response, 'class="profile-hero"')
         self.assertContains(profile_response, 'static/js/profile.js')
         self.assertContains(profile_response, 'static/css/profile.css')
+        self.assertContains(profile_response, 'country-flags.svg#tj')
+        self.assertContains(profile_response, 'country-flags.svg#ir')
+        self.assertContains(
+            profile_response,
+            '<span class="channel-language-tag">sgh</span>',
+            html=True,
+        )
+        self.assertNotContains(
+            profile_response,
+            '<span class="channel-language-tag">pes</span>',
+            html=True,
+        )
         self.assertContains(settings_response, 'Настройки программы')
         self.assertContains(settings_response, 'Автовоспроизведение аудио')
         self.assertNotContains(settings_response, 'Дневная цель опыта')
@@ -236,6 +261,7 @@ class AuthenticationTests(TestCase):
             defaults={
                 'display_name': 'Public learner',
                 'bio': 'Learning together.',
+                'country_code': 'TJ',
                 'public_profile': True,
             },
         )
@@ -252,9 +278,11 @@ class AuthenticationTests(TestCase):
         self.assertContains(response, 'data-public-message-user')
         self.assertContains(response, 'pub-stats-grid')
         self.assertContains(response, 'lang-prog-list')
+        self.assertContains(response, 'country-flags.svg#tj')
         self.assertContains(response, 'chat-public-achievements')
         self.assertContains(response, 'chat-profile-menu-toggle')
         self.assertContains(response, 'data-profile-report-open')
+        self.assertContains(response, 'country-flags.svg#tj')
         self.assertContains(response, 'Спам')
 
         target_profile.public_profile = False
@@ -346,8 +374,66 @@ class AuthenticationTests(TestCase):
         response = self.client.get(reverse('app'), {'tab': 'profile'})
 
         self.assertContains(response, 'Шугнанский (sgh)')
-        self.assertContains(response, 'Персидский (fas)')
+        self.assertContains(response, 'Персидский (pes)')
+        self.assertContains(response, 'country-flags.svg#tj')
+        self.assertContains(
+            response,
+            '<span class="channel-language-tag">sgh</span>',
+            html=True,
+        )
+        self.assertNotContains(
+            response,
+            '<span class="channel-language-tag">pes</span>',
+            html=True,
+        )
         self.assertEqual(response.context['following_count'], 2)
+
+    def test_channel_unread_counts_show_numbers_and_clear_after_opening(self):
+        user = User.objects.create_user(username='channel_unread_user')
+        ChannelSubscription.objects.create(
+            user=user,
+            channel_id='ch_sgh',
+            last_read_at=timezone.now() - timedelta(days=1),
+        )
+        self.client.force_login(user)
+
+        channel_list = self.client.get(
+            reverse('app'),
+            {'tab': 'chats', 'folder': 'channels'},
+        )
+
+        self.assertEqual(channel_list.status_code, 200)
+        channel_row = next(
+            chat for chat in channel_list.context['chats']
+            if chat['id'] == 'ch_sgh'
+        )
+        self.assertEqual(channel_row['unread'], 2)
+        self.assertEqual(channel_list.context['unread_counts']['channels'], 2)
+        self.assertContains(channel_list, '<span class="unread-badge">2</span>', html=True)
+        self.assertNotContains(channel_list, '<span class="unread-badge">True</span>', html=True)
+        self.assertContains(channel_list, 'country-flags.svg#ir')
+        self.assertContains(channel_list, 'preserveAspectRatio="xMidYMid slice"')
+        self.assertContains(
+            channel_list,
+            '<span class="channel-language-tag">sgh</span>',
+            html=True,
+        )
+        self.assertNotContains(
+            channel_list,
+            '<span class="channel-language-tag">pes</span>',
+            html=True,
+        )
+
+        self.client.get(
+            reverse('app'),
+            {
+                'tab': 'chats',
+                'folder': 'channels',
+                'chat': 'ch_sgh',
+            },
+        )
+        counts = self.client.get(reverse('chats:unread-counts')).json()
+        self.assertEqual(counts['channels'], 0)
 
     def test_channel_chat_icon_opens_channel_information(self):
         user = User.objects.create_user(username='channel_info_user')
@@ -369,6 +455,12 @@ class AuthenticationTests(TestCase):
         self.assertContains(response, 'Официальный закреплённый канал')
         self.assertContains(response, 'Активный язык')
         self.assertContains(response, 'data-channel-mute')
+        self.assertContains(response, 'country-flags.svg#tj')
+        self.assertContains(
+            response,
+            '<span class="channel-language-tag">sgh</span>',
+            html=True,
+        )
 
     def test_admin_created_channel_and_post_appear_in_chats(self):
         user = User.objects.create_user(username='managed_channel_viewer')
@@ -376,6 +468,7 @@ class AuthenticationTests(TestCase):
             name='Uzbek practice',
             handle='uzbek-practice',
             language='uz',
+            country_code='TJ',
             initial='UZ',
             description_ru='Учим узбекский язык.',
             administrator=user,
@@ -397,6 +490,12 @@ class AuthenticationTests(TestCase):
         self.assertContains(response, 'Uzbek practice')
         self.assertContains(response, 'First admin post')
         self.assertContains(response, post.post_id)
+        self.assertContains(response, 'country-flags.svg#tj')
+        self.assertContains(
+            response,
+            '<span class="channel-language-tag">uz</span>',
+            html=True,
+        )
         self.assertContains(response, 'data-channel-post-form')
         self.assertNotContains(response, 'channel-sub-main-btn')
 
@@ -431,7 +530,7 @@ class AuthenticationTests(TestCase):
 
         self.assertEqual(channels_page.status_code, 200)
         self.assertContains(channels_page, 'Шугнанский (sgh)')
-        self.assertContains(channels_page, 'Персидский (fas)')
+        self.assertContains(channels_page, 'Персидский (pes)')
         self.assertEqual(posts_page.status_code, 200)
         self.assertContains(posts_page, 'Модератор sgh')
 
@@ -505,6 +604,7 @@ class AuthenticationTests(TestCase):
             creator=owner,
             name='Shughni practice',
             description='Practice together',
+            language='tg',
         )
         GroupMember.objects.create(
             group=group,
@@ -526,6 +626,7 @@ class AuthenticationTests(TestCase):
         self.assertContains(response, 'Добавить участника')
         self.assertContains(response, 'Выйти из группы')
         self.assertContains(response, 'group-info-members')
+        self.assertContains(response, 'country-flags.svg#tj')
 
     def test_public_profile_follow_button_updates_follow_state_and_counts(self):
         viewer = User.objects.create_user(username='follower_user')
@@ -671,6 +772,7 @@ class AuthenticationTests(TestCase):
         list_response = self.client.get(reverse('app'), {'tab': 'chats'})
         self.assertContains(list_response, 'Shughni practice')
         self.assertContains(list_response, '2 участников')
+        self.assertContains(list_response, 'country-flags.svg#tj')
 
         thread_response = self.client.get(
             reverse('app'),
@@ -852,7 +954,7 @@ class AuthenticationTests(TestCase):
         })
         self.assertRedirects(response, f"{reverse('app')}?tab=lessons")
         profile.refresh_from_db()
-        self.assertEqual(profile.learning_language, 'fas')
+        self.assertEqual(profile.learning_language, 'pes')
 
     def test_profile_edit_form_updates_profile_on_server(self):
         user = User.objects.create_user(username='edit_user', password='simple')

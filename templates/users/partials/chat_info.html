@@ -1,7 +1,7 @@
 <section class="chat-info-page">
   {% if selected_chat.folder == 'channels' %}
   <section class="channel-info-hero" style="background:{{ selected_chat.gradient }}">
-    <div class="channel-info-avatar">{{ selected_chat.initial }}</div>
+    {% include 'users/partials/channel_avatar.html' with channel=selected_chat avatar_class='channel-info-avatar' %}
     <h1>{{ selected_chat.name }}{% if selected_chat.verified %}<span class="verified-tick" aria-label="{{ ui.chat_verified }}">✓</span>{% endif %}</h1>
     <p>{{ selected_chat.status_text }}</p>
     <div class="chat-info-actions">
@@ -41,7 +41,12 @@
     <h1>{{ selected_chat.name }}</h1>
     <p>{{ selected_chat.member_count }} {{ ui.chat_group_member_suffix }}</p>
     {% if selected_chat.description %}<p class="group-info-description">{{ selected_chat.description }}</p>{% endif %}
-    <span class="group-lang-badge">{{ selected_chat.language_label }}</span>
+    <span class="group-lang-badge">
+      {% if selected_chat.group_country_code %}
+        {% include 'users/partials/country_flag.html' with country_code=selected_chat.group_country_code flag_class='group-language-flag' %}
+      {% endif %}
+      {{ selected_chat.language_label }}
+    </span>
   </section>
 
   <section class="card group-info-members">

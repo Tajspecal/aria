@@ -1,3 +1,4 @@
+from .country_catalog import COUNTRIES
 from .language_catalog import ACTIVE_LANGUAGES
 
 
@@ -6,41 +7,6 @@ PROFILE_THEMES = ['linear-gradient(150deg, #35BDF8 0%, #5865F2 55%, #7E42F5 100%
  'linear-gradient(150deg, #D97706 0%, #F59E0B 55%, #EA580C 100%)',
  'linear-gradient(150deg, #BE185D 0%, #EC4899 55%, #8B5CF6 100%)',
  'linear-gradient(150deg, #1E1B4B 0%, #312E81 55%, #4338CA 100%)']
-
-COUNTRIES = [{'code': 'TJ',
-  'flag': '🇹🇯',
-  'name': {'ru': 'Таджикистан', 'tg': 'Тоҷикистон', 'en': 'Tajikistan', 'fa': 'تاجیکستان'}},
- {'code': 'IR', 'flag': '🇮🇷', 'name': {'ru': 'Иран', 'tg': 'Эрон', 'en': 'Iran', 'fa': 'ایران'}},
- {'code': 'AF',
-  'flag': '🇦🇫',
-  'name': {'ru': 'Афганистан', 'tg': 'Афғонистон', 'en': 'Afghanistan', 'fa': 'افغانستان'}},
- {'code': 'RU',
-  'flag': '🇷🇺',
-  'name': {'ru': 'Россия', 'tg': 'Русия', 'en': 'Russia', 'fa': 'روسیه'}},
- {'code': 'UZ',
-  'flag': '🇺🇿',
-  'name': {'ru': 'Узбекистан', 'tg': 'Ӯзбекистон', 'en': 'Uzbekistan', 'fa': 'ازبکستان'}},
- {'code': 'KZ',
-  'flag': '🇰🇿',
-  'name': {'ru': 'Казахстан', 'tg': 'Қазоқистон', 'en': 'Kazakhstan', 'fa': 'قزاقستان'}},
- {'code': 'KG',
-  'flag': '🇰🇬',
-  'name': {'ru': 'Кыргызстан', 'tg': 'Қирғизистон', 'en': 'Kyrgyzstan', 'fa': 'قرقیزستان'}},
- {'code': 'DE',
-  'flag': '🇩🇪',
-  'name': {'ru': 'Германия', 'tg': 'Олмон', 'en': 'Germany', 'fa': 'آلمان'}},
- {'code': 'US',
-  'flag': '🇺🇸',
-  'name': {'ru': 'США', 'tg': 'ИМА', 'en': 'United States', 'fa': 'ایالات متحده'}},
- {'code': 'OTHER',
-  'flag': '🌍',
-  'name': {'ru': 'Другая', 'tg': 'Дигар', 'en': 'Other', 'fa': 'سایر'}},
- {'code': 'NONE',
-  'flag': '🌍',
-  'name': {'ru': 'Не указана',
-           'tg': 'Нишон дода нашудааст',
-           'en': 'Not specified',
-           'fa': 'مشخص نشده'}}]
 
 ACHIEVEMENTS = [{'id': 'first_step',
   'icon': '🚀',

@@ -9,6 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+  <link rel="stylesheet" href="{% static 'globe/globe.css' %}?v=4">
+  <link rel="stylesheet" href="{% static 'css/auth-globe.css' %}?v=10">
 </head>
 <body>
 <main class="app">
@@ -147,16 +149,35 @@
           class="input"
           id="learn-lang"
           name="language"
+          hidden
           data-catalog-url="{% static 'users/data/languages.json' %}"
-          data-selected-language="{{ selected_language|default:'sgh' }}"
+          data-flags-url="{% static 'img/country-flags.svg' %}"
+          data-selected-language="{{ selected_language }}"
           data-selected-country="{{ selected_country|default:'TJ' }}"
         ></select>
+        <button type="button" class="learn-language-trigger" id="learn-language-trigger" aria-expanded="false" aria-controls="learn-language-picker">
+          <span class="learn-language-trigger-main">
+            <span class="learn-language-flag" id="learn-language-flag">🌐</span>
+            <span id="learn-language-name" data-i="select_language">Выбрать язык</span>
+          </span>
+          <span class="learn-language-chevron">⌃</span>
+        </button>
+        <div class="learn-language-picker" id="learn-language-picker" hidden>
+          <input type="search" id="learn-language-search" autocomplete="off" data-i-placeholder="language_search" placeholder="Поиск доступных языков">
+          <div class="learn-language-grid" id="learn-language-grid"></div>
+        </div>
       </div>
-      <div class="field">
+      <div class="field" hidden>
         <label for="country" data-i="country"></label>
-        <select class="input" id="country" name="country"></select>
+        <select
+          class="input"
+          id="country"
+          name="country"
+          data-catalog-url="{% static 'users/data/countries.json' %}"
+        ></select>
       </div>
     </div>
+    {% include 'users/partials/language_globe.html' %}
     <p class="err" id="learn-err"{% if not error %} hidden{% endif %}>{% if error %}{{ error }}{% endif %}</p>
     <div class="roundrow">
       <button class="round" id="learn-next" type="submit" data-i-aria="done_label" aria-label="Done">
@@ -190,7 +211,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="{% static 'js/auth-translations.js' %}"></script>
-<script src="{% static 'js/auth.js' %}"></script>
+<script src="{% static 'js/auth-translations.js' %}?v=5"></script>
+<script src="{% static 'js/auth.js' %}?v=11"></script>
 </body>
 </html>

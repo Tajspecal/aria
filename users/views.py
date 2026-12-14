@@ -132,10 +132,9 @@ def learn_view(request):
         if language.get('course_available') and not language.get('bridge')
     ]
     countries = [
-        ('TJ', 'Таджикистан'), ('IR', 'Иран'), ('AF', 'Афганистан'),
-        ('RU', 'Россия'), ('UZ', 'Узбекистан'), ('KG', 'Кыргызстан'),
-        ('KZ', 'Казахстан'), ('TR', 'Турция'), ('DE', 'Германия'),
-        ('US', 'США'), ('OTHER', 'Другая'),
+        (country['code'], country['name']['ru'])
+        for country in COUNTRIES
+        if country['code'] != 'NONE'
     ]
 
     error = None
@@ -166,7 +165,7 @@ def learn_view(request):
             'countries': countries,
             'error': error,
             'selected_language': normalize_language_code(
-                request.POST.get('language', 'sgh'),
+                request.POST.get('language', ''),
             ),
             'selected_country': request.POST.get('country', 'TJ'),
         },

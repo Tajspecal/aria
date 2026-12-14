@@ -2,21 +2,12 @@ from django.conf import settings
 from django.db import models
 from django.db.models import F, Q
 
+from .country_catalog import COUNTRY_CHOICES as WORLD_COUNTRY_CHOICES
+from .country_catalog import get_country_choices
+
 
 class Profile(models.Model):
-    COUNTRY_CHOICES = [
-        ('TJ', 'Таджикистан'),
-        ('IR', 'Иран'),
-        ('AF', 'Афганистан'),
-        ('RU', 'Россия'),
-        ('UZ', 'Узбекистан'),
-        ('KZ', 'Казахстан'),
-        ('KG', 'Кыргызстан'),
-        ('DE', 'Германия'),
-        ('US', 'США'),
-        ('OTHER', 'Другая'),
-        ('NONE', 'Не указана'),
-    ]
+    COUNTRY_CHOICES = WORLD_COUNTRY_CHOICES
     LANGUAGE_CHOICES = [
         ('ru', 'Русский'),
         ('tg', 'Таджикский'),
@@ -32,7 +23,7 @@ class Profile(models.Model):
     display_name = models.CharField(max_length=40, blank=True)
     country_code = models.CharField(
         max_length=5,
-        choices=COUNTRY_CHOICES,
+        choices=get_country_choices,
         default='NONE',
     )
     learning_language = models.CharField(max_length=10, default='sgh')

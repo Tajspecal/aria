@@ -54,7 +54,27 @@ class AuthenticationTests(TestCase):
             [code for code, _ in response.context['languages']],
             ['sgh', 'tj', 'pes', 'wbl', 'yai'],
         )
+        self.assertEqual(response.context['selected_language'], '')
+        self.assertIn('JP', {code for code, _ in response.context['countries']})
         self.assertContains(response, 'users/data/languages.json')
+        self.assertContains(response, 'users/data/countries.json')
+        self.assertContains(response, 'globe/data.js')
+        self.assertContains(response, 'globe/models/earth.glb')
+
+    def test_learn_screen_accepts_country_selected_from_world_map(self):
+        user = User.objects.create_user(username='map_country_user', password='simple')
+        self.client.force_login(user)
+
+        response = self.client.post(
+            reverse('learn'),
+            {'language': 'tj', 'country': 'JP'},
+        )
+
+        self.assertRedirects(response, reverse('app'))
+        self.assertEqual(
+            Profile.objects.get(user=user).country_code,
+            'JP',
+        )
 
     def test_internal_app_uses_selected_learning_language(self):
         user = User.objects.create_user(username='aria_user', password='simple')

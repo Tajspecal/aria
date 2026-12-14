@@ -21,7 +21,7 @@
   document.querySelectorAll('.aria-logo-img').forEach(img => img.src = ARIA_LOGO_URI);
 
   // 5. Страны
-  const COUNTRIES = [
+  const COUNTRY_NAME_OVERRIDES = [
     ['TJ',    { ru: 'Таджикистан',    en: 'Tajikistan',    tg: 'Тоҷикистон',  fa: 'تاجیکستان' }],
     ['IR',    { ru: 'Иран',           en: 'Iran',          tg: 'Эрон',        fa: 'ایران' }],
     ['AF',    { ru: 'Афганистан',     en: 'Afghanistan',   tg: 'Афғонистон',  fa: 'افغانستان' }],
@@ -34,6 +34,10 @@
     ['US',    { ru: 'США',            en: 'United States', tg: 'ИМА',         fa: 'ایالات متحده' }],
     ['OTHER', { ru: 'Другая',         en: 'Other',         tg: 'Дигар',       fa: 'دیگر' }]
   ];
+  const OFFICIAL_COURSE_BY_COUNTRY = { TJ: 'tj', IR: 'pes' };
+  let COUNTRIES = [];
+  let countryCatalogLoaded = false;
+  let countryCatalogLoadError = false;
 
   const BACK = { login: 'welcome', register: 'welcome', forgot: 'welcome', learn: 'register' };
   const USER_RE = /^[\p{L}\p{N}_]{3,}$/u;
@@ -48,7 +52,7 @@
     flow: 'register', // 'register' или 'login'
     username: '',
     email: '',
-    learn: document.querySelector('#learn-lang')?.dataset.selectedLanguage || 'sgh',
+    learn: document.querySelector('#learn-lang')?.dataset.selectedLanguage || '',
     country: document.querySelector('#learn-lang')?.dataset.selectedCountry || 'TJ'
   };
 
@@ -60,8 +64,126 @@
 
   const countryName = c => {
     const e = COUNTRIES.find(x => x[0] === c);
-    return e ? (e[1][state.lang] || e[1].en) : c;
+    return e
+      ? (e[1][state.lang] || e[1].en)
+      : (COUNTRY_NAME_OVERRIDES.find(x => x[0] === c)?.[1][state.lang] || c);
   };
+
+  function updateLearnButton() {
+    $('#learn-next').disabled = !catalogLoaded || !countryCatalogLoaded || !state.learn;
+  }
+
+  function countryFlag(code) {
+    const normalized = String(code || '').toUpperCase();
+    if (!/^[A-Z]{2}$/.test(normalized)) return '🌐';
+    return String.fromCodePoint(...[...normalized].map(char => 127397 + char.charCodeAt()));
+  }
+
+  function setCountryFlag(element, code) {
+    const normalized = String(code || '').toLowerCase();
+    if (!/^[a-z]{2}$/.test(normalized)) {
+      element.textContent = '🌐';
+      return;
+    }
+
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 640 480');
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+    svg.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', `${$('#learn-lang').dataset.flagsUrl}#${normalized}`);
+    use.setAttribute('width', '100%');
+    use.setAttribute('height', '100%');
+    svg.appendChild(use);
+    element.replaceChildren(svg);
+  }
+
+  function updateLanguageTrigger() {
+    const language = LEARN.find(item => item.app_code === state.learn);
+    if (!language) {
+      $('#learn-language-name').textContent = t('select_language');
+      setCountryFlag($('#learn-language-flag'), '');
+      return;
+    }
+    $('#learn-language-name').textContent = language[`name_${state.lang}`] || language.name_ru || language.name_en;
+    setCountryFlag($('#learn-language-flag'), language.country_code);
+  }
+
+  function renderLanguagePicker(query = '') {
+    const grid = $('#learn-language-grid');
+    if (!grid) return;
+    const normalized = query.trim().toLowerCase();
+    const languages = LEARN.filter(language => {
+      if (!normalized) return true;
+      return [language.app_code, language.native, language.name_ru, language.name_tg, language.name_en, language.name_fa]
+        .some(value => String(value || '').toLowerCase().includes(normalized));
+    });
+    grid.replaceChildren(...languages.map(language => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `learn-language-card${language.app_code === state.learn ? ' active' : ''}`;
+      button.setAttribute('aria-pressed', String(language.app_code === state.learn));
+
+      const flag = document.createElement('span');
+      flag.className = 'learn-language-card-flag';
+      const flagCode = String(language.country_code || '').toLowerCase();
+      if (/^[a-z]{2}$/.test(flagCode)) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 640 480');
+        svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+        svg.setAttribute('aria-hidden', 'true');
+        const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+        use.setAttribute('href', `${$('#learn-lang').dataset.flagsUrl}#${flagCode}`);
+        use.setAttribute('width', '100%');
+        use.setAttribute('height', '100%');
+        svg.appendChild(use);
+        flag.appendChild(svg);
+      } else {
+        flag.textContent = '🌐';
+      }
+      const officialCourse = OFFICIAL_COURSE_BY_COUNTRY[flagCode.toUpperCase()];
+      if (officialCourse && officialCourse !== language.app_code) {
+        const code = document.createElement('span');
+        code.className = 'learn-language-card-code';
+        code.textContent = language.app_code.toUpperCase();
+        flag.appendChild(code);
+      }
+      const name = document.createElement('span');
+      name.className = 'learn-language-card-name';
+      name.textContent = language[`name_${state.lang}`] || language.name_ru || language.name_en;
+
+      button.append(flag, name);
+      button.addEventListener('click', () => selectLanguage(language));
+      return button;
+    }));
+  }
+
+  function selectLanguage(language) {
+    state.learn = language.app_code;
+    $('#learn-lang').value = language.app_code;
+    updateLearnButton();
+    updateLanguageTrigger();
+    renderLanguagePicker($('#learn-language-search').value);
+    closeLanguagePicker();
+    const country = mapCountry(language.country_code);
+    updateGlobeCourseOptions(country);
+    focusGlobe(language.country_code, language.app_code);
+  }
+
+  function openLanguagePicker() {
+    const picker = $('#learn-language-picker');
+    const trigger = $('#learn-language-trigger');
+    picker.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    $('#learn-language-search').value = '';
+    renderLanguagePicker();
+    $('#learn-language-search').focus();
+  }
+
+  function closeLanguagePicker() {
+    $('#learn-language-picker').hidden = true;
+    $('#learn-language-trigger').setAttribute('aria-expanded', 'false');
+  }
 
   function setErr(id, msg) {
     const el = $('#' + id);
@@ -72,6 +194,7 @@
   function applyText() {
     $$('[data-i]').forEach(el => el.textContent = t(el.dataset.i));
     $$('[data-i-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.iAria)));
+    $$('[data-i-placeholder]').forEach(el => el.setAttribute('placeholder', t(el.dataset.iPlaceholder)));
     $$('[data-toggle]').forEach(b => {
       const inp = document.getElementById(b.dataset.toggle);
       b.textContent = inp.type === 'text' ? t('hide') : t('show');
@@ -79,8 +202,23 @@
     $('#back').textContent = state.lang === 'fa' ? '→' : '←';
 
     const cs = $('#country');
-    cs.innerHTML = COUNTRIES.map(([c]) => `<option value="${c}">${countryName(c)}</option>`).join('');
-    cs.value = state.country;
+    if (!countryCatalogLoaded) {
+      cs.innerHTML = `<option value="">${t('countries_loading')}</option>`;
+      cs.disabled = true;
+    } else {
+      cs.replaceChildren();
+      COUNTRIES.forEach(([code]) => {
+        const option = document.createElement('option');
+        option.value = code;
+        option.textContent = countryName(code);
+        cs.appendChild(option);
+      });
+      cs.disabled = false;
+      if (!COUNTRIES.some(([code]) => code === state.country)) {
+        state.country = 'TJ';
+      }
+      cs.value = state.country;
+    }
 
     const ls = $('#learn-lang');
     if (!catalogLoaded) {
@@ -89,6 +227,10 @@
       $('#learn-next').disabled = true;
     } else {
       ls.innerHTML = '';
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = t('select_language');
+      ls.appendChild(placeholder);
       LEARN.forEach(language => {
         const localizedName = language[`name_${state.lang}`]
           || language.name_ru
@@ -99,10 +241,11 @@
         ls.appendChild(option);
       });
       ls.disabled = false;
-      if (!LEARN.some(language => language.app_code === state.learn)) {
-        state.learn = LEARN[0]?.app_code || '';
-      }
+      if (!LEARN.some(language => language.app_code === state.learn)) state.learn = '';
       ls.value = state.learn;
+      updateLanguageTrigger();
+      renderLanguagePicker();
+      updateLearnButton();
     }
   }
 
@@ -112,6 +255,7 @@
     document.documentElement.dir = l === 'fa' ? 'rtl' : 'ltr';
     $$('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
     applyText();
+    if (globeReady) updateGlobeCourseOptions(mapCountry(state.country));
   }
 
   async function loadLanguageCatalog() {
@@ -144,8 +288,11 @@
 
       LEARN = languages;
       catalogLoaded = true;
-      $('#learn-next').disabled = false;
+      updateLearnButton();
       applyText();
+      renderLanguagePicker();
+      updateLanguageTrigger();
+      if (globeReady) updateGlobeCourseOptions(mapCountry(state.country));
     } catch (error) {
       console.error('Unable to load the language catalog.', error);
       setErr('learn-err', t('catalog_load_error'));
@@ -153,6 +300,227 @@
       select.disabled = true;
       $('#learn-next').disabled = true;
     }
+  }
+
+  async function loadCountryCatalog() {
+    const select = $('#country');
+    try {
+      const response = await fetch(select.dataset.catalogUrl, {
+        headers: { Accept: 'application/json' }
+      });
+      if (!response.ok) {
+        throw new Error(`Country catalog request failed: ${response.status}`);
+      }
+
+      const catalog = await response.json();
+      if (!Array.isArray(catalog.countries) || !catalog.countries.length) {
+        throw new Error('Country catalog contains no countries.');
+      }
+
+      COUNTRIES = catalog.countries.map(country => {
+        const code = country.code.toUpperCase();
+        const override = COUNTRY_NAME_OVERRIDES.find(item => item[0] === code);
+        return [
+          code,
+          {
+            ...country.name,
+            fa: country.name.fa || country.name.en,
+            ...(override ? override[1] : {})
+          }
+        ];
+      });
+      const other = COUNTRY_NAME_OVERRIDES.find(item => item[0] === 'OTHER');
+      if (other) COUNTRIES.push(other);
+      countryCatalogLoaded = true;
+      updateLearnButton();
+      applyText();
+      if (globeReady) updateGlobeCourseOptions(mapCountry(state.country));
+    } catch (error) {
+      console.error('Unable to load the country catalog.', error);
+      countryCatalogLoadError = true;
+      setErr('globe-err', t('country_catalog_load_error'));
+      updateLearnButton();
+    }
+  }
+
+  function appendScript(url) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = url;
+      script.onload = resolve;
+      script.onerror = () => reject(new Error(`Unable to load ${url}`));
+      document.body.appendChild(script);
+    });
+  }
+
+  function waitForGlobeApi() {
+    return new Promise((resolve, reject) => {
+      let elapsed = 0;
+      const timer = setInterval(() => {
+        if (window.ariaGlobe) {
+          clearInterval(timer);
+          resolve();
+          return;
+        }
+        const message = $('#globe-loading')?.textContent || '';
+        if (message.includes('Не удалось')) {
+          clearInterval(timer);
+          reject(new Error(message));
+          return;
+        }
+        elapsed += 100;
+        if (elapsed >= 30000) {
+          clearInterval(timer);
+          reject(new Error('Timed out while initializing the globe.'));
+        }
+      }, 100);
+    });
+  }
+
+  function mapCountry(code) {
+    if (!window.GLOBE_DATA || !code) return undefined;
+    return window.GLOBE_DATA.countries.find(
+      country => country.code === code.toLowerCase(),
+    );
+  }
+
+  let globeReady = false;
+  let globeLoading = null;
+  let globeLoadError = false;
+  let suppressCountrySync = false;
+  let pendingGlobeCountry = null;
+  let pendingGlobeLanguage = null;
+
+  function focusGlobe(code, languageCode = null) {
+    if (!code) return;
+    const country = mapCountry(code);
+    if (!country) {
+      if (!window.GLOBE_DATA) pendingGlobeCountry = code.toLowerCase();
+      pendingGlobeLanguage = languageCode;
+      return;
+    }
+    if (!globeReady) {
+      pendingGlobeCountry = country.code;
+      pendingGlobeLanguage = languageCode;
+      return;
+    }
+    suppressCountrySync = true;
+    pendingGlobeLanguage = null;
+    const focused = languageCode && window.ariaGlobe.focusLanguage?.(languageCode);
+    if (!focused) {
+      window.ariaGlobe.select(country.code);
+    }
+    window.setTimeout(() => { suppressCountrySync = false; }, 0);
+  }
+
+  function updateGlobeCourseOptions(country) {
+    const status = $('#globe-country-status');
+    const options = $('#globe-course-options');
+    if (!status || !options) return;
+    options.replaceChildren();
+
+    if (!country) {
+      status.textContent = t('globe_country_prompt');
+      return;
+    }
+
+    const code = country.code.toUpperCase();
+    const availableCourses = LEARN.filter(
+      language => language.country_code?.toUpperCase() === code,
+    );
+    if (!availableCourses.length) {
+      status.textContent = t('globe_no_country_courses').replace(
+        '{country}',
+        countryName(code),
+      );
+      return;
+    }
+
+    status.textContent = t('globe_available_courses').replace(
+      '{country}',
+      countryName(code),
+    );
+    availableCourses.forEach(language => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = `${language.native} — ${language[`name_${state.lang}`] || language.name_en}`;
+      button.setAttribute('aria-pressed', String(language.app_code === state.learn));
+      button.addEventListener('click', () => {
+        state.learn = language.app_code;
+        $('#learn-lang').value = language.app_code;
+        updateGlobeCourseOptions(country);
+        focusGlobe(language.country_code, language.app_code);
+      });
+      options.appendChild(button);
+    });
+  }
+
+  function syncCountryFromGlobe() {
+    const card = $('#globe-card');
+    const countryCard = $('#card-country');
+    if (suppressCountrySync || card.hidden || countryCard.hidden) return;
+
+    const name = $('#card-name').textContent.trim();
+    const country = window.GLOBE_DATA.countries.find(
+      item => item.name.ru === name,
+    );
+    if (!country) return;
+
+    const code = country.code.toUpperCase();
+    const countrySelect = $('#country');
+    if (Array.from(countrySelect.options).some(option => option.value === code)) {
+      state.country = code;
+      countrySelect.value = code;
+    }
+    updateGlobeCourseOptions(country);
+  }
+
+  function observeGlobeSelection() {
+    const observer = new MutationObserver(syncCountryFromGlobe);
+    observer.observe($('#globe-card'), {
+      attributes: true,
+      attributeFilter: ['hidden']
+    });
+    observer.observe($('#card-country'), {
+      attributes: true,
+      attributeFilter: ['hidden']
+    });
+    observer.observe($('#card-name'), {
+      childList: true,
+      characterData: true,
+      subtree: true
+    });
+  }
+
+  function loadGlobe() {
+    if (globeLoading) return globeLoading;
+    const section = $('#auth-globe-section');
+    globeLoading = (async () => {
+      try {
+        await appendScript(section.dataset.mapDataUrl);
+        if (!window.GLOBE_DATA) {
+          throw new Error('Map data did not initialize.');
+        }
+        await appendScript(section.dataset.mapScriptUrl);
+        await waitForGlobeApi();
+        globeReady = true;
+        observeGlobeSelection();
+
+        const initialCountry = (
+          mapCountry(pendingGlobeCountry)
+          || mapCountry(state.country)
+        );
+        if (initialCountry) {
+          updateGlobeCourseOptions(initialCountry);
+          focusGlobe(initialCountry.code, pendingGlobeLanguage);
+        }
+      } catch (error) {
+        console.error('Unable to initialize the interactive globe.', error);
+        globeLoadError = true;
+        setErr('globe-err', t('globe_load_error'));
+      }
+    })();
+    return globeLoading;
   }
 
   // Управление 3-шаговым индикатором регистрации
@@ -229,15 +597,22 @@
     $('#topbar').hidden = !BACK[name];
     $('#back').dataset.target = BACK[name] || 'welcome';
     if (clearErrors) {
-      ['l-err', 'r-err', 'f-err', 'learn-err'].forEach(id => setErr(id, ''));
+      ['l-err', 'r-err', 'f-err', 'learn-err', 'globe-err'].forEach(id => setErr(id, ''));
       $('#f-ok').hidden = true;
     }
     if (catalogLoadError && name === 'learn') {
       setErr('learn-err', t('catalog_load_error'));
     }
+    if (countryCatalogLoadError && name === 'learn') {
+      setErr('globe-err', t('country_catalog_load_error'));
+    }
+    if (globeLoadError && name === 'learn') {
+      setErr('globe-err', t('globe_load_error'));
+    }
     renderStepper(name);
     if (name !== 'loading') clearInterval(loadTimer);
     if (name === 'loading') runLoading();
+    if (name === 'learn') loadGlobe();
     window.scrollTo(0, 0);
   }
 
@@ -273,8 +648,34 @@
   });
 
   document.addEventListener('change', e => {
-    if (e.target.matches('#learn-lang')) state.learn = e.target.value;
-    if (e.target.matches('#country')) state.country = e.target.value;
+    if (e.target.matches('#learn-lang')) {
+      state.learn = e.target.value;
+      const language = LEARN.find(item => item.app_code === state.learn);
+      if (language) {
+        const country = mapCountry(language.country_code);
+        updateGlobeCourseOptions(country);
+        focusGlobe(language.country_code, language.app_code);
+        updateLanguageTrigger();
+        renderLanguagePicker();
+      }
+    }
+    if (e.target.matches('#country')) {
+      state.country = e.target.value;
+      const country = mapCountry(state.country);
+      updateGlobeCourseOptions(country);
+      focusGlobe(state.country);
+    }
+  });
+
+  $('#learn-language-trigger')?.addEventListener('click', () => {
+    if ($('#learn-language-picker').hidden) openLanguagePicker();
+    else closeLanguagePicker();
+  });
+  $('#learn-language-search')?.addEventListener('input', event => renderLanguagePicker(event.target.value));
+  document.addEventListener('click', event => {
+    if (!event.target.closest('#learn-language-picker') && !event.target.closest('#learn-language-trigger')) {
+      closeLanguagePicker();
+    }
   });
 
   // Инициализация
@@ -282,3 +683,4 @@
   const activeScreen = document.querySelector('.screen.active');
   if (activeScreen) go(activeScreen.dataset.screen, false);
   loadLanguageCatalog();
+  loadCountryCatalog();

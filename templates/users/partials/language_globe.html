@@ -1,0 +1,50 @@
+{% load static %}
+<section class="auth-globe-section"
+         id="auth-globe-section"
+         data-map-data-url="{% static 'globe/data.js' %}"
+         data-map-script-url="{% static 'globe/globe.js' %}?v=18">
+  <div id="globe-app"
+       data-model="{% static 'globe/models/earth.glb' %}?v=4">
+    <canvas id="globe-3d" aria-label="Интерактивный глобус"></canvas>
+    <canvas id="globe-flags" aria-hidden="true"></canvas>
+    <div class="g-panel g-top">
+      <div class="g-title"><b>Страны мира</b><span id="globe-count"></span></div>
+      <input id="globe-search" type="search" placeholder="Найти страну" aria-label="Найти страну" autocomplete="off">
+      <div id="globe-results"></div>
+      <button type="button" id="tj-open">Районы Таджикистана</button>
+      <details id="lang-legend">
+        <summary>Какой цвет — какой язык</summary>
+        <ul></ul>
+        <p>Границы языков приблизительные. В республиках России показан титульный язык, хотя там говорят и по-русски.</p>
+      </details>
+    </div>
+    <div class="g-panel" id="globe-card" hidden>
+      <button type="button" id="card-close" aria-label="Закрыть">×</button>
+      <canvas id="card-flag" width="80" height="60" role="img" aria-label="Флаг"></canvas>
+      <p id="card-name"></p>
+      <dl id="card-country">
+        <dt>Русский</dt><dd id="card-ru"></dd>
+        <dt>Тоҷикӣ</dt><dd id="card-tg"></dd>
+        <dt>English</dt><dd id="card-en"></dd>
+        <dt>Столица</dt><dd id="card-capital"></dd>
+      </dl>
+      <dl id="card-region" hidden>
+        <dt>Страна</dt><dd id="reg-country"></dd>
+        <dt>English</dt><dd id="reg-en"></dd>
+      </dl>
+      <dl id="card-lang" hidden>
+        <dt>Язык</dt><dd id="lang-name"></dd>
+        <dt>Группа</dt><dd id="lang-group"></dd>
+      </dl>
+      <p id="reg-note" hidden></p>
+      <dl id="card-district" hidden>
+        <dt>Тоҷикӣ</dt><dd id="dist-tg"></dd>
+        <dt>Область</dt><dd id="dist-region"></dd>
+        <dt id="dist-old-row">Раньше</dt><dd id="dist-old"></dd>
+      </dl>
+    </div>
+    <div id="tj-note" hidden>Границы районов: © участники OpenStreetMap</div>
+    <div id="globe-loading">Загрузка Земли…</div>
+  </div>
+  <p class="err" id="globe-err" role="alert" hidden></p>
+</section>

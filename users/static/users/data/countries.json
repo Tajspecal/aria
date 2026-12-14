@@ -1,0 +1,2254 @@
+{
+  "countries": [
+    {
+      "code": "AW",
+      "name": {
+        "ru": "Аруба",
+        "tg": "Аруба",
+        "en": "Aruba"
+      },
+      "main": false
+    },
+    {
+      "code": "AF",
+      "name": {
+        "ru": "Афганистан",
+        "tg": "Афғонистон",
+        "en": "Afghanistan"
+      },
+      "main": true
+    },
+    {
+      "code": "AO",
+      "name": {
+        "ru": "Ангола",
+        "tg": "Ангола",
+        "en": "Angola"
+      },
+      "main": true
+    },
+    {
+      "code": "AI",
+      "name": {
+        "ru": "Ангилья",
+        "tg": "Ангилия",
+        "en": "Anguilla"
+      },
+      "main": false
+    },
+    {
+      "code": "AX",
+      "name": {
+        "ru": "Аландские о-ва",
+        "tg": "Ҷазираҳои Аланд",
+        "en": "Åland Islands"
+      },
+      "main": false
+    },
+    {
+      "code": "AL",
+      "name": {
+        "ru": "Албания",
+        "tg": "Албания",
+        "en": "Albania"
+      },
+      "main": true
+    },
+    {
+      "code": "AD",
+      "name": {
+        "ru": "Андорра",
+        "tg": "Андорра",
+        "en": "Andorra"
+      },
+      "main": true
+    },
+    {
+      "code": "AE",
+      "name": {
+        "ru": "ОАЭ",
+        "tg": "Аморатҳои Муттаҳидаи Араб",
+        "en": "United Arab Emirates"
+      },
+      "main": true
+    },
+    {
+      "code": "AR",
+      "name": {
+        "ru": "Аргентина",
+        "tg": "Аргентина",
+        "en": "Argentina"
+      },
+      "main": true
+    },
+    {
+      "code": "AM",
+      "name": {
+        "ru": "Армения",
+        "tg": "Арманистон",
+        "en": "Armenia"
+      },
+      "main": true
+    },
+    {
+      "code": "AS",
+      "name": {
+        "ru": "Американское Самоа",
+        "tg": "Самоаи Америка",
+        "en": "American Samoa"
+      },
+      "main": false
+    },
+    {
+      "code": "AQ",
+      "name": {
+        "ru": "Антарктида",
+        "tg": "Антарктида",
+        "en": "Antarctica"
+      },
+      "main": false
+    },
+    {
+      "code": "TF",
+      "name": {
+        "ru": "Французские Южные территории",
+        "tg": "Минтақаҳои Ҷанубии Фаронса",
+        "en": "French Southern Territories"
+      },
+      "main": false
+    },
+    {
+      "code": "AG",
+      "name": {
+        "ru": "Антигуа и Барбуда",
+        "tg": "Антигуа ва Барбуда",
+        "en": "Antigua & Barbuda"
+      },
+      "main": true
+    },
+    {
+      "code": "AU",
+      "name": {
+        "ru": "Австралия",
+        "tg": "Австралия",
+        "en": "Australia"
+      },
+      "main": true
+    },
+    {
+      "code": "AT",
+      "name": {
+        "ru": "Австрия",
+        "tg": "Австрия",
+        "en": "Austria"
+      },
+      "main": true
+    },
+    {
+      "code": "AZ",
+      "name": {
+        "ru": "Азербайджан",
+        "tg": "Озарбойҷон",
+        "en": "Azerbaijan"
+      },
+      "main": true
+    },
+    {
+      "code": "BI",
+      "name": {
+        "ru": "Бурунди",
+        "tg": "Бурунди",
+        "en": "Burundi"
+      },
+      "main": true
+    },
+    {
+      "code": "BE",
+      "name": {
+        "ru": "Бельгия",
+        "tg": "Белгия",
+        "en": "Belgium"
+      },
+      "main": true
+    },
+    {
+      "code": "BJ",
+      "name": {
+        "ru": "Бенин",
+        "tg": "Бенин",
+        "en": "Benin"
+      },
+      "main": true
+    },
+    {
+      "code": "BF",
+      "name": {
+        "ru": "Буркина-Фасо",
+        "tg": "Буркина-Фасо",
+        "en": "Burkina Faso"
+      },
+      "main": true
+    },
+    {
+      "code": "BD",
+      "name": {
+        "ru": "Бангладеш",
+        "tg": "Бангладеш",
+        "en": "Bangladesh"
+      },
+      "main": true
+    },
+    {
+      "code": "BG",
+      "name": {
+        "ru": "Болгария",
+        "tg": "Булғория",
+        "en": "Bulgaria"
+      },
+      "main": true
+    },
+    {
+      "code": "BH",
+      "name": {
+        "ru": "Бахрейн",
+        "tg": "Баҳрайн",
+        "en": "Bahrain"
+      },
+      "main": true
+    },
+    {
+      "code": "BS",
+      "name": {
+        "ru": "Багамы",
+        "tg": "Багам",
+        "en": "Bahamas"
+      },
+      "main": true
+    },
+    {
+      "code": "BA",
+      "name": {
+        "ru": "Босния и Герцеговина",
+        "tg": "Босния ва Ҳерсеговина",
+        "en": "Bosnia & Herzegovina"
+      },
+      "main": true
+    },
+    {
+      "code": "BL",
+      "name": {
+        "ru": "Сен-Бартелеми",
+        "tg": "Сент-Бартелми",
+        "en": "St. Barthélemy"
+      },
+      "main": false
+    },
+    {
+      "code": "SH",
+      "name": {
+        "ru": "о-в Св. Елены",
+        "tg": "Сент Елена",
+        "en": "St. Helena"
+      },
+      "main": false
+    },
+    {
+      "code": "BY",
+      "name": {
+        "ru": "Беларусь",
+        "tg": "Белорус",
+        "en": "Belarus"
+      },
+      "main": true
+    },
+    {
+      "code": "BZ",
+      "name": {
+        "ru": "Белиз",
+        "tg": "Белиз",
+        "en": "Belize"
+      },
+      "main": true
+    },
+    {
+      "code": "BM",
+      "name": {
+        "ru": "Бермудские о-ва",
+        "tg": "Бермуда",
+        "en": "Bermuda"
+      },
+      "main": false
+    },
+    {
+      "code": "BO",
+      "name": {
+        "ru": "Боливия",
+        "tg": "Боливия",
+        "en": "Bolivia"
+      },
+      "main": true
+    },
+    {
+      "code": "BQ",
+      "name": {
+        "ru": "Бонэйр, Синт-Эстатиус и Саба",
+        "tg": "Кариби Нидерланд",
+        "en": "Caribbean Netherlands"
+      },
+      "main": false
+    },
+    {
+      "code": "BR",
+      "name": {
+        "ru": "Бразилия",
+        "tg": "Бразилия",
+        "en": "Brazil"
+      },
+      "main": true
+    },
+    {
+      "code": "BB",
+      "name": {
+        "ru": "Барбадос",
+        "tg": "Барбадос",
+        "en": "Barbados"
+      },
+      "main": true
+    },
+    {
+      "code": "BN",
+      "name": {
+        "ru": "Бруней",
+        "tg": "Бруней",
+        "en": "Brunei"
+      },
+      "main": true
+    },
+    {
+      "code": "BT",
+      "name": {
+        "ru": "Бутан",
+        "tg": "Бутон",
+        "en": "Bhutan"
+      },
+      "main": true
+    },
+    {
+      "code": "BV",
+      "name": {
+        "ru": "о-в Буве",
+        "tg": "Ҷазираи Буве",
+        "en": "Bouvet Island"
+      },
+      "main": false
+    },
+    {
+      "code": "BW",
+      "name": {
+        "ru": "Ботсвана",
+        "tg": "Ботсвана",
+        "en": "Botswana"
+      },
+      "main": true
+    },
+    {
+      "code": "CF",
+      "name": {
+        "ru": "Центрально-Африканская Республика",
+        "tg": "Ҷумҳурии Африқои Марказӣ",
+        "en": "Central African Republic"
+      },
+      "main": true
+    },
+    {
+      "code": "CA",
+      "name": {
+        "ru": "Канада",
+        "tg": "Канада",
+        "en": "Canada"
+      },
+      "main": true
+    },
+    {
+      "code": "CC",
+      "name": {
+        "ru": "Кокосовые о-ва",
+        "tg": "Ҷазираҳои Кокос (Килинг)",
+        "en": "Cocos (Keeling) Islands"
+      },
+      "main": false
+    },
+    {
+      "code": "CH",
+      "name": {
+        "ru": "Швейцария",
+        "tg": "Швейтсария",
+        "en": "Switzerland"
+      },
+      "main": true
+    },
+    {
+      "code": "CL",
+      "name": {
+        "ru": "Чили",
+        "tg": "Чили",
+        "en": "Chile"
+      },
+      "main": true
+    },
+    {
+      "code": "CN",
+      "name": {
+        "ru": "Китай",
+        "tg": "Хитой",
+        "en": "China"
+      },
+      "main": true
+    },
+    {
+      "code": "CI",
+      "name": {
+        "ru": "Кот-д’Ивуар",
+        "tg": "Кот-д’Ивуар",
+        "en": "Côte d’Ivoire"
+      },
+      "main": true
+    },
+    {
+      "code": "CM",
+      "name": {
+        "ru": "Камерун",
+        "tg": "Камерун",
+        "en": "Cameroon"
+      },
+      "main": true
+    },
+    {
+      "code": "CD",
+      "name": {
+        "ru": "Конго - Киншаса",
+        "tg": "Конго - Киншаса",
+        "en": "Congo - Kinshasa"
+      },
+      "main": true
+    },
+    {
+      "code": "CG",
+      "name": {
+        "ru": "Конго - Браззавиль",
+        "tg": "Конго - Браззавил",
+        "en": "Congo - Brazzaville"
+      },
+      "main": true
+    },
+    {
+      "code": "CK",
+      "name": {
+        "ru": "о-ва Кука",
+        "tg": "Ҷазираҳои Кук",
+        "en": "Cook Islands"
+      },
+      "main": false
+    },
+    {
+      "code": "CO",
+      "name": {
+        "ru": "Колумбия",
+        "tg": "Колумбия",
+        "en": "Colombia"
+      },
+      "main": true
+    },
+    {
+      "code": "KM",
+      "name": {
+        "ru": "Коморы",
+        "tg": "Комор",
+        "en": "Comoros"
+      },
+      "main": true
+    },
+    {
+      "code": "CV",
+      "name": {
+        "ru": "Кабо-Верде",
+        "tg": "Кабо-Верде",
+        "en": "Cape Verde"
+      },
+      "main": true
+    },
+    {
+      "code": "CR",
+      "name": {
+        "ru": "Коста-Рика",
+        "tg": "Коста-Рика",
+        "en": "Costa Rica"
+      },
+      "main": true
+    },
+    {
+      "code": "CU",
+      "name": {
+        "ru": "Куба",
+        "tg": "Куба",
+        "en": "Cuba"
+      },
+      "main": true
+    },
+    {
+      "code": "CW",
+      "name": {
+        "ru": "Кюрасао",
+        "tg": "Кюрасао",
+        "en": "Curaçao"
+      },
+      "main": false
+    },
+    {
+      "code": "CX",
+      "name": {
+        "ru": "о-в Рождества",
+        "tg": "Ҷазираи Крисмас",
+        "en": "Christmas Island"
+      },
+      "main": false
+    },
+    {
+      "code": "KY",
+      "name": {
+        "ru": "о-ва Кайман",
+        "tg": "Ҷазираҳои Кайман",
+        "en": "Cayman Islands"
+      },
+      "main": false
+    },
+    {
+      "code": "CY",
+      "name": {
+        "ru": "Кипр",
+        "tg": "Кипр",
+        "en": "Cyprus"
+      },
+      "main": true
+    },
+    {
+      "code": "CZ",
+      "name": {
+        "ru": "Чехия",
+        "tg": "Ҷумҳурии Чех",
+        "en": "Czechia"
+      },
+      "main": true
+    },
+    {
+      "code": "DE",
+      "name": {
+        "ru": "Германия",
+        "tg": "Германия",
+        "en": "Germany"
+      },
+      "main": true
+    },
+    {
+      "code": "DJ",
+      "name": {
+        "ru": "Джибути",
+        "tg": "Ҷибути",
+        "en": "Djibouti"
+      },
+      "main": true
+    },
+    {
+      "code": "DM",
+      "name": {
+        "ru": "Доминика",
+        "tg": "Доминика",
+        "en": "Dominica"
+      },
+      "main": true
+    },
+    {
+      "code": "DK",
+      "name": {
+        "ru": "Дания",
+        "tg": "Дания",
+        "en": "Denmark"
+      },
+      "main": true
+    },
+    {
+      "code": "DO",
+      "name": {
+        "ru": "Доминиканская Республика",
+        "tg": "Ҷумҳурии Доминикан",
+        "en": "Dominican Republic"
+      },
+      "main": true
+    },
+    {
+      "code": "DZ",
+      "name": {
+        "ru": "Алжир",
+        "tg": "Алҷазоир",
+        "en": "Algeria"
+      },
+      "main": true
+    },
+    {
+      "code": "EC",
+      "name": {
+        "ru": "Эквадор",
+        "tg": "Эквадор",
+        "en": "Ecuador"
+      },
+      "main": true
+    },
+    {
+      "code": "EG",
+      "name": {
+        "ru": "Египет",
+        "tg": "Миср",
+        "en": "Egypt"
+      },
+      "main": true
+    },
+    {
+      "code": "ER",
+      "name": {
+        "ru": "Эритрея",
+        "tg": "Эритрея",
+        "en": "Eritrea"
+      },
+      "main": true
+    },
+    {
+      "code": "EH",
+      "name": {
+        "ru": "Западная Сахара",
+        "tg": "Сахараи Ғарбӣ",
+        "en": "Western Sahara"
+      },
+      "main": false
+    },
+    {
+      "code": "ES",
+      "name": {
+        "ru": "Испания",
+        "tg": "Испания",
+        "en": "Spain"
+      },
+      "main": true
+    },
+    {
+      "code": "EE",
+      "name": {
+        "ru": "Эстония",
+        "tg": "Эстония",
+        "en": "Estonia"
+      },
+      "main": true
+    },
+    {
+      "code": "ET",
+      "name": {
+        "ru": "Эфиопия",
+        "tg": "Эфиопия",
+        "en": "Ethiopia"
+      },
+      "main": true
+    },
+    {
+      "code": "FI",
+      "name": {
+        "ru": "Финляндия",
+        "tg": "Финляндия",
+        "en": "Finland"
+      },
+      "main": true
+    },
+    {
+      "code": "FJ",
+      "name": {
+        "ru": "Фиджи",
+        "tg": "Фиҷи",
+        "en": "Fiji"
+      },
+      "main": true
+    },
+    {
+      "code": "FK",
+      "name": {
+        "ru": "Фолклендские о-ва",
+        "tg": "Ҷазираҳои Фолкленд",
+        "en": "Falkland Islands"
+      },
+      "main": false
+    },
+    {
+      "code": "FR",
+      "name": {
+        "ru": "Франция",
+        "tg": "Фаронса",
+        "en": "France"
+      },
+      "main": true
+    },
+    {
+      "code": "FO",
+      "name": {
+        "ru": "Фарерские о-ва",
+        "tg": "Ҷазираҳои Фарер",
+        "en": "Faroe Islands"
+      },
+      "main": false
+    },
+    {
+      "code": "FM",
+      "name": {
+        "ru": "Федеративные Штаты Микронезии",
+        "tg": "Штатҳои Федеративии Микронезия",
+        "en": "Micronesia"
+      },
+      "main": true
+    },
+    {
+      "code": "GA",
+      "name": {
+        "ru": "Габон",
+        "tg": "Габон",
+        "en": "Gabon"
+      },
+      "main": true
+    },
+    {
+      "code": "GB",
+      "name": {
+        "ru": "Великобритания",
+        "tg": "Шоҳигарии Муттаҳида",
+        "en": "United Kingdom"
+      },
+      "main": true
+    },
+    {
+      "code": "GE",
+      "name": {
+        "ru": "Грузия",
+        "tg": "Гурҷистон",
+        "en": "Georgia"
+      },
+      "main": true
+    },
+    {
+      "code": "GG",
+      "name": {
+        "ru": "Гернси",
+        "tg": "Гернси",
+        "en": "Guernsey"
+      },
+      "main": false
+    },
+    {
+      "code": "GH",
+      "name": {
+        "ru": "Гана",
+        "tg": "Гана",
+        "en": "Ghana"
+      },
+      "main": true
+    },
+    {
+      "code": "GI",
+      "name": {
+        "ru": "Гибралтар",
+        "tg": "Гибралтар",
+        "en": "Gibraltar"
+      },
+      "main": false
+    },
+    {
+      "code": "GN",
+      "name": {
+        "ru": "Гвинея",
+        "tg": "Гвинея",
+        "en": "Guinea"
+      },
+      "main": true
+    },
+    {
+      "code": "GP",
+      "name": {
+        "ru": "Гваделупа",
+        "tg": "Гваделупа",
+        "en": "Guadeloupe"
+      },
+      "main": false
+    },
+    {
+      "code": "GM",
+      "name": {
+        "ru": "Гамбия",
+        "tg": "Гамбия",
+        "en": "Gambia"
+      },
+      "main": true
+    },
+    {
+      "code": "GW",
+      "name": {
+        "ru": "Гвинея-Бисау",
+        "tg": "Гвинея-Бисау",
+        "en": "Guinea-Bissau"
+      },
+      "main": true
+    },
+    {
+      "code": "GQ",
+      "name": {
+        "ru": "Экваториальная Гвинея",
+        "tg": "Гвинеяи Экваторӣ",
+        "en": "Equatorial Guinea"
+      },
+      "main": true
+    },
+    {
+      "code": "GR",
+      "name": {
+        "ru": "Греция",
+        "tg": "Юнон",
+        "en": "Greece"
+      },
+      "main": true
+    },
+    {
+      "code": "GD",
+      "name": {
+        "ru": "Гренада",
+        "tg": "Гренада",
+        "en": "Grenada"
+      },
+      "main": true
+    },
+    {
+      "code": "GL",
+      "name": {
+        "ru": "Гренландия",
+        "tg": "Гренландия",
+        "en": "Greenland"
+      },
+      "main": false
+    },
+    {
+      "code": "GT",
+      "name": {
+        "ru": "Гватемала",
+        "tg": "Гватемала",
+        "en": "Guatemala"
+      },
+      "main": true
+    },
+    {
+      "code": "GF",
+      "name": {
+        "ru": "Французская Гвиана",
+        "tg": "Гвианаи Фаронса",
+        "en": "French Guiana"
+      },
+      "main": false
+    },
+    {
+      "code": "GU",
+      "name": {
+        "ru": "Гуам",
+        "tg": "Гуам",
+        "en": "Guam"
+      },
+      "main": false
+    },
+    {
+      "code": "GY",
+      "name": {
+        "ru": "Гайана",
+        "tg": "Гайана",
+        "en": "Guyana"
+      },
+      "main": true
+    },
+    {
+      "code": "HK",
+      "name": {
+        "ru": "Гонконг (САР)",
+        "tg": "Ҳонконг (МММ)",
+        "en": "Hong Kong SAR China"
+      },
+      "main": false
+    },
+    {
+      "code": "HM",
+      "name": {
+        "ru": "о-ва Херд и Макдональд",
+        "tg": "Ҷазираи Ҳерд ва Ҷазираҳои Макдоналд",
+        "en": "Heard & McDonald Islands"
+      },
+      "main": false
+    },
+    {
+      "code": "HN",
+      "name": {
+        "ru": "Гондурас",
+        "tg": "Гондурас",
+        "en": "Honduras"
+      },
+      "main": true
+    },
+    {
+      "code": "HR",
+      "name": {
+        "ru": "Хорватия",
+        "tg": "Хорватия",
+        "en": "Croatia"
+      },
+      "main": true
+    },
+    {
+      "code": "HT",
+      "name": {
+        "ru": "Гаити",
+        "tg": "Гаити",
+        "en": "Haiti"
+      },
+      "main": true
+    },
+    {
+      "code": "HU",
+      "name": {
+        "ru": "Венгрия",
+        "tg": "Маҷористон",
+        "en": "Hungary"
+      },
+      "main": true
+    },
+    {
+      "code": "ID",
+      "name": {
+        "ru": "Индонезия",
+        "tg": "Индонезия",
+        "en": "Indonesia"
+      },
+      "main": true
+    },
+    {
+      "code": "IM",
+      "name": {
+        "ru": "о-в Мэн",
+        "tg": "Ҷазираи Мэн",
+        "en": "Isle of Man"
+      },
+      "main": false
+    },
+    {
+      "code": "IN",
+      "name": {
+        "ru": "Индия",
+        "tg": "Ҳиндустон",
+        "en": "India"
+      },
+      "main": true
+    },
+    {
+      "code": "IO",
+      "name": {
+        "ru": "Британская территория в Индийском океане",
+        "tg": "Қаламрави Британия дар уқёнуси Ҳинд",
+        "en": "British Indian Ocean Territory"
+      },
+      "main": false
+    },
+    {
+      "code": "IE",
+      "name": {
+        "ru": "Ирландия",
+        "tg": "Ирландия",
+        "en": "Ireland"
+      },
+      "main": true
+    },
+    {
+      "code": "IR",
+      "name": {
+        "ru": "Иран",
+        "tg": "Эрон",
+        "en": "Iran"
+      },
+      "main": true
+    },
+    {
+      "code": "IQ",
+      "name": {
+        "ru": "Ирак",
+        "tg": "Ироқ",
+        "en": "Iraq"
+      },
+      "main": true
+    },
+    {
+      "code": "IS",
+      "name": {
+        "ru": "Исландия",
+        "tg": "Исландия",
+        "en": "Iceland"
+      },
+      "main": true
+    },
+    {
+      "code": "IL",
+      "name": {
+        "ru": "Израиль",
+        "tg": "Исроил",
+        "en": "Israel"
+      },
+      "main": true
+    },
+    {
+      "code": "IT",
+      "name": {
+        "ru": "Италия",
+        "tg": "Италия",
+        "en": "Italy"
+      },
+      "main": true
+    },
+    {
+      "code": "JM",
+      "name": {
+        "ru": "Ямайка",
+        "tg": "Ямайка",
+        "en": "Jamaica"
+      },
+      "main": true
+    },
+    {
+      "code": "JE",
+      "name": {
+        "ru": "Джерси",
+        "tg": "Ҷерси",
+        "en": "Jersey"
+      },
+      "main": false
+    },
+    {
+      "code": "JO",
+      "name": {
+        "ru": "Иордания",
+        "tg": "Урдун",
+        "en": "Jordan"
+      },
+      "main": true
+    },
+    {
+      "code": "JP",
+      "name": {
+        "ru": "Япония",
+        "tg": "Япония",
+        "en": "Japan"
+      },
+      "main": true
+    },
+    {
+      "code": "KZ",
+      "name": {
+        "ru": "Казахстан",
+        "tg": "Қазоқистон",
+        "en": "Kazakhstan"
+      },
+      "main": true
+    },
+    {
+      "code": "KE",
+      "name": {
+        "ru": "Кения",
+        "tg": "Кения",
+        "en": "Kenya"
+      },
+      "main": true
+    },
+    {
+      "code": "KG",
+      "name": {
+        "ru": "Киргизия",
+        "tg": "Қирғизистон",
+        "en": "Kyrgyzstan"
+      },
+      "main": true
+    },
+    {
+      "code": "KH",
+      "name": {
+        "ru": "Камбоджа",
+        "tg": "Камбоҷа",
+        "en": "Cambodia"
+      },
+      "main": true
+    },
+    {
+      "code": "KI",
+      "name": {
+        "ru": "Кирибати",
+        "tg": "Кирибати",
+        "en": "Kiribati"
+      },
+      "main": true
+    },
+    {
+      "code": "KN",
+      "name": {
+        "ru": "Сент-Китс и Невис",
+        "tg": "Сент-Китс ва Невис",
+        "en": "St. Kitts & Nevis"
+      },
+      "main": true
+    },
+    {
+      "code": "KR",
+      "name": {
+        "ru": "Республика Корея",
+        "tg": "Кореяи Ҷанубӣ",
+        "en": "South Korea"
+      },
+      "main": true
+    },
+    {
+      "code": "XK",
+      "name": {
+        "ru": "Косово",
+        "tg": "Косово",
+        "en": "Kosovo"
+      },
+      "main": false
+    },
+    {
+      "code": "KW",
+      "name": {
+        "ru": "Кувейт",
+        "tg": "Қувайт",
+        "en": "Kuwait"
+      },
+      "main": true
+    },
+    {
+      "code": "LA",
+      "name": {
+        "ru": "Лаос",
+        "tg": "Лаос",
+        "en": "Laos"
+      },
+      "main": true
+    },
+    {
+      "code": "LB",
+      "name": {
+        "ru": "Ливан",
+        "tg": "Лубнон",
+        "en": "Lebanon"
+      },
+      "main": true
+    },
+    {
+      "code": "LR",
+      "name": {
+        "ru": "Либерия",
+        "tg": "Либерия",
+        "en": "Liberia"
+      },
+      "main": true
+    },
+    {
+      "code": "LY",
+      "name": {
+        "ru": "Ливия",
+        "tg": "Либия",
+        "en": "Libya"
+      },
+      "main": true
+    },
+    {
+      "code": "LC",
+      "name": {
+        "ru": "Сент-Люсия",
+        "tg": "Сент-Люсия",
+        "en": "St. Lucia"
+      },
+      "main": true
+    },
+    {
+      "code": "LI",
+      "name": {
+        "ru": "Лихтенштейн",
+        "tg": "Лихтенштейн",
+        "en": "Liechtenstein"
+      },
+      "main": true
+    },
+    {
+      "code": "LK",
+      "name": {
+        "ru": "Шри-Ланка",
+        "tg": "Шри-Ланка",
+        "en": "Sri Lanka"
+      },
+      "main": true
+    },
+    {
+      "code": "LS",
+      "name": {
+        "ru": "Лесото",
+        "tg": "Лесото",
+        "en": "Lesotho"
+      },
+      "main": true
+    },
+    {
+      "code": "LT",
+      "name": {
+        "ru": "Литва",
+        "tg": "Литва",
+        "en": "Lithuania"
+      },
+      "main": true
+    },
+    {
+      "code": "LU",
+      "name": {
+        "ru": "Люксембург",
+        "tg": "Люксембург",
+        "en": "Luxembourg"
+      },
+      "main": true
+    },
+    {
+      "code": "LV",
+      "name": {
+        "ru": "Латвия",
+        "tg": "Латвия",
+        "en": "Latvia"
+      },
+      "main": true
+    },
+    {
+      "code": "MO",
+      "name": {
+        "ru": "Макао (САР)",
+        "tg": "Макао (МММ)",
+        "en": "Macao SAR China"
+      },
+      "main": false
+    },
+    {
+      "code": "MF",
+      "name": {
+        "ru": "Сен-Мартен",
+        "tg": "Ҷазираи Сент-Мартин",
+        "en": "St. Martin"
+      },
+      "main": false
+    },
+    {
+      "code": "MA",
+      "name": {
+        "ru": "Марокко",
+        "tg": "Марокаш",
+        "en": "Morocco"
+      },
+      "main": true
+    },
+    {
+      "code": "MC",
+      "name": {
+        "ru": "Монако",
+        "tg": "Монако",
+        "en": "Monaco"
+      },
+      "main": true
+    },
+    {
+      "code": "MD",
+      "name": {
+        "ru": "Молдова",
+        "tg": "Молдова",
+        "en": "Moldova"
+      },
+      "main": true
+    },
+    {
+      "code": "MG",
+      "name": {
+        "ru": "Мадагаскар",
+        "tg": "Мадагаскар",
+        "en": "Madagascar"
+      },
+      "main": true
+    },
+    {
+      "code": "MV",
+      "name": {
+        "ru": "Мальдивы",
+        "tg": "Малдив",
+        "en": "Maldives"
+      },
+      "main": true
+    },
+    {
+      "code": "MX",
+      "name": {
+        "ru": "Мексика",
+        "tg": "Мексика",
+        "en": "Mexico"
+      },
+      "main": true
+    },
+    {
+      "code": "MH",
+      "name": {
+        "ru": "Маршалловы о-ва",
+        "tg": "Ҷазираҳои Маршалл",
+        "en": "Marshall Islands"
+      },
+      "main": true
+    },
+    {
+      "code": "MK",
+      "name": {
+        "ru": "Северная Македония",
+        "tg": "Македонияи Шимолӣ",
+        "en": "North Macedonia"
+      },
+      "main": true
+    },
+    {
+      "code": "ML",
+      "name": {
+        "ru": "Мали",
+        "tg": "Мали",
+        "en": "Mali"
+      },
+      "main": true
+    },
+    {
+      "code": "MT",
+      "name": {
+        "ru": "Мальта",
+        "tg": "Малта",
+        "en": "Malta"
+      },
+      "main": true
+    },
+    {
+      "code": "MM",
+      "name": {
+        "ru": "Мьянма (Бирма)",
+        "tg": "Мянма",
+        "en": "Myanmar (Burma)"
+      },
+      "main": true
+    },
+    {
+      "code": "ME",
+      "name": {
+        "ru": "Черногория",
+        "tg": "Черногория",
+        "en": "Montenegro"
+      },
+      "main": true
+    },
+    {
+      "code": "MN",
+      "name": {
+        "ru": "Монголия",
+        "tg": "Муғулистон",
+        "en": "Mongolia"
+      },
+      "main": true
+    },
+    {
+      "code": "MP",
+      "name": {
+        "ru": "Северные Марианские о-ва",
+        "tg": "Ҷазираҳои Марианаи Шимолӣ",
+        "en": "Northern Mariana Islands"
+      },
+      "main": false
+    },
+    {
+      "code": "MZ",
+      "name": {
+        "ru": "Мозамбик",
+        "tg": "Мозамбик",
+        "en": "Mozambique"
+      },
+      "main": true
+    },
+    {
+      "code": "MR",
+      "name": {
+        "ru": "Мавритания",
+        "tg": "Мавритания",
+        "en": "Mauritania"
+      },
+      "main": true
+    },
+    {
+      "code": "MS",
+      "name": {
+        "ru": "Монтсеррат",
+        "tg": "Монтсеррат",
+        "en": "Montserrat"
+      },
+      "main": false
+    },
+    {
+      "code": "MQ",
+      "name": {
+        "ru": "Мартиника",
+        "tg": "Мартиника",
+        "en": "Martinique"
+      },
+      "main": false
+    },
+    {
+      "code": "MU",
+      "name": {
+        "ru": "Маврикий",
+        "tg": "Маврикий",
+        "en": "Mauritius"
+      },
+      "main": true
+    },
+    {
+      "code": "MW",
+      "name": {
+        "ru": "Малави",
+        "tg": "Малави",
+        "en": "Malawi"
+      },
+      "main": true
+    },
+    {
+      "code": "MY",
+      "name": {
+        "ru": "Малайзия",
+        "tg": "Малайзия",
+        "en": "Malaysia"
+      },
+      "main": true
+    },
+    {
+      "code": "YT",
+      "name": {
+        "ru": "Майотта",
+        "tg": "Майотта",
+        "en": "Mayotte"
+      },
+      "main": false
+    },
+    {
+      "code": "NA",
+      "name": {
+        "ru": "Намибия",
+        "tg": "Намибия",
+        "en": "Namibia"
+      },
+      "main": true
+    },
+    {
+      "code": "NC",
+      "name": {
+        "ru": "Новая Каледония",
+        "tg": "Каледонияи Нав",
+        "en": "New Caledonia"
+      },
+      "main": false
+    },
+    {
+      "code": "NE",
+      "name": {
+        "ru": "Нигер",
+        "tg": "Нигер",
+        "en": "Niger"
+      },
+      "main": true
+    },
+    {
+      "code": "NF",
+      "name": {
+        "ru": "о-в Норфолк",
+        "tg": "Ҷазираи Норфолк",
+        "en": "Norfolk Island"
+      },
+      "main": false
+    },
+    {
+      "code": "NG",
+      "name": {
+        "ru": "Нигерия",
+        "tg": "Нигерия",
+        "en": "Nigeria"
+      },
+      "main": true
+    },
+    {
+      "code": "NI",
+      "name": {
+        "ru": "Никарагуа",
+        "tg": "Никарагуа",
+        "en": "Nicaragua"
+      },
+      "main": true
+    },
+    {
+      "code": "NU",
+      "name": {
+        "ru": "Ниуэ",
+        "tg": "Ниуэ",
+        "en": "Niue"
+      },
+      "main": false
+    },
+    {
+      "code": "NL",
+      "name": {
+        "ru": "Нидерланды",
+        "tg": "Нидерландия",
+        "en": "Netherlands"
+      },
+      "main": true
+    },
+    {
+      "code": "NO",
+      "name": {
+        "ru": "Норвегия",
+        "tg": "Норвегия",
+        "en": "Norway"
+      },
+      "main": true
+    },
+    {
+      "code": "NP",
+      "name": {
+        "ru": "Непал",
+        "tg": "Непал",
+        "en": "Nepal"
+      },
+      "main": true
+    },
+    {
+      "code": "NR",
+      "name": {
+        "ru": "Науру",
+        "tg": "Науру",
+        "en": "Nauru"
+      },
+      "main": true
+    },
+    {
+      "code": "NZ",
+      "name": {
+        "ru": "Новая Зеландия",
+        "tg": "Зеландияи Нав",
+        "en": "New Zealand"
+      },
+      "main": true
+    },
+    {
+      "code": "OM",
+      "name": {
+        "ru": "Оман",
+        "tg": "Умон",
+        "en": "Oman"
+      },
+      "main": true
+    },
+    {
+      "code": "PK",
+      "name": {
+        "ru": "Пакистан",
+        "tg": "Покистон",
+        "en": "Pakistan"
+      },
+      "main": true
+    },
+    {
+      "code": "PA",
+      "name": {
+        "ru": "Панама",
+        "tg": "Панама",
+        "en": "Panama"
+      },
+      "main": true
+    },
+    {
+      "code": "PN",
+      "name": {
+        "ru": "о-ва Питкэрн",
+        "tg": "Ҷазираҳои Питкейрн",
+        "en": "Pitcairn Islands"
+      },
+      "main": false
+    },
+    {
+      "code": "PE",
+      "name": {
+        "ru": "Перу",
+        "tg": "Перу",
+        "en": "Peru"
+      },
+      "main": true
+    },
+    {
+      "code": "PH",
+      "name": {
+        "ru": "Филиппины",
+        "tg": "Филиппин",
+        "en": "Philippines"
+      },
+      "main": true
+    },
+    {
+      "code": "PW",
+      "name": {
+        "ru": "Палау",
+        "tg": "Палау",
+        "en": "Palau"
+      },
+      "main": true
+    },
+    {
+      "code": "PG",
+      "name": {
+        "ru": "Папуа — Новая Гвинея",
+        "tg": "Папуа Гвинеяи Нав",
+        "en": "Papua New Guinea"
+      },
+      "main": true
+    },
+    {
+      "code": "PL",
+      "name": {
+        "ru": "Польша",
+        "tg": "Лаҳистон",
+        "en": "Poland"
+      },
+      "main": true
+    },
+    {
+      "code": "PR",
+      "name": {
+        "ru": "Пуэрто-Рико",
+        "tg": "Пуэрто-Рико",
+        "en": "Puerto Rico"
+      },
+      "main": false
+    },
+    {
+      "code": "KP",
+      "name": {
+        "ru": "КНДР",
+        "tg": "Кореяи Шимолӣ",
+        "en": "North Korea"
+      },
+      "main": true
+    },
+    {
+      "code": "PT",
+      "name": {
+        "ru": "Португалия",
+        "tg": "Португалия",
+        "en": "Portugal"
+      },
+      "main": true
+    },
+    {
+      "code": "PY",
+      "name": {
+        "ru": "Парагвай",
+        "tg": "Парагвай",
+        "en": "Paraguay"
+      },
+      "main": true
+    },
+    {
+      "code": "PS",
+      "name": {
+        "ru": "Палестина",
+        "tg": "Фаластин",
+        "en": "Palestine"
+      },
+      "main": true
+    },
+    {
+      "code": "PF",
+      "name": {
+        "ru": "Французская Полинезия",
+        "tg": "Полинезияи Фаронса",
+        "en": "French Polynesia"
+      },
+      "main": false
+    },
+    {
+      "code": "QA",
+      "name": {
+        "ru": "Катар",
+        "tg": "Қатар",
+        "en": "Qatar"
+      },
+      "main": true
+    },
+    {
+      "code": "RE",
+      "name": {
+        "ru": "Реюньон",
+        "tg": "Реюнион",
+        "en": "Réunion"
+      },
+      "main": false
+    },
+    {
+      "code": "RO",
+      "name": {
+        "ru": "Румыния",
+        "tg": "Руминия",
+        "en": "Romania"
+      },
+      "main": true
+    },
+    {
+      "code": "RU",
+      "name": {
+        "ru": "Россия",
+        "tg": "Русия",
+        "en": "Russia"
+      },
+      "main": true
+    },
+    {
+      "code": "RW",
+      "name": {
+        "ru": "Руанда",
+        "tg": "Руанда",
+        "en": "Rwanda"
+      },
+      "main": true
+    },
+    {
+      "code": "SA",
+      "name": {
+        "ru": "Саудовская Аравия",
+        "tg": "Арабистони Саудӣ",
+        "en": "Saudi Arabia"
+      },
+      "main": true
+    },
+    {
+      "code": "SD",
+      "name": {
+        "ru": "Судан",
+        "tg": "Судон",
+        "en": "Sudan"
+      },
+      "main": true
+    },
+    {
+      "code": "SN",
+      "name": {
+        "ru": "Сенегал",
+        "tg": "Сенегал",
+        "en": "Senegal"
+      },
+      "main": true
+    },
+    {
+      "code": "SG",
+      "name": {
+        "ru": "Сингапур",
+        "tg": "Сингапур",
+        "en": "Singapore"
+      },
+      "main": true
+    },
+    {
+      "code": "GS",
+      "name": {
+        "ru": "Южная Георгия и Южные Сандвичевы о-ва",
+        "tg": "Ҷорҷияи Ҷанубӣ ва Ҷазираҳои Сандвич",
+        "en": "South Georgia & South Sandwich Islands"
+      },
+      "main": false
+    },
+    {
+      "code": "SJ",
+      "name": {
+        "ru": "Шпицберген и Ян-Майен",
+        "tg": "Шпитсберген ва Ян Майен",
+        "en": "Svalbard & Jan Mayen"
+      },
+      "main": false
+    },
+    {
+      "code": "SB",
+      "name": {
+        "ru": "Соломоновы о-ва",
+        "tg": "Ҷазираҳои Соломон",
+        "en": "Solomon Islands"
+      },
+      "main": true
+    },
+    {
+      "code": "SL",
+      "name": {
+        "ru": "Сьерра-Леоне",
+        "tg": "Сиерра-Леоне",
+        "en": "Sierra Leone"
+      },
+      "main": true
+    },
+    {
+      "code": "SV",
+      "name": {
+        "ru": "Сальвадор",
+        "tg": "Эл-Салвадор",
+        "en": "El Salvador"
+      },
+      "main": true
+    },
+    {
+      "code": "SM",
+      "name": {
+        "ru": "Сан-Марино",
+        "tg": "Сан-Марино",
+        "en": "San Marino"
+      },
+      "main": true
+    },
+    {
+      "code": "SO",
+      "name": {
+        "ru": "Сомали",
+        "tg": "Сомалӣ",
+        "en": "Somalia"
+      },
+      "main": true
+    },
+    {
+      "code": "PM",
+      "name": {
+        "ru": "Сен-Пьер и Микелон",
+        "tg": "Сент-Пер ва Микелон",
+        "en": "St. Pierre & Miquelon"
+      },
+      "main": false
+    },
+    {
+      "code": "RS",
+      "name": {
+        "ru": "Сербия",
+        "tg": "Сербия",
+        "en": "Serbia"
+      },
+      "main": true
+    },
+    {
+      "code": "SS",
+      "name": {
+        "ru": "Южный Судан",
+        "tg": "Судони Ҷанубӣ",
+        "en": "South Sudan"
+      },
+      "main": true
+    },
+    {
+      "code": "ST",
+      "name": {
+        "ru": "Сан-Томе и Принсипи",
+        "tg": "Сан Томе ва Принсипи",
+        "en": "São Tomé & Príncipe"
+      },
+      "main": true
+    },
+    {
+      "code": "SR",
+      "name": {
+        "ru": "Суринам",
+        "tg": "Суринам",
+        "en": "Suriname"
+      },
+      "main": true
+    },
+    {
+      "code": "SK",
+      "name": {
+        "ru": "Словакия",
+        "tg": "Словакия",
+        "en": "Slovakia"
+      },
+      "main": true
+    },
+    {
+      "code": "SI",
+      "name": {
+        "ru": "Словения",
+        "tg": "Словения",
+        "en": "Slovenia"
+      },
+      "main": true
+    },
+    {
+      "code": "SE",
+      "name": {
+        "ru": "Швеция",
+        "tg": "Шветсия",
+        "en": "Sweden"
+      },
+      "main": true
+    },
+    {
+      "code": "SZ",
+      "name": {
+        "ru": "Эсватини",
+        "tg": "Эсватини",
+        "en": "Eswatini"
+      },
+      "main": true
+    },
+    {
+      "code": "SX",
+      "name": {
+        "ru": "Синт-Мартен",
+        "tg": "Синт-Маартен",
+        "en": "Sint Maarten"
+      },
+      "main": false
+    },
+    {
+      "code": "SC",
+      "name": {
+        "ru": "Сейшельские о-ва",
+        "tg": "Сейшел",
+        "en": "Seychelles"
+      },
+      "main": true
+    },
+    {
+      "code": "SY",
+      "name": {
+        "ru": "Сирия",
+        "tg": "Сурия",
+        "en": "Syria"
+      },
+      "main": true
+    },
+    {
+      "code": "TC",
+      "name": {
+        "ru": "Тёркс и Кайкос",
+        "tg": "Ҷазираҳои Теркс ва Кайкос",
+        "en": "Turks & Caicos Islands"
+      },
+      "main": false
+    },
+    {
+      "code": "TD",
+      "name": {
+        "ru": "Чад",
+        "tg": "Чад",
+        "en": "Chad"
+      },
+      "main": true
+    },
+    {
+      "code": "TG",
+      "name": {
+        "ru": "Того",
+        "tg": "Того",
+        "en": "Togo"
+      },
+      "main": true
+    },
+    {
+      "code": "TH",
+      "name": {
+        "ru": "Таиланд",
+        "tg": "Таиланд",
+        "en": "Thailand"
+      },
+      "main": true
+    },
+    {
+      "code": "TJ",
+      "name": {
+        "ru": "Таджикистан",
+        "tg": "Тоҷикистон",
+        "en": "Tajikistan"
+      },
+      "main": true
+    },
+    {
+      "code": "TK",
+      "name": {
+        "ru": "Токелау",
+        "tg": "Токелау",
+        "en": "Tokelau"
+      },
+      "main": false
+    },
+    {
+      "code": "TM",
+      "name": {
+        "ru": "Туркменистан",
+        "tg": "Туркманистон",
+        "en": "Turkmenistan"
+      },
+      "main": true
+    },
+    {
+      "code": "TL",
+      "name": {
+        "ru": "Восточный Тимор",
+        "tg": "Тимор-Лесте",
+        "en": "Timor-Leste"
+      },
+      "main": true
+    },
+    {
+      "code": "TO",
+      "name": {
+        "ru": "Тонга",
+        "tg": "Тонга",
+        "en": "Tonga"
+      },
+      "main": true
+    },
+    {
+      "code": "TT",
+      "name": {
+        "ru": "Тринидад и Тобаго",
+        "tg": "Тринидад ва Тобаго",
+        "en": "Trinidad & Tobago"
+      },
+      "main": true
+    },
+    {
+      "code": "TN",
+      "name": {
+        "ru": "Тунис",
+        "tg": "Тунис",
+        "en": "Tunisia"
+      },
+      "main": true
+    },
+    {
+      "code": "TR",
+      "name": {
+        "ru": "Турция",
+        "tg": "Туркия",
+        "en": "Türkiye"
+      },
+      "main": true
+    },
+    {
+      "code": "TV",
+      "name": {
+        "ru": "Тувалу",
+        "tg": "Тувалу",
+        "en": "Tuvalu"
+      },
+      "main": true
+    },
+    {
+      "code": "TW",
+      "name": {
+        "ru": "Тайвань",
+        "tg": "Тайван",
+        "en": "Taiwan"
+      },
+      "main": false
+    },
+    {
+      "code": "TZ",
+      "name": {
+        "ru": "Танзания",
+        "tg": "Танзания",
+        "en": "Tanzania"
+      },
+      "main": true
+    },
+    {
+      "code": "UG",
+      "name": {
+        "ru": "Уганда",
+        "tg": "Уганда",
+        "en": "Uganda"
+      },
+      "main": true
+    },
+    {
+      "code": "UA",
+      "name": {
+        "ru": "Украина",
+        "tg": "Украина",
+        "en": "Ukraine"
+      },
+      "main": true
+    },
+    {
+      "code": "UM",
+      "name": {
+        "ru": "Внешние малые о-ва (США)",
+        "tg": "Ҷазираҳои Хурди Дурдасти ИМА",
+        "en": "U.S. Outlying Islands"
+      },
+      "main": false
+    },
+    {
+      "code": "UY",
+      "name": {
+        "ru": "Уругвай",
+        "tg": "Уругвай",
+        "en": "Uruguay"
+      },
+      "main": true
+    },
+    {
+      "code": "US",
+      "name": {
+        "ru": "Соединенные Штаты",
+        "tg": "Иёлоти Муттаҳида",
+        "en": "United States"
+      },
+      "main": true
+    },
+    {
+      "code": "UZ",
+      "name": {
+        "ru": "Узбекистан",
+        "tg": "Ӯзбекистон",
+        "en": "Uzbekistan"
+      },
+      "main": true
+    },
+    {
+      "code": "VA",
+      "name": {
+        "ru": "Ватикан",
+        "tg": "Ватикан",
+        "en": "Vatican City"
+      },
+      "main": true
+    },
+    {
+      "code": "VC",
+      "name": {
+        "ru": "Сент-Винсент и Гренадины",
+        "tg": "Сент-Винсент ва Гренадина",
+        "en": "St. Vincent & Grenadines"
+      },
+      "main": true
+    },
+    {
+      "code": "VE",
+      "name": {
+        "ru": "Венесуэла",
+        "tg": "Венесуэла",
+        "en": "Venezuela"
+      },
+      "main": true
+    },
+    {
+      "code": "VG",
+      "name": {
+        "ru": "Виргинские о-ва (Великобритания)",
+        "tg": "Ҷазираҳои Виргини Британия",
+        "en": "British Virgin Islands"
+      },
+      "main": false
+    },
+    {
+      "code": "VI",
+      "name": {
+        "ru": "Виргинские о-ва (США)",
+        "tg": "Ҷазираҳои Виргини ИМА",
+        "en": "U.S. Virgin Islands"
+      },
+      "main": false
+    },
+    {
+      "code": "VN",
+      "name": {
+        "ru": "Вьетнам",
+        "tg": "Ветнам",
+        "en": "Vietnam"
+      },
+      "main": true
+    },
+    {
+      "code": "VU",
+      "name": {
+        "ru": "Вануату",
+        "tg": "Вануату",
+        "en": "Vanuatu"
+      },
+      "main": true
+    },
+    {
+      "code": "WF",
+      "name": {
+        "ru": "Уоллис и Футуна",
+        "tg": "Уоллис ва Футуна",
+        "en": "Wallis & Futuna"
+      },
+      "main": false
+    },
+    {
+      "code": "WS",
+      "name": {
+        "ru": "Самоа",
+        "tg": "Самоа",
+        "en": "Samoa"
+      },
+      "main": true
+    },
+    {
+      "code": "YE",
+      "name": {
+        "ru": "Йемен",
+        "tg": "Яман",
+        "en": "Yemen"
+      },
+      "main": true
+    },
+    {
+      "code": "ZA",
+      "name": {
+        "ru": "Южно-Африканская Республика",
+        "tg": "Африкаи Ҷанубӣ",
+        "en": "South Africa"
+      },
+      "main": true
+    },
+    {
+      "code": "ZM",
+      "name": {
+        "ru": "Замбия",
+        "tg": "Замбия",
+        "en": "Zambia"
+      },
+      "main": true
+    },
+    {
+      "code": "ZW",
+      "name": {
+        "ru": "Зимбабве",
+        "tg": "Зимбабве",
+        "en": "Zimbabwe"
+      },
+      "main": true
+    }
+  ]
+}

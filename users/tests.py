@@ -24,7 +24,7 @@ from .models import (
     ProfileNote,
     ProfileReport,
 )
-from .language_catalog import LANGUAGE_CATALOG
+from interface.language_catalog import LANGUAGE_CATALOG
 
 
 class AuthenticationTests(TestCase):
@@ -57,8 +57,8 @@ class AuthenticationTests(TestCase):
         )
         self.assertEqual(response.context['selected_language'], '')
         self.assertIn('JP', {code for code, _ in response.context['countries']})
-        self.assertContains(response, 'users/data/languages.json')
-        self.assertContains(response, 'users/data/countries.json')
+        self.assertContains(response, 'interface/data/languages.json')
+        self.assertContains(response, 'interface/data/countries.json')
 
     def test_learn_screen_accepts_other_language(self):
         user = User.objects.create_user(username='other_language_user', password='simple')
@@ -128,7 +128,7 @@ class AuthenticationTests(TestCase):
         self.assertNotContains(response, 'data-course-iso="abk"')
         self.assertNotContains(response, 'course-language-group-filter')
         self.assertContains(response, 'data-course-iso="sgh"')
-        self.assertContains(response, 'css/profile.css')
+        self.assertContains(response, 'interface/css/profile.css')
 
     def test_globe_card_localization_uses_interface_language(self):
         user = User.objects.create_user(username='globe_localization_user', password='simple')
@@ -157,7 +157,7 @@ class AuthenticationTests(TestCase):
         )
         self.assertContains(response, '<dt>Забон</dt><dd id="card-language"></dd>')
         self.assertContains(response, '<dt>Гурӯҳи забон</dt><dd id="group-name"></dd>')
-        self.assertContains(response, 'js/profile.js')
+        self.assertContains(response, 'interface/js/profile.js')
         self.assertContains(response, 'course-language-search')
         self.assertContains(response, 'globe/globe.js')
 
@@ -231,8 +231,8 @@ class AuthenticationTests(TestCase):
         settings_response = self.client.get(reverse('app'), {'view': 'settings'})
 
         self.assertContains(profile_response, 'class="profile-hero"')
-        self.assertContains(profile_response, 'static/js/profile.js')
-        self.assertContains(profile_response, 'static/css/profile.css')
+        self.assertContains(profile_response, 'static/interface/js/profile.js')
+        self.assertContains(profile_response, 'static/interface/css/profile.css')
         self.assertContains(profile_response, 'country-flags.svg#tj')
         self.assertContains(profile_response, 'country-flags.svg#ir')
         self.assertContains(
@@ -256,8 +256,8 @@ class AuthenticationTests(TestCase):
         response = self.client.get(reverse('app'), {'tab': 'chats'})
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'static/css/chats.css')
-        self.assertContains(response, 'static/js/chats.js')
+        self.assertContains(response, 'static/interface/css/chats.css')
+        self.assertContains(response, 'static/interface/js/chats.js')
         self.assertContains(response, 'Поиск по диалогам и каналам')
         self.assertContains(response, 'Основные')
         self.assertNotContains(response, '>Запросы<')

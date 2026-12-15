@@ -1,0 +1,378 @@
+{% if selected_chat %}
+  {% if selected_chat.folder == 'channels' %}
+    <div class="messages-feed" id="messages-feed">
+      {% for post in selected_chat.messages %}
+      <article class="channel-post-card">
+        <div class="channel-post-head">
+          <div class="channel-post-author">
+            {% include 'interface/partials/channel_avatar.html' with channel=selected_chat avatar_class='channel-post-badge' %}
+            <span class="channel-post-author-name">{{ post.sender }}</span>
+          </div>
+          <div class="channel-post-meta">
+            <span>👁 {{ post.views }}</span><span>•</span><span>{{ post.time }}</span>
+          </div>
+        </div>
+        <div class="channel-post-text">{{ post.text }}</div>
+        <div class="channel-post-footer">
+          <a class="post-comments-btn" href="{{ post.comments_url }}">💬 {{ ui.chat_comments }}: {{ post.comment_count }}</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    <div class="channel-bottom-bar">
+      {% if selected_chat.can_publish %}
+      <form class="channel-post-composer"
+            data-channel-post-form
+            data-url="{% url 'chats:create-channel-post' selected_chat.id %}">
+        {% csrf_token %}
+        <textarea maxlength="2000" required
+                  placeholder="{{ ui.chat_channel_post_placeholder }}"
+                  aria-label="{{ ui.chat_channel_post_placeholder }}"></textarea>
+        <button type="submit">{{ ui.chat_channel_publish }}</button>
+        <div class="chat-api-message" role="alert"></div>
+      </form>
+      {% endif %}
+      {% if not selected_chat.can_publish and not selected_chat.is_subscribed %}
+      <div class="channel-bar-actions">
+        <button type="button"
+                class="channel-sub-main-btn"
+                data-channel-subscription-toggle
+                data-channel-id="{{ selected_chat.id }}"
+                data-url="/chats/api/channels/{{ selected_chat.id }}/subscription/"
+                data-subscribe-label="{{ ui.channel_subscribe }}"
+                data-subscribed-label="{{ ui.channel_subscribed }}">
+          + {{ ui.channel_subscribe }}
+        </button>
+      </div>
+      {% endif %}
+    </div>
+  {% elif selected_chat.folder == 'requests' %}
+    <div class="messages-feed" id="messages-feed">
+      {% for message in selected_chat.messages %}
+      <div class="msg-bubble-row {{ message.side }}">
+        <div class="msg-bubble">{{ message.text }}</div>
+        <div class="msg-time">{{ message.time }}</div>
+      </div>
+      {% empty %}
+      <div class="msg-bubble-row system">
+        <div class="msg-system-pill">{{ ui.chat_request_pending }}</div>
+      </div>
+      {% endfor %}
+      {% if selected_chat.incoming %}
+      <div class="chat-request-actions" data-request-id="{{ selected_chat.request_id }}">
+        <button type="button" class="follow-blue-btn" data-request-action="accept">{{ ui.chat_request_accept }}</button>
+        <button type="button" class="request-decline-btn" data-request-action="decline">{{ ui.chat_request_decline }}</button>
+      </div>
+      {% else %}
+      <div class="msg-bubble-row system">
+        <div class="msg-system-pill">{{ ui.chat_request_pending }}</div>
+      </div>
+      {% endif %}
+    </div>
+  {% else %}
+    <div class="messages-feed" id="messages-feed">
+      <div id="chat-messages"
+           data-messages-url="{% if selected_chat.is_group %}{% url 'chats:group-messages' selected_chat.group_id %}{% else %}{% url 'chats:messages' selected_chat.conversation_id %}{% endif %}"
+           data-user-id="{{ request.user.pk }}"
+           data-socket-url="{% if selected_chat.is_group %}/ws/chats/groups/{{ selected_chat.group_id }}/{% else %}/ws/chats/{{ selected_chat.conversation_id }}/{% endif %}"
+           data-group-chat="{{ selected_chat.is_group|yesno:'true,false' }}">
+      {% for message in selected_chat.messages %}
+      {% if message.is_system %}
+      <div class="msg-bubble-row system" data-message-id="{{ message.id }}">
+        <div class="msg-system-pill">{{ message.text }}</div>
+      </div>
+      {% else %}
+      <div class="msg-bubble-row {{ message.side }}" data-message-id="{{ message.id }}">
+        {% if selected_chat.is_group and message.side == 'incoming' %}
+        <div class="msg-sender">{{ message.sender_name }}</div>
+        {% endif %}
+        <div class="msg-bubble">{{ message.text }}</div>
+        <div class="msg-time">{{ message.time }}</div>
+      </div>
+      {% endif %}
+      {% endfor %}
+      </div>
+    </div>
+    {% if selected_chat.is_blocked %}
+    <div class="chat-blocked-notice" role="status">
+      <span>{{ ui.chat_blocked_notice }}</span>
+      {% if selected_chat.blocked_by_me %}
+      <button type="button" data-profile-block-toggle data-action="unblock"
+              data-user-id="{{ selected_chat.other_user_id }}"
+              data-url="{% url 'profile_block' %}"
+              data-success-message="{{ ui.profile_unblock_success }}">{{ ui.profile_unblock }}</button>
+      {% endif %}
+    </div>
+    {% else %}
+      <form class="chat-composer-bar" id="chat-composer-form"
+            data-messages-url="{% if selected_chat.is_group %}{% url 'chats:group-messages' selected_chat.group_id %}{% else %}{% url 'chats:messages' selected_chat.conversation_id %}{% endif %}">
+        {% csrf_token %}
+        <input type="text" class="chat-composer-input" id="chat-msg-input"
+               placeholder="{{ ui.chat_message_ph }}" maxlength="2000" autocomplete="off">
+        <button type="submit" class="chat-send-btn" aria-label="{{ ui.chat_send_aria }}">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </form>
+    {% endif %}
+  {% endif %}
+{% else %}
+  <section class="chat-page" aria-label="{{ ui.tab_chats }}">
+    <form class="chat-search-row" method="get" action="{% url 'app' %}">
+      <input type="hidden" name="tab" value="chats">
+      <input type="hidden" name="folder" value="{{ chat_folder }}">
+      {% if chat_filter != 'all' %}<input type="hidden" name="filter" value="{{ chat_filter }}">{% endif %}
+      <div class="search-box-wrap">
+        <svg class="search-icon" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <input type="search" class="chat-search-input" id="chat-search-input" name="q" value="{{ chat_search }}" placeholder="{{ ui.chat_search_ph }}" aria-label="{{ ui.chat_search_ph }}">
+        {% if chat_search %}<a class="search-clear-btn" href="{{ chat_clear_url }}" aria-label="{{ ui.chat_clear_search }}">✕</a>{% endif %}
+        <div class="chat-user-search-results" id="chat-user-search-results"
+               data-search-url="{% url 'chats:search-users' %}"
+               data-profile-url="{% url 'app' %}" hidden></div>
+      </div>
+      <a class="filter-link-btn{% if chat_filter != 'all' %} active{% endif %}" href="{{ chat_filter_url }}">{{ chat_filter_label }}</a>
+    </form>
+
+    <div class="notes-strip" aria-label="{{ ui.chat_notes }}">
+      <button type="button" class="note-slot" id="open-chat-note-modal"
+              aria-label="{{ ui.chat_note_title }}"
+              data-note-expires-at="{{ my_note_expires_at }}"
+              data-note-empty="{{ ui.chat_note_empty }}">
+        <span class="note-bubble{% if not my_note %} muted{% endif %}">{% if my_note %}{{ my_note }}{% else %}{{ ui.chat_note_empty }}{% endif %}</span>
+        <div class="note-avatar-wrap">
+          <div class="note-avatar" style="background:{{ profile_theme }}">{{ profile_initial }}</div>
+          <span class="note-online-dot" data-own-presence{% if not my_online %} hidden{% endif %}></span>
+        </div>
+        <span class="note-user-label">{{ ui.chat_my_note }}</span>
+      </button>
+      {% for note in chat_notes %}
+      <a class="note-slot" href="{{ note.detail_url }}"
+         data-note-expires-at="{{ note.expires_at }}"
+         data-note-user-id="{{ note.profile_user_id }}">
+        <span class="note-bubble">{{ note.text }}</span>
+        <div class="note-avatar-wrap">
+          <div class="note-avatar{% if note.folder == 'channels' %} is-channel{% endif %}" style="background:{{ note.gradient }}">{{ note.initial }}</div>
+          <span class="note-online-dot"{% if not note.online %} hidden{% endif %}></span>
+        </div>
+        <span class="note-user-label">{{ note.name }}</span>
+      </a>
+      {% endfor %}
+    </div>
+
+    <nav class="chat-pills-grid" aria-label="{{ ui.chat_categories }}">
+      {% for item in chat_folders %}
+      <a class="chat-pill-tab{% if item.key == chat_folder %} active{% endif %}" href="{{ item.url }}" {% if item.key == chat_folder %}aria-current="page"{% endif %}>
+        <span>{{ item.label }}</span>
+        <span class="unread-badge"
+              data-unread-badge="folder"
+              data-folder="{{ item.key }}"
+              {% if not item.unread_count %}hidden{% endif %}>{{ item.unread_count }}</span>
+      </a>
+      {% endfor %}
+    </nav>
+
+    <section class="chat-list-card" aria-label="{{ ui.chat_conversation_list }}">
+      {% if chat_people %}
+      <div class="chat-people-heading">{{ ui.chat_people_matching }}</div>
+      {% for person in chat_people %}
+      <a class="suggest-row chat-profile-result" href="{{ person.profile_url }}">
+        <div class="suggest-left">
+          <span class="suggest-avatar" style="background:{{ person.gradient }}">{{ person.initial }}</span>
+          <div class="chat-mid">
+            <span class="suggest-handle">{{ person.name }}</span>
+            <div class="suggest-sub">@{{ person.username }}</div>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+      {% endif %}
+      {% for chat in chats %}
+        {% if chat.folder == 'requests' %}
+        <div class="suggest-row">
+          <div class="suggest-left">
+            <a class="suggest-avatar" href="{{ chat.profile_url }}" style="background:{{ chat.gradient }}">{{ chat.initial }}</a>
+            <div class="chat-mid">
+              <a class="suggest-handle chat-profile-link" href="{{ chat.profile_url }}">{{ chat.name }}</a>
+              <div class="suggest-sub">{{ chat.last_message }}</div>
+            </div>
+          </div>
+          <div class="suggest-actions">
+            {% if chat.unread %}<span class="unread-badge">{{ chat.unread }}</span>{% endif %}
+            {% if chat.incoming %}
+            <a class="follow-blue-btn" href="{{ chat.detail_url }}">{{ ui.chat_reply_request }}</a>
+            {% else %}
+            <span class="chat-request-waiting">{{ ui.chat_request_waiting }}</span>
+            {% endif %}
+          </div>
+        </div>
+        {% else %}
+        <a class="chat-row" href="{{ chat.detail_url }}">
+          <div class="chat-avatar-box{% if chat.folder == 'channels' %} is-channel{% elif chat.is_group %} is-group{% endif %}{% if chat.online %} has-story{% endif %}"{% if chat.info_url %} data-chat-profile-url="{{ chat.info_url }}"{% elif chat.profile_url %} data-chat-profile-url="{{ chat.profile_url }}"{% endif %}>
+            {% if chat.folder == 'channels' %}
+              {% include 'interface/partials/channel_avatar.html' with channel=chat avatar_class='chat-avatar-inner' %}
+            {% else %}
+              <div class="chat-avatar-inner" style="background:{{ chat.gradient }}">{{ chat.initial }}</div>
+            {% endif %}
+            {% if chat.online and chat.folder != 'channels' %}<span class="chat-online-badge"></span>{% endif %}
+          </div>
+          <div class="chat-mid">
+            <div class="chat-name-row">
+              {% if chat.is_group %}<span aria-hidden="true">👥</span>{% endif %}
+              <span class="chat-title">{{ chat.name }}</span>
+              {% if chat.group_language and chat.group_language != 'general' %}
+                <span class="group-lang-badge">
+                  {% if chat.group_country_code %}
+                    {% include 'interface/partials/country_flag.html' with country_code=chat.group_country_code flag_class='group-language-flag' %}
+                  {% endif %}
+                  {{ chat.group_language|upper }}
+                </span>
+              {% endif %}
+              {% if chat.verified %}<span class="verified-tick" aria-label="{{ ui.chat_verified }}">✓</span>{% endif %}
+            </div>
+            <div class="chat-preview{% if chat.unread %} unread{% endif %}">{{ chat.last_message }}</div>
+          </div>
+          <div class="chat-right">
+            <span class="chat-time">{{ chat.time }}</span>
+            {% if chat.unread %}<span class="unread-badge">{{ chat.unread }}</span>{% endif %}
+          </div>
+        </a>
+        {% endif %}
+      {% empty %}
+        <div class="chat-empty-state">
+          {% if chat_search and chat_people %}{% elif chat_search %}{{ ui.chat_search_empty }}: “{{ chat_search }}”{% else %}{{ ui.chat_empty }}{% endif %}
+        </div>
+      {% endfor %}
+    </section>
+  </section>
+
+  <div id="chat-fab-root">
+    <div class="chat-fab-wrap">
+      <div class="chat-fab-anchor">
+        <div class="fab-menu-popover chat-new-message-panel" id="chat-new-message-panel" hidden>
+          <strong>{{ ui.chat_new_message }}</strong>
+          <p>{{ ui.chat_new_message_help }}</p>
+          <button type="button" class="fab-menu-item" data-open-chat-delete>
+            <span class="fab-menu-icon">🗑</span><span>{{ ui.chat_delete_chats }}</span>
+          </button>
+          <button type="button" class="fab-menu-item" data-open-chat-group>
+            <span class="fab-menu-icon">👥</span><span>{{ ui.chat_create_group }}</span>
+          </button>
+        </div>
+        <button type="button" class="chat-fab-btn" id="chat-fab-toggle-btn" aria-label="{{ ui.chat_new_message }}" aria-expanded="false">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.48 2 2 6.03 2 11c0 2.39 1.03 4.56 2.71 6.17-.18 1.38-.77 2.65-1.56 3.55-.27.31-.06.8.35.78 1.84-.11 3.74-.72 5.14-1.69 1.07.28 2.2.44 3.36.44 5.52 0 10-4.03 10-9S17.52 2 12 2zm1 10h2a1 1 0 110 2h-2v2a1 1 0 11-2 0v-2H9a1 1 0 110-2h2v-2a1 1 0 112 0v2z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="chat-note-modal" hidden>
+    <section class="modal-sheet" role="dialog" aria-modal="true"
+             aria-labelledby="chat-note-modal-title">
+      <div class="modal-head">
+        <h2 class="modal-title" id="chat-note-modal-title">{{ ui.chat_note_title }}</h2>
+        <button type="button" class="close-x" data-close-chat-note
+                aria-label="{{ ui.chat_back }}">✕</button>
+      </div>
+      <form class="form-stack" id="chat-note-form"
+            data-publish-url="{% url 'chats:publish-note' %}">
+        <textarea class="bio-area" id="chat-note-text" maxlength="60"
+                  placeholder="{{ ui.chat_note_placeholder }}">{{ my_note }}</textarea>
+        <div class="chat-api-message" id="chat-note-error" role="alert"></div>
+        <button type="submit" class="btn-primary">{{ ui.chat_note_publish }}</button>
+        {% if my_note %}
+        <button type="button" class="btn-danger"
+                data-delete-chat-note
+                data-delete-url="{% url 'chats:delete-note' %}">{{ ui.chat_note_delete }}</button>
+        {% endif %}
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="chat-group-modal" hidden>
+    <section class="modal-sheet" role="dialog" aria-modal="true"
+             aria-labelledby="chat-group-modal-title">
+      <div class="modal-head">
+        <h2 class="modal-title" id="chat-group-modal-title">{{ ui.chat_create_group }}</h2>
+        <button type="button" class="close-x" data-close-chat-group aria-label="{{ ui.chat_back }}">✕</button>
+      </div>
+      <form class="form-stack" id="chat-group-form"
+            data-create-url="{% url 'chats:create-group' %}">
+        <div>
+          <label class="field-label" for="chat-group-name">{{ ui.chat_group_name }}</label>
+          <input class="text-input" id="chat-group-name" name="name"
+                 maxlength="40" required>
+        </div>
+        <div>
+          <label class="field-label" for="chat-group-description">{{ ui.chat_group_description }}</label>
+          <textarea class="bio-area" id="chat-group-description" name="description"
+                    maxlength="200"></textarea>
+        </div>
+        <div>
+          <label class="field-label" for="chat-group-language">{{ ui.chat_group_language }}</label>
+          <select class="select-input" id="chat-group-language" name="language">
+            <option value="general">{{ ui.chat_group_language_general }}</option>
+            {% for language in learning_languages %}
+            <option value="{{ language.iso }}">{{ language.iso|upper }} — {{ language.localized_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <span class="field-label">{{ ui.chat_group_color }}</span>
+          <div class="swatch-row">
+            {% for theme in profile_themes %}
+            <button type="button" class="swatch-btn{% if forloop.first %} active{% endif %}"
+                    data-chat-group-theme="{{ forloop.counter0 }}"
+                    style="background:{{ theme }}" aria-label="{{ ui.chat_group_color }} {{ forloop.counter }}"></button>
+            {% endfor %}
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="chat-group-user-search">{{ ui.chat_group_members }}</label>
+          <div class="chat-group-member-input">
+            <div class="chat-group-selected" id="chat-group-selected"></div>
+            <input class="chat-group-member-search" type="search" id="chat-group-user-search"
+                   placeholder="{{ ui.chat_new_search_ph }}" autocomplete="off">
+          </div>
+          <div class="member-pick-list" id="chat-group-user-results"
+               data-search-url="{% url 'chats:search-users' %}"></div>
+        </div>
+        <div class="chat-api-message" id="chat-group-error" role="alert"></div>
+        <button type="submit" class="btn-primary">{{ ui.chat_group_submit }}</button>
+      </form>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="chat-delete-modal" hidden>
+    <section class="modal-sheet" role="dialog" aria-modal="true"
+             aria-labelledby="chat-delete-modal-title">
+      <div class="modal-head">
+        <h2 class="modal-title" id="chat-delete-modal-title">{{ ui.chat_delete_chats }}</h2>
+        <button type="button" class="close-x" data-close-chat-delete
+                aria-label="{{ ui.chat_back }}">✕</button>
+      </div>
+      <div class="chat-delete-list">
+        {% for chat in chats %}
+        {% if chat.folder != 'channels' %}
+        <label class="chat-delete-row">
+          <input type="checkbox" data-chat-delete-id="{{ chat.id }}">
+          <span class="chat-delete-avatar{% if chat.folder == 'channels' or chat.is_group %} is-square{% endif %}" style="background:{{ chat.gradient }}">{{ chat.initial }}</span>
+          <span class="chat-delete-copy">
+            <strong>{{ chat.name }}</strong>
+            <span>{{ chat.last_message }}</span>
+          </span>
+        </label>
+        {% endif %}
+        {% endfor %}
+      </div>
+      <button type="button" class="btn-danger" id="chat-delete-selected"
+              data-delete-url="{% url 'chats:delete-chats' %}"
+              data-confirm="{{ ui.chat_delete_confirm }}"
+              data-success="{{ ui.chat_deleted }}"
+              disabled>{{ ui.chat_delete_selected }}</button>
+    </section>
+  </div>
+{% endif %}

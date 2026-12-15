@@ -1,0 +1,108 @@
+<section class="chat-info-page">
+  {% if selected_chat.folder == 'channels' %}
+  <section class="channel-info-hero" style="background:{{ selected_chat.gradient }}">
+    {% include 'interface/partials/channel_avatar.html' with channel=selected_chat avatar_class='channel-info-avatar' %}
+    <h1>{{ selected_chat.name }}{% if selected_chat.verified %}<span class="verified-tick" aria-label="{{ ui.chat_verified }}">✓</span>{% endif %}</h1>
+    <p>{{ selected_chat.status_text }}</p>
+    <div class="chat-info-actions">
+      <button type="button"
+              class="chat-info-action-btn{% if selected_chat.is_subscribed %} subscribed{% endif %}"
+              data-channel-subscription-toggle
+              data-channel-id="{{ selected_chat.id }}"
+              data-url="/chats/api/channels/{{ selected_chat.id }}/subscription/"
+              data-subscribe-label="{{ ui.channel_subscribe }}"
+              data-subscribed-label="{{ ui.channel_subscribed }}">
+        {% if selected_chat.is_subscribed %}✓ {{ ui.channel_subscribed }}{% else %}+ {{ ui.channel_subscribe }}{% endif %}
+      </button>
+      <button type="button" class="chat-info-action-btn"
+              data-channel-mute
+              data-channel-id="{{ selected_chat.id }}"
+              data-user-id="{{ request.user.pk }}"
+              data-mute-label="{{ ui.channel_mute }}"
+              data-unmute-label="{{ ui.channel_unmute }}"
+              aria-pressed="false">🔕 {{ ui.channel_mute }}</button>
+    </div>
+  </section>
+
+  <section class="card channel-info-description">
+    <div class="card-head-row">
+      <h2 class="card-kicker">{{ ui.chat_channel_description }}</h2>
+      <span class="group-lang-badge">{{ ui.channel_profile_kind }}</span>
+    </div>
+    <p>{{ selected_chat.description_text }}</p>
+    <div class="channel-info-language">
+      <span>{{ ui.chat_channel_language }}</span>
+      <strong>{{ selected_chat.language|upper }} · {{ selected_chat.language_label }}</strong>
+    </div>
+  </section>
+  {% else %}
+  <section class="group-info-hero" style="background:{{ selected_chat.gradient }}">
+    <div class="channel-info-avatar">{{ selected_chat.initial }}</div>
+    <h1>{{ selected_chat.name }}</h1>
+    <p>{{ selected_chat.member_count }} {{ ui.chat_group_member_suffix }}</p>
+    {% if selected_chat.description %}<p class="group-info-description">{{ selected_chat.description }}</p>{% endif %}
+    <span class="group-lang-badge">
+      {% if selected_chat.group_country_code %}
+        {% include 'interface/partials/country_flag.html' with country_code=selected_chat.group_country_code flag_class='group-language-flag' %}
+      {% endif %}
+      {{ selected_chat.language_label }}
+    </span>
+  </section>
+
+  <section class="card group-info-members">
+    <div class="card-head-row">
+      <h2 class="card-kicker">{{ ui.chat_group_members }} ({{ selected_chat.member_count }})</h2>
+      <button type="button" class="chat-info-add-member" data-group-add-open>
+        + {{ ui.chat_group_add_member }}
+      </button>
+    </div>
+    <div class="user-list">
+      {% for member in selected_chat.group_members %}
+      <div class="user-row">
+        {% if member.profile_url %}<a class="user-row-left social-person-link" href="{{ member.profile_url }}">{% else %}<div class="user-row-left">{% endif %}
+          <span class="mini-avatar">{{ member.initial }}</span>
+          <span class="social-user-copy">
+            <span class="social-name-line">
+              {% if member.country_code and member.country_code != 'NONE' %}<span class="social-country-code">{{ member.country_code }}</span>{% endif %}
+              <strong class="user-row-name">{{ member.name }}</strong>
+            </span>
+            <span class="user-row-sub">@{{ member.username }}</span>
+          </span>
+        {% if member.profile_url %}</a>{% else %}</div>{% endif %}
+        <span class="group-member-role">
+          {% if member.role == 'owner' %}{{ ui.chat_group_member_owner }}{% elif member.role == 'admin' %}{{ ui.chat_group_member_admin }}{% else %}{{ ui.chat_group_member }}{% endif %}
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" class="chat-info-leave-group"
+            data-group-leave
+            data-url="{% url 'chats:leave-group' selected_chat.group_id %}"
+            data-confirm="{{ ui.chat_group_leave_confirm }}"
+            data-success="{{ ui.chat_group_left }}"
+            data-list-url="{{ chat_base_url }}">
+      {{ ui.chat_group_leave }}
+    </button>
+  </section>
+
+  <div class="modal-backdrop" id="chat-group-invite-modal" hidden>
+    <section class="modal-sheet" role="dialog" aria-modal="true"
+             aria-labelledby="chat-group-invite-title">
+      <div class="modal-head">
+        <h2 class="modal-title" id="chat-group-invite-title">{{ ui.chat_group_add_member }}</h2>
+        <button type="button" class="modal-close" data-close-group-invite
+                aria-label="{{ ui.chat_back }}">✕</button>
+      </div>
+      <input type="search" class="text-input" id="chat-group-invite-search"
+             placeholder="{{ ui.chat_group_search_mutual }}"
+             data-search-url="{% url 'chats:search-users' %}"
+             data-empty-label="{{ ui.chat_search_empty }}"
+             data-added-message="{{ ui.chat_group_member_added }}"
+             data-exists-message="{{ ui.chat_group_member_exists }}">
+      <div class="member-pick-list" id="chat-group-invite-results"
+           data-add-url="{% url 'chats:add-group-members' selected_chat.group_id %}"></div>
+      <div class="chat-api-message" id="chat-group-invite-error" role="alert"></div>
+    </section>
+  </div>
+  {% endif %}
+</section>

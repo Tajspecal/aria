@@ -1,0 +1,13 @@
+{% load static %}
+<div class="{{ avatar_class }}{% if channel.country_flag %} channel-avatar-with-flag{% endif %}"
+     style="background:{{ channel.gradient }}"
+     {% if channel.country_flag %}role="img" aria-label="{{ channel.name }} · {{ channel.country_code }} {{ channel.language }}" title="{{ channel.country_code }} · {{ channel.language }}"{% endif %}>
+  {% if channel.country_flag %}
+    {% include 'interface/partials/country_flag.html' with country_code=channel.country_flag flag_class='channel-country-flag' %}
+    {% if channel.show_language_tag %}
+      <span class="channel-language-tag">{{ channel.language }}</span>
+    {% endif %}
+  {% else %}
+    {{ channel.initial }}
+  {% endif %}
+</div>

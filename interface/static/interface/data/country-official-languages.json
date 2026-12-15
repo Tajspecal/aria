@@ -1,0 +1,278 @@
+{
+  "TJ": [
+    "tg",
+    "tgk",
+    "tj"
+  ],
+  "IR": [
+    "fa",
+    "fas",
+    "pes"
+  ],
+  "AF": [
+    "fa",
+    "fas",
+    "pes",
+    "ps",
+    "pus"
+  ],
+  "RU": [
+    "ru",
+    "rus"
+  ],
+  "UZ": [
+    "uz",
+    "uzb"
+  ],
+  "KZ": [
+    "kaz",
+    "kk",
+    "ru",
+    "rus"
+  ],
+  "KG": [
+    "kir",
+    "ky",
+    "ru",
+    "rus"
+  ],
+  "DE": [
+    "de",
+    "deu",
+    "ger"
+  ],
+  "AD": [
+    "cat"
+  ],
+  "AL": [
+    "sqi"
+  ],
+  "AM": [
+    "hye"
+  ],
+  "AZ": [
+    "aze"
+  ],
+  "BD": [
+    "ben"
+  ],
+  "BG": [
+    "bul"
+  ],
+  "BY": [
+    "bel"
+  ],
+  "CA": [
+    "eng",
+    "fra"
+  ],
+  "CD": [
+    "lin"
+  ],
+  "CN": [
+    "cmn"
+  ],
+  "CZ": [
+    "ces"
+  ],
+  "DK": [
+    "dan"
+  ],
+  "EE": [
+    "est"
+  ],
+  "ES": [
+    "eus",
+    "glg",
+    "spa"
+  ],
+  "ET": [
+    "amh"
+  ],
+  "FI": [
+    "fin",
+    "sme",
+    "swe"
+  ],
+  "FO": [
+    "fao"
+  ],
+  "FR": [
+    "fra"
+  ],
+  "GB": [
+    "cym",
+    "eng",
+    "gla"
+  ],
+  "GE": [
+    "abk",
+    "kat"
+  ],
+  "GL": [
+    "kal"
+  ],
+  "GR": [
+    "ell"
+  ],
+  "HR": [
+    "hrv"
+  ],
+  "HU": [
+    "hun"
+  ],
+  "ID": [
+    "ind"
+  ],
+  "IE": [
+    "eng",
+    "gle"
+  ],
+  "IL": [
+    "heb"
+  ],
+  "IN": [
+    "guj",
+    "hin",
+    "kan",
+    "mal",
+    "mar",
+    "pan",
+    "tel"
+  ],
+  "IS": [
+    "isl"
+  ],
+  "IT": [
+    "ita"
+  ],
+  "JP": [
+    "jpn"
+  ],
+  "KH": [
+    "khm"
+  ],
+  "KR": [
+    "kor"
+  ],
+  "LA": [
+    "lao"
+  ],
+  "LK": [
+    "sin",
+    "tam"
+  ],
+  "LT": [
+    "lit"
+  ],
+  "LU": [
+    "ltz"
+  ],
+  "LV": [
+    "lav"
+  ],
+  "MA": [
+    "tzm"
+  ],
+  "MG": [
+    "mlg"
+  ],
+  "MK": [
+    "mkd"
+  ],
+  "MM": [
+    "mya"
+  ],
+  "MN": [
+    "khk"
+  ],
+  "MT": [
+    "mlt"
+  ],
+  "MY": [
+    "zsm"
+  ],
+  "NL": [
+    "fry",
+    "nld"
+  ],
+  "NO": [
+    "nor",
+    "sme"
+  ],
+  "NP": [
+    "nep"
+  ],
+  "NZ": [
+    "mri"
+  ],
+  "PE": [
+    "que"
+  ],
+  "PH": [
+    "tgl"
+  ],
+  "PL": [
+    "pol"
+  ],
+  "PT": [
+    "por"
+  ],
+  "PY": [
+    "grn"
+  ],
+  "RO": [
+    "ron"
+  ],
+  "RS": [
+    "srp"
+  ],
+  "SA": [
+    "arb"
+  ],
+  "SE": [
+    "swe"
+  ],
+  "SI": [
+    "slv"
+  ],
+  "SK": [
+    "slk"
+  ],
+  "SO": [
+    "som"
+  ],
+  "TH": [
+    "tha"
+  ],
+  "TM": [
+    "tuk"
+  ],
+  "TR": [
+    "tur"
+  ],
+  "TW": [
+    "nan"
+  ],
+  "TZ": [
+    "swh"
+  ],
+  "UA": [
+    "ukr"
+  ],
+  "US": [
+    "eng",
+    "haw"
+  ],
+  "VN": [
+    "vie"
+  ],
+  "ZA": [
+    "afr",
+    "xho",
+    "zul"
+  ],
+  "ZW": [
+    "sna"
+  ]
+}

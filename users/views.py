@@ -29,7 +29,12 @@ from .chat_data import (
     should_show_language_tag,
 )
 from .forms import RegistrationForm
-from .language_catalog import SUPPORTED_LANGUAGE_CODES, normalize_language_code
+from .language_catalog import (
+    LANGUAGE_CATALOG,
+    LANGUAGE_COUNTRY_CODES,
+    SUPPORTED_LANGUAGE_CODES,
+    normalize_language_code,
+)
 from .models import (
     ChannelSubscription,
     Profile,
@@ -40,7 +45,7 @@ from .models import (
 from .profile_data import ACHIEVEMENTS, ACTIVE_LANGUAGES, COUNTRIES, PROFILE_THEMES
 from .profile_forms import ProfileEditForm, ProfileUpdateForm
 from .presence import PRESENCE_WINDOW, is_online
-from .translations import UI_TEXT, get_ui_text
+from .translations import GLOBE_LANGUAGE_GROUPS, UI_TEXT, get_ui_text
 
 
 def _social_profile_row(user, following_ids):
@@ -141,7 +146,7 @@ def learn_view(request):
     if request.method == 'POST':
         language = normalize_language_code(request.POST.get('language', ''))
         country = request.POST.get('country', '')
-        if language not in {code for code, _ in languages}:
+        if language != 'other' and language not in {code for code, _ in languages}:
             error = 'Выберите язык.'
         elif country not in {code for code, _ in countries}:
             error = 'Выберите страну.'
@@ -252,6 +257,25 @@ def app_view(request):
         }
         for country in COUNTRIES
     ]
+    globe_localization = {
+        'ui_language': profile.ui_language,
+        'flag_label': ui['globe_flag_label'],
+        'country_names': {
+            country['code'].lower(): country['localized_name']
+            for country in localized_countries
+        },
+        'language_names': {
+            language['name']['ru']: language['name'].get(
+                profile.ui_language,
+                language['name']['ru'],
+            )
+            for language in LANGUAGE_CATALOG
+        },
+        'language_group_names': {
+            group: names.get(profile.ui_language, names['ru'])
+            for group, names in GLOBE_LANGUAGE_GROUPS.items()
+        },
+    }
     learning_languages = [
         {
             **language,
@@ -267,12 +291,62 @@ def app_view(request):
         for language in ACTIVE_LANGUAGES
         if not language.get('bridge')
     ]
-    current_course = next(
-        (
-            language for language in learning_languages
-            if language['iso'] == active_course_iso
-        ),
-        learning_languages[0],
+    course_languages = [
+        language for language in learning_languages
+        if language.get('course_available')
+    ]
+    course_picker_languages = [
+        {
+            **language,
+            'country_code': LANGUAGE_COUNTRY_CODES[language['iso']],
+            'course_available': bool(
+                language.get('course_available') and not language.get('bridge')
+            ),
+            'show_language_tag': should_show_language_tag(
+                LANGUAGE_COUNTRY_CODES[language['iso']],
+                language['iso'],
+            ),
+            'localized_name': language['name'].get(
+                profile.ui_language,
+                language['name']['ru'],
+            ),
+        }
+        for language in LANGUAGE_CATALOG
+    ]
+    other_course = {
+        'iso': 'other',
+        'app_code': 'other',
+        'country_code': '',
+        'native': ui['course_other'],
+        'name': {
+            'ru': ui['course_other'],
+            'tg': ui['course_other'],
+            'en': ui['course_other'],
+            'fa': ui['course_other'],
+        },
+        'localized_name': ui['course_other'],
+        'course_available': True,
+        'show_language_tag': False,
+    }
+    course_picker_languages.append(other_course)
+    course_picker_languages.sort(
+        key=lambda language: (
+            language['iso'] != active_course_iso,
+            language['iso'] == 'other',
+            not language['course_available'],
+            language['localized_name'].casefold(),
+        )
+    )
+    current_course = (
+        other_course
+        if active_course_iso == 'other'
+        else next(
+            (
+                language for language in learning_languages
+                if language['iso'] == active_course_iso
+            ),
+            learning_languages[0],
+        )
     )
     achievements = [
         {
@@ -763,7 +837,10 @@ def app_view(request):
             'followers_list': followers_list,
             'following_list': following_list,
             'countries': localized_countries,
+            'globe_localization': globe_localization,
             'learning_languages': learning_languages,
+            'course_languages': course_languages,
+            'course_picker_languages': course_picker_languages,
             'achievements': achievements,
             'unlocked_achievement_count': sum(
                 achievement['unlocked'] for achievement in achievements

@@ -42,6 +42,7 @@ const OTHER = {
   fr: ['Французский', '#85788a', 'Романские', 'fr lu mc ht sn ml bf ne ci gn bj tg cm cf td ga cg cd km'],
   it: ['Итальянский', '#94817c', 'Романские', 'it sm va'], ro: ['Румынский', '#8b7775', 'Романские', 'ro md'],
   el: ['Греческий', '#7f8f9a', 'Прочие', 'gr cy'], sq: ['Албанский', '#8a8d79', 'Прочие', 'al xk'],
+  cat: ['Каталанский', '', 'Романские', ''],
   hy: ['Армянский', '#96807f', 'Прочие', 'am'], ka: ['Грузинский', '#7f9288', 'Прочие', 'ge'],
   lt: ['Литовский', '#878b92', 'Балтийские', 'lt'], lv: ['Латышский', '#777b84', 'Балтийские', 'lv'],
   fi: ['Финский', '#7b8f93', 'Уральские', 'fi'], et: ['Эстонский', '#6f858a', 'Уральские', 'ee'], hu: ['Венгерский', '#8a9097', 'Уральские', 'hu'],
@@ -87,7 +88,7 @@ for (const [key, [name, color, group, codes]] of Object.entries(OTHER)) {
   LANGS[key] = [name, color, group];
   for (const code of (codes || '').split(' ').filter(Boolean)) COUNTRY_LANG[code] = key;
 }
-Object.assign(COUNTRY_LANG, { ir: 'fa', af: 'dari', tj: 'tjS', pk: 'ur' });
+Object.assign(COUNTRY_LANG, { ir: 'fa', af: 'dari', tj: 'tjS', pk: 'ur', ad: 'cat' });
 
 const list = (key, names) => Object.fromEntries(names.split('; ').map(n => [n, key]));
 

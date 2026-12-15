@@ -24,6 +24,7 @@ from .models import (
     ProfileNote,
     ProfileReport,
 )
+from .language_catalog import LANGUAGE_CATALOG
 
 
 class AuthenticationTests(TestCase):
@@ -58,8 +59,20 @@ class AuthenticationTests(TestCase):
         self.assertIn('JP', {code for code, _ in response.context['countries']})
         self.assertContains(response, 'users/data/languages.json')
         self.assertContains(response, 'users/data/countries.json')
-        self.assertContains(response, 'globe/data.js')
-        self.assertContains(response, 'globe/models/earth.glb')
+
+    def test_learn_screen_accepts_other_language(self):
+        user = User.objects.create_user(username='other_language_user', password='simple')
+        self.client.force_login(user)
+
+        response = self.client.post(
+            reverse('learn'),
+            {'language': 'other', 'country': 'TJ'},
+        )
+
+        self.assertRedirects(response, reverse('app'))
+        profile = Profile.objects.get(user=user)
+        self.assertEqual(profile.learning_language, 'other')
+        self.assertEqual(profile.country_code, 'TJ')
 
     def test_learn_screen_accepts_country_selected_from_world_map(self):
         user = User.objects.create_user(username='map_country_user', password='simple')
@@ -84,11 +97,94 @@ class AuthenticationTests(TestCase):
             defaults={'learning_language': 'fa'},
         )
 
-        response = self.client.get(reverse('app'))
+        response = self.client.get(f'{reverse("app")}?tab=lessons')
 
         self.assertEqual(response.context['active_course_iso'], 'pes')
+        self.assertEqual(
+            [language['iso'] for language in response.context['course_languages']],
+            ['sgh', 'tj', 'pes', 'wbl', 'yai'],
+        )
+        picker_languages = response.context['course_picker_languages']
+        self.assertEqual(len(picker_languages), len(LANGUAGE_CATALOG) + 1)
+        self.assertEqual(picker_languages[0]['iso'], 'pes')
+        visible_picker_languages = [
+            language for language in picker_languages
+            if language['course_available']
+        ]
+        self.assertTrue(all(
+            language['country_code']
+            for language in picker_languages
+            if language['iso'] != 'other'
+        ))
+        available_count = sum(
+            language['course_available'] for language in picker_languages
+        )
+        self.assertEqual(available_count, len(response.context['course_languages']) + 1)
+        self.assertEqual(
+            response.content.count(b'data-course-option'),
+            len(visible_picker_languages),
+        )
+        self.assertNotContains(response, 'course-language-availability')
+        self.assertNotContains(response, 'data-course-iso="abk"')
+        self.assertNotContains(response, 'course-language-group-filter')
+        self.assertContains(response, 'data-course-iso="sgh"')
         self.assertContains(response, 'css/profile.css')
+
+    def test_globe_card_localization_uses_interface_language(self):
+        user = User.objects.create_user(username='globe_localization_user', password='simple')
+        self.client.force_login(user)
+        Profile.objects.update_or_create(
+            user=user,
+            defaults={'ui_language': 'tg'},
+        )
+
+        response = self.client.get(f'{reverse("app")}?tab=lessons')
+        localization = response.context['globe_localization']
+        kazakh = next(
+            language for language in LANGUAGE_CATALOG
+            if language['name']['ru'] == 'Казахский'
+        )
+
+        self.assertEqual(localization['ui_language'], 'tg')
+        self.assertEqual(localization['country_names']['kz'], 'Қазоқистон')
+        self.assertEqual(
+            localization['language_names']['Казахский'],
+            kazakh['name']['tg'],
+        )
+        self.assertEqual(
+            localization['language_group_names']['Тюркские'],
+            'Туркӣ',
+        )
+        self.assertContains(response, '<dt>Забон</dt><dd id="card-language"></dd>')
+        self.assertContains(response, '<dt>Гурӯҳи забон</dt><dd id="group-name"></dd>')
         self.assertContains(response, 'js/profile.js')
+        self.assertContains(response, 'course-language-search')
+        self.assertContains(response, 'globe/globe.js')
+
+    def test_course_picker_shows_other_for_profiles_without_a_selected_course(self):
+        user = User.objects.create_user(username='other_course_user', password='simple')
+        self.client.force_login(user)
+        profile, _ = Profile.objects.update_or_create(
+            user=user,
+            defaults={'learning_language': 'other'},
+        )
+
+        response = self.client.get(f'{reverse("app")}?tab=lessons')
+
+        self.assertEqual(response.context['active_course_iso'], 'other')
+        self.assertEqual(response.context['current_course']['localized_name'], 'Другое')
+        self.assertEqual(response.context['current_course']['country_code'], '')
+        self.assertContains(response, 'data-course-iso="other"')
+
+        response = self.client.post(reverse('app'), {
+            'action': 'select_course',
+            'learning_language': 'other',
+            'return_view': 'lessons',
+        })
+
+        self.assertRedirects(response, f"{reverse('app')}?tab=lessons")
+        profile.refresh_from_db()
+        self.assertEqual(profile.learning_language, 'other')
 
     def test_profile_update_persists_profile_and_preferences(self):
         user = User.objects.create_user(username='profile_user', password='simple')

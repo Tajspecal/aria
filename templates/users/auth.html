@@ -8,15 +8,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/auth.css' %}">
-  <link rel="stylesheet" href="{% static 'globe/globe.css' %}?v=4">
-  <link rel="stylesheet" href="{% static 'css/auth-globe.css' %}?v=10">
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}?v=11">
+  <link rel="stylesheet" href="{% static 'globe/globe.css' %}?v=18">
+  <link rel="stylesheet" href="{% static 'css/auth-globe.css' %}?v=18">
 </head>
 <body>
 <main class="app">
   <!-- Верхняя навигация (на внутренних экранах) -->
   <header class="top" id="topbar" hidden>
-    <button class="iconbtn" id="back" data-i-aria="back_label" aria-label="Back">←</button>
+    <button class="iconbtn back-arrow" id="back" data-i-aria="back_label" aria-label="Back">←</button>
     <span class="brandmini"><img class="aria-logo-img" alt="Aria">Aria</span>
   </header>
 
@@ -54,7 +54,10 @@
 
   <!-- 2. LOGIN SCREEN -->
   <section class="screen{% if screen == 'login' %} active{% endif %}" data-screen="login">
-    <h2 class="ttl" data-i="login_title"></h2>
+    <div class="login-heading">
+      <button class="iconbtn back-arrow" type="button" data-go="welcome" data-i-aria="back_label" aria-label="Back">←</button>
+      <h2 class="ttl" data-i="login_title"></h2>
+    </div>
     <div class="panel">
       <form id="login-form" method="post" action="{% url 'login' %}" style="display:flex;flex-direction:column;gap:16px">
         {% csrf_token %}
@@ -139,12 +142,14 @@
 
   <!-- 5. TARGET LANGUAGE & COUNTRY SCREEN (Step 2) -->
   <section class="screen{% if screen == 'learn' %} active{% endif %}" data-screen="learn">
-    <h2 class="ttl" data-i="learn_title"></h2>
-    <form id="learn-form" method="post" action="{% url 'learn' %}" style="display:flex;flex-direction:column;gap:16px">
+    <div class="learn-heading">
+      <span class="learn-heading-script" data-i="learn_script">Which language</span>
+      <h2 class="ttl" data-i="learn_title">Какой язык хотите изучать?</h2>
+    </div>
+    <form id="learn-form" method="post" action="{% url 'learn' %}">
       {% csrf_token %}
-    <div class="panel">
-      <div class="field">
-        <label for="learn-lang" data-i="learn_lang"></label>
+      <div class="learn-language-field">
+        <label for="learn-lang" class="learn-language-label" data-i="learn_lang"></label>
         <select
           class="input"
           id="learn-lang"
@@ -155,16 +160,16 @@
           data-selected-language="{{ selected_language }}"
           data-selected-country="{{ selected_country|default:'TJ' }}"
         ></select>
-        <button type="button" class="learn-language-trigger" id="learn-language-trigger" aria-expanded="false" aria-controls="learn-language-picker">
-          <span class="learn-language-trigger-main">
-            <span class="learn-language-flag" id="learn-language-flag">🌐</span>
-            <span id="learn-language-name" data-i="select_language">Выбрать язык</span>
+        <div class="learn-language-picker" id="learn-language-picker">
+          <span class="learn-search-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="11" cy="11" r="6.5"/>
+              <path d="M16 16l4 4"/>
+            </svg>
           </span>
-          <span class="learn-language-chevron">⌃</span>
-        </button>
-        <div class="learn-language-picker" id="learn-language-picker" hidden>
-          <input type="search" id="learn-language-search" autocomplete="off" data-i-placeholder="language_search" placeholder="Поиск доступных языков">
+          <input type="search" id="learn-language-search" autocomplete="off" data-i-placeholder="language_search" placeholder="Выберите другой язык">
           <div class="learn-language-grid" id="learn-language-grid"></div>
+          <p class="learn-language-note" data-i="learn_note">Примечание: если языка, который вы хотите изучать, нет в списке, помогите нам добавить его.</p>
         </div>
       </div>
       <div class="field" hidden>
@@ -176,16 +181,15 @@
           data-catalog-url="{% static 'users/data/countries.json' %}"
         ></select>
       </div>
-    </div>
-    {% include 'users/partials/language_globe.html' %}
-    <p class="err" id="learn-err"{% if not error %} hidden{% endif %}>{% if error %}{{ error }}{% endif %}</p>
-    <div class="roundrow">
-      <button class="round" id="learn-next" type="submit" data-i-aria="done_label" aria-label="Done">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M5 12.5l4.5 4.5L19 7.5" />
-        </svg>
-      </button>
-    </div>
+      <p class="err" id="learn-err"{% if not error %} hidden{% endif %}>{% if error %}{{ error }}{% endif %}</p>
+      <div class="learn-continue">
+        <button class="learn-continue-button" id="learn-next" type="submit">
+          <span data-i="continue_label">Continue</span>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h13M13 6l6 6-6 6"/>
+          </svg>
+        </button>
+      </div>
     </form>
   </section>
 
@@ -211,7 +215,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="{% static 'js/auth-translations.js' %}?v=5"></script>
-<script src="{% static 'js/auth.js' %}?v=11"></script>
+<script src="{% static 'js/auth-translations.js' %}?v=7"></script>
+<script src="{% static 'js/auth.js' %}?v=17"></script>
 </body>
 </html>

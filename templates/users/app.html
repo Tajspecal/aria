@@ -9,7 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/profile.css' %}?v=10">
+  <link rel="stylesheet" href="{% static 'css/profile.css' %}?v=12">
+  {% if active_tab == 'lessons' %}
+  <link rel="stylesheet" href="{% static 'globe/globe.css' %}?v=18">
+  <link rel="stylesheet" href="{% static 'css/app-course-picker.css' %}?v=13">
+  {% endif %}
   {% if active_tab == 'chats' %}<link rel="stylesheet" href="{% static 'css/chats.css' %}?v=11">{% endif %}
 </head>
 <body>
@@ -109,10 +113,17 @@
       </div>
       {% endif %}
 
-      <!-- 2-я строка шапки (Шугнанский + RU/TJ/EN/FA) — отображается ТОЛЬКО во вкладке «Уроки» -->
+      <!-- Контекст уроков отображается только во вкладке «Уроки». -->
       <div class="topbar-row" id="lessons-context-row" {% if active_tab != 'lessons' %}hidden{% endif %}>
-        <button type="button" class="course-pill" id="course-toggle" aria-expanded="false">
-          <span class="course-iso" id="active-course-iso">{{ active_course_iso }}</span>
+        <button type="button" class="course-pill" id="course-toggle" aria-expanded="false" aria-controls="course-drawer">
+          <span class="course-flag" id="active-course-flag">
+            {% if current_course.country_code %}
+              {% include 'users/partials/country_flag.html' with country_code=current_course.country_code flag_class='course-flag-svg' %}
+            {% else %}
+              <span class="course-language-option-globe" aria-hidden="true">🌐</span>
+            {% endif %}
+            {% if current_course.show_language_tag %}<span class="course-flag-code" id="active-course-tag">{{ active_course_iso|upper }}</span>{% endif %}
+          </span>
           <span class="course-label" id="active-course-name">{{ current_course.localized_name }}</span>
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex:none;opacity:.7">
             <path d="M6 9l6 6 6-6"/>
@@ -127,31 +138,6 @@
             <button type="submit" name="ui_language" value="{{ language.code }}" aria-pressed="{% if profile.ui_language == language.code %}true{% else %}false{% endif %}">{{ language.label }}</button>
           {% endfor %}
         </form>
-      </div>
-
-      <!-- Выпадающий список активных языков (только для вкладки «Уроки») -->
-      <div class="course-drawer" id="course-drawer" hidden>
-        <div class="drawer-note">{{ ui.drawer_note }}</div>
-        <div class="course-list">
-          {% for language in learning_languages %}
-            <form method="post" action="{% url 'app' %}">
-              {% csrf_token %}
-              <input type="hidden" name="action" value="select_course">
-              <input type="hidden" name="learning_language" value="{{ language.iso }}">
-              <input type="hidden" name="return_view" value="lessons">
-              <button type="submit" class="course-item {% if language.iso == active_course_iso %}active{% endif %}" data-pick-course="{{ language.iso }}">
-                <span class="course-item-main">
-                  <span class="course-iso">{{ language.iso }}</span>
-                  <span>
-                    <span class="course-item-title">{{ language.localized_name }}</span>
-                    <span class="course-item-sub">{{ language.native }}</span>
-                  </span>
-                </span>
-                {% if language.iso == active_course_iso %}<span class="course-current-mark">✓</span>{% endif %}
-              </button>
-            </form>
-          {% endfor %}
-        </div>
       </div>
     </header>
 
@@ -233,9 +219,77 @@
     </nav>
   </div>
 
+  {% if active_tab == 'lessons' %}
+  <div class="course-drawer" id="course-drawer" data-flags-url="{% static 'img/country-flags.svg' %}" data-globe-error="{{ ui.course_globe_error }}" hidden>
+    <button type="button" class="course-drawer-backdrop" data-course-drawer-close aria-label="{{ ui.course_close }}"></button>
+    <form class="course-sheet" method="post" action="{% url 'app' %}" role="dialog" aria-modal="true" aria-label="{{ ui.course_picker_title }}">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="select_course">
+      <input type="hidden" name="learning_language" id="course-selection-value" value="{{ active_course_iso }}">
+      <input type="hidden" name="return_view" value="lessons">
+      <div class="course-sheet-handle" aria-hidden="true"><span></span></div>
+      <div class="course-language-field">
+        <label class="course-language-label" for="course-language-trigger">{{ ui.course_language_label }}</label>
+        <button type="button" class="course-language-trigger" id="course-language-trigger" aria-expanded="false" aria-controls="course-language-picker">
+          <span class="course-language-trigger-main">
+            <span class="course-flag" id="drawer-course-flag">
+              {% if current_course.country_code %}
+                {% include 'users/partials/country_flag.html' with country_code=current_course.country_code flag_class='course-flag-svg' %}
+              {% else %}
+                <span class="course-language-option-globe" aria-hidden="true">🌐</span>
+              {% endif %}
+              {% if current_course.show_language_tag %}<span class="course-flag-code" id="drawer-course-tag">{{ active_course_iso|upper }}</span>{% endif %}
+            </span>
+            <span id="drawer-course-name">{{ current_course.localized_name }}</span>
+          </span>
+          <svg class="course-language-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9l6 6 6-6"/>
+          </svg>
+        </button>
+        <div class="course-language-picker" id="course-language-picker" hidden>
+          <div class="course-language-search-row">
+            <input type="search" id="course-language-search" autocomplete="off" placeholder="{{ ui.course_search_placeholder }}" aria-label="{{ ui.course_search_placeholder }}">
+          </div>
+          <div class="course-language-grid" id="course-language-grid">
+            {% for language in course_picker_languages %}
+            {% if language.course_available %}
+            <button type="button"
+                    class="course-language-option{% if language.iso == active_course_iso %} active{% endif %}"
+                    data-course-option
+                    data-course-select
+                    aria-pressed="{% if language.iso == active_course_iso %}true{% else %}false{% endif %}"
+                    data-course-iso="{{ language.iso }}"
+                    data-app-code="{{ language.app_code }}"
+                    data-country-code="{{ language.country_code }}"
+                    data-course-name="{{ language.localized_name }}"
+                    data-course-branch="{{ language.branch|default:'' }}"
+                    data-course-group="{{ language.group|default:'' }}"
+                    data-course-search="{{ language.iso }} {{ language.native }} {{ language.localized_name }} {{ language.name.ru }} {{ language.name.tg }} {{ language.name.en }} {{ language.name.fa }} {{ language.branch|default:'' }} {{ language.group|default:'' }}"
+                    data-show-tag="{{ language.show_language_tag|yesno:'true,false' }}">
+              <span class="course-language-option-flag">
+                {% if language.country_code %}
+                  {% include 'users/partials/country_flag.html' with country_code=language.country_code flag_class='course-flag-svg' %}
+                {% else %}
+                  <span class="course-language-option-globe" aria-hidden="true">🌐</span>
+                {% endif %}
+                {% if language.show_language_tag %}<span class="course-flag-code">{{ language.iso|upper }}</span>{% endif %}
+              </span>
+              <span class="course-language-option-name">{{ language.localized_name }}</span>
+            </button>
+            {% endif %}
+            {% endfor %}
+          </div>
+          <p class="course-language-empty" id="course-language-empty" hidden>{{ ui.course_search_empty }}</p>
+        </div>
+      </div>
+      {% include 'users/partials/language_globe.html' %}
+    </form>
+  </div>
+  {% endif %}
+
   <script defer src="{% static 'js/presence.js' %}"></script>
   <script defer src="{% static 'js/unread.js' %}?v=1"></script>
-  <script defer src="{% static 'js/profile.js' %}?v=3"></script>
+  <script defer src="{% static 'js/profile.js' %}?v=19"></script>
   {% if active_tab == 'chats' %}<script defer src="{% static 'js/chats.js' %}?v=6"></script>{% endif %}
 </body>
 </html>

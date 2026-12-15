@@ -8,6 +8,10 @@ import { LANGS, COUNTRY_LANG, TJ_LANG, UNIT_LANG, SPOTS, AREAS } from './langs.j
 
 const root = document.getElementById('globe-app');
 const $ = s => root.querySelector(s);
+const localizationData = document.getElementById('globe-localization');
+const localization = localizationData
+  ? JSON.parse(localizationData.textContent)
+  : { ui_language: 'ru', flag_label: 'Флаг', country_names: {}, language_names: {}, language_group_names: {} };
 const RAD = Math.PI / 180;
 // на телефонах рисуем легче: меньше пикселей и меньше картинки карты
 const PHONE = matchMedia('(pointer: coarse)').matches;
@@ -117,6 +121,20 @@ load().then(async ({ data, atlas }) => {
   }
   // ---------- языки ----------
   const countryLang = c => COUNTRY_LANG[c?.code];
+  const countryName = country => localization.country_names[country.code]
+    || country.name[localization.ui_language]
+    || country.name.ru;
+  const languageName = key => {
+    const name = LANGS[key]?.[0];
+    return localization.language_names[name]
+      || (localization.ui_language === 'ru' ? name : '');
+  };
+  const languageGroupName = key => {
+    const group = LANGS[key]?.[2];
+    if (!group) return '';
+    return localization.language_group_names[group]
+      || (localization.ui_language === 'ru' ? group : '');
+  };
   const countryLanguagePoints = ordered.filter(c => c.main).map(c => ({
     country: c, key: countryLang(c), point: vec(c.lat, c.lon)
   }));
@@ -366,9 +384,13 @@ load().then(async ({ data, atlas }) => {
   controls.enableDamping = true;
   controls.minDistance = 1.04;
   controls.maxDistance = 7;
-  controls.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  controls.autoRotate = !reduceMotion;
   controls.autoRotateSpeed = 0.5;
-  controls.addEventListener('start', () => { controls.autoRotate = false; fly = null; });
+  controls.addEventListener('start', () => {
+    controls.autoRotate = false;
+    fly = null;
+  });
   controls.addEventListener('change', () => { dirty = true; stale = performance.now(); });
 
   const overlay = $('#globe-flags'), o = overlay.getContext('2d');
@@ -575,30 +597,39 @@ load().then(async ({ data, atlas }) => {
   // ---------- выбор страны ----------
   const card = $('#globe-card');
   let fly = null;
+  function showCountryInfo(country, key = countryLang(country)) {
+    flagCtx($('#card-flag').getContext('2d'), country, 0, 0, A.w, A.h);
+    const name = countryName(country);
+    $('#card-flag').setAttribute('aria-label', `${localization.flag_label} ${name}`);
+    $('#card-name').textContent = name;
+    $('#card-language').textContent = languageName(key);
+    const group = languageGroupName(key);
+    $('#group-name').textContent = group;
+    $('#card-group').hidden = !group;
+  }
   function showCard() {
-    card.hidden = !selected && !district && !region && !spot;
-    $('#card-lang').hidden = !spot;
-    $('#card-country').hidden = !!district || !!region || !!spot;
-    $('#card-region').hidden = !region;
-    $('#reg-note').hidden = !region?.note;
+    const hasSelection = !!selected || !!district || !!region || !!spot;
+    card.hidden = !hasSelection;
+    $('#card-lang').hidden = !spot || !!spot.home;
+    $('#card-country').hidden = !!district || (!!spot && !spot.home);
+    $('#card-group').hidden = !hasSelection || !!district;
     $('#card-district').hidden = !district;
     $('#card-flag').hidden = !!district || (!!spot && !spot.home);
     if (spot) {
-      if (spot.home) flagCtx($('#card-flag').getContext('2d'), spot.home, 0, 0, A.w, A.h);
-      $('#card-name').textContent = spot.title;
-      $('#lang-name').textContent = LANGS[spot.key][0];
-      $('#lang-group').textContent = LANGS[spot.key][2];
-      $('#reg-note').textContent = spot.note || '';
-      $('#reg-note').hidden = !spot.note;
+      if (spot.home) {
+        showCountryInfo(spot.home, spot.key);
+      } else {
+        $('#card-name').textContent = languageName(spot.key) || spot.title;
+        $('#lang-name').textContent = languageName(spot.key) || spot.title;
+        const group = languageGroupName(spot.key);
+        $('#group-name').textContent = group;
+        $('#card-group').hidden = !group;
+      }
       return;
     }
     if (region) {
       const home = byCode.get(region.cc);
-      flagCtx($('#card-flag').getContext('2d'), home, 0, 0, A.w, A.h);
-      $('#card-name').textContent = region.ru;
-      $('#reg-country').textContent = home.name.ru;
-      $('#reg-en').textContent = region.en;
-      $('#reg-note').textContent = region.note;
+      showCountryInfo(home, unitLang(region));
       return;
     }
     if (district) {
@@ -611,12 +642,7 @@ load().then(async ({ data, atlas }) => {
     }
     if (!selected) return;
     const c = selected;
-    flagCtx($('#card-flag').getContext('2d'), c, 0, 0, A.w, A.h);
-    $('#card-name').textContent = c.name.ru;
-    $('#card-ru').textContent = c.name.ru;
-    $('#card-tg').textContent = c.name.tg;
-    $('#card-en').textContent = c.name.en;
-    $('#card-capital').textContent = c.capital || '—';
+    showCountryInfo(c);
   }
   function select(c, move) {
     selected = c; district = null; region = null; spot = null;
@@ -685,15 +711,6 @@ load().then(async ({ data, atlas }) => {
         const found = [...districts].reverse().find(d => geoContains(d.feature, ll));
         if (found) return selectDistrict(found);
       }
-      if (showLangs) {
-        const area = areas.find(a => geoContains(a.feature, ll));
-        const d = [...districts].reverse().find(d => geoContains(d.feature, ll));
-        const r = !d && regions.find(r => geoContains(r.feature, ll));
-        const home = d ? tajikistan : r ? byCode.get(r.cc) : features.find(f => f.country && geoContains(f, ll))?.country;
-        const key = area ? area.key : d ? districtLang(d) : r ? unitLang(r) : countryLang(home);
-        const title = showAdmin ? (showRegions && r && shown(r) ? r.ru : null) : null;
-        return LANGS[key] ? selectLang(key, title, null, home) : select(home || null);
-      }
       if (showRegions) {
         const found = regions.find(r => geoContains(r.feature, ll));
         if (found) return selectRegion(found);
@@ -747,7 +764,9 @@ load().then(async ({ data, atlas }) => {
       const k = Math.min(1, (performance.now() - fly.t) / 900), e = k * k * (3 - 2 * k);
       const q = new THREE.Quaternion().setFromUnitVectors(fly.from, fly.to);
       camera.position.copy(fly.from).applyQuaternion(new THREE.Quaternion().slerp(q, e)).setLength(fly.d0 + (fly.d1 - fly.d0) * e);
-      if (k === 1) fly = null;
+      if (k === 1) {
+        fly = null;
+      }
     }
     const altitude = camera.position.length() - 1;
     controls.rotateSpeed = Math.min(1, altitude / 2.5);

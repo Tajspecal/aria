@@ -101,28 +101,73 @@
   function updateLanguageTrigger() {
     const language = LEARN.find(item => item.app_code === state.learn);
     if (!language) {
-      $('#learn-language-name').textContent = t('select_language');
-      setCountryFlag($('#learn-language-flag'), '');
+      if ($('#learn-language-name')) $('#learn-language-name').textContent = t('select_language');
+      if ($('#learn-language-flag')) setCountryFlag($('#learn-language-flag'), '');
       return;
     }
-    $('#learn-language-name').textContent = language[`name_${state.lang}`] || language.name_ru || language.name_en;
-    setCountryFlag($('#learn-language-flag'), language.country_code);
+    if ($('#learn-language-name')) $('#learn-language-name').textContent = language[`name_${state.lang}`] || language.name_ru || language.name_en;
+    if ($('#learn-language-flag')) setCountryFlag($('#learn-language-flag'), language.country_code);
   }
 
   function renderLanguagePicker(query = '') {
     const grid = $('#learn-language-grid');
     if (!grid) return;
     const normalized = query.trim().toLowerCase();
+    const otherLabel = t('other_language');
+    const otherMatches = !normalized || otherLabel.toLowerCase().includes(normalized) || 'other другое другое'.includes(normalized);
     const languages = LEARN.filter(language => {
       if (!normalized) return true;
       return [language.app_code, language.native, language.name_ru, language.name_tg, language.name_en, language.name_fa]
         .some(value => String(value || '').toLowerCase().includes(normalized));
     });
-    grid.replaceChildren(...languages.map(language => {
+    const cards = [];
+    if (otherMatches) {
+      const otherButton = document.createElement('button');
+      otherButton.type = 'button';
+      otherButton.className = `learn-language-card${state.learn === 'other' ? ' active' : ''}`;
+      otherButton.setAttribute('aria-pressed', String(state.learn === 'other'));
+
+      const radio = document.createElement('span');
+      radio.className = 'learn-language-radio';
+      radio.setAttribute('aria-hidden', 'true');
+      radio.innerHTML = state.learn === 'other'
+        ? '<svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M5.5 10.2l3 3L15 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        : '';
+
+      const name = document.createElement('span');
+      name.className = 'learn-language-card-name';
+      name.textContent = otherLabel;
+
+      const icon = document.createElement('span');
+      icon.className = 'learn-language-card-flag';
+      icon.textContent = '…';
+      icon.style.display = 'grid';
+      icon.style.placeItems = 'center';
+      icon.style.fontSize = '24px';
+      icon.style.fontWeight = '800';
+
+      otherButton.append(radio, name, icon);
+      otherButton.addEventListener('click', () => {
+        state.learn = 'other';
+        $('#learn-lang').value = 'other';
+        updateLearnButton();
+        renderLanguagePicker($('#learn-language-search').value);
+        $('#learn-err').hidden = true;
+      });
+      cards.push(otherButton);
+    }
+    cards.push(...languages.map(language => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = `learn-language-card${language.app_code === state.learn ? ' active' : ''}`;
       button.setAttribute('aria-pressed', String(language.app_code === state.learn));
+
+      const radio = document.createElement('span');
+      radio.className = 'learn-language-radio';
+      radio.setAttribute('aria-hidden', 'true');
+      radio.innerHTML = language.app_code === state.learn
+        ? '<svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M5.5 10.2l3 3L15 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        : '';
 
       const flag = document.createElement('span');
       flag.className = 'learn-language-card-flag';
@@ -152,19 +197,21 @@
       name.className = 'learn-language-card-name';
       name.textContent = language[`name_${state.lang}`] || language.name_ru || language.name_en;
 
-      button.append(flag, name);
+      button.append(radio, name, flag);
       button.addEventListener('click', () => selectLanguage(language));
       return button;
     }));
+    grid.replaceChildren(...cards);
   }
 
   function selectLanguage(language) {
     state.learn = language.app_code;
     $('#learn-lang').value = language.app_code;
+    $('#learn-err').hidden = true;
     updateLearnButton();
     updateLanguageTrigger();
     renderLanguagePicker($('#learn-language-search').value);
-    closeLanguagePicker();
+    if ($('#learn-language-picker')?.matches('.learn-language-picker[hidden]')) closeLanguagePicker();
     const country = mapCountry(language.country_code);
     updateGlobeCourseOptions(country);
     focusGlobe(language.country_code, language.app_code);
@@ -181,8 +228,9 @@
   }
 
   function closeLanguagePicker() {
-    $('#learn-language-picker').hidden = true;
-    $('#learn-language-trigger').setAttribute('aria-expanded', 'false');
+    const picker = $('#learn-language-picker');
+    if (picker?.hasAttribute('hidden')) picker.hidden = true;
+    $('#learn-language-trigger')?.setAttribute('aria-expanded', 'false');
   }
 
   function setErr(id, msg) {
@@ -199,7 +247,9 @@
       const inp = document.getElementById(b.dataset.toggle);
       b.textContent = inp.type === 'text' ? t('hide') : t('show');
     });
-    $('#back').textContent = state.lang === 'fa' ? '→' : '←';
+    $$('.back-arrow').forEach(button => {
+      button.textContent = state.lang === 'fa' ? '→' : '←';
+    });
 
     const cs = $('#country');
     if (!countryCatalogLoaded) {
@@ -231,6 +281,10 @@
       placeholder.value = '';
       placeholder.textContent = t('select_language');
       ls.appendChild(placeholder);
+      const otherOption = document.createElement('option');
+      otherOption.value = 'other';
+      otherOption.textContent = t('other_language');
+      ls.appendChild(otherOption);
       LEARN.forEach(language => {
         const localizedName = language[`name_${state.lang}`]
           || language.name_ru
@@ -241,7 +295,14 @@
         ls.appendChild(option);
       });
       ls.disabled = false;
-      if (!LEARN.some(language => language.app_code === state.learn)) state.learn = '';
+      if (
+        state.learn
+        && state.learn !== 'other'
+        && !LEARN.some(language => language.app_code === state.learn)
+      ) {
+        state.learn = 'other';
+      }
+      if (!state.learn) state.learn = 'other';
       ls.value = state.learn;
       updateLanguageTrigger();
       renderLanguagePicker();
@@ -287,6 +348,14 @@
       }
 
       LEARN = languages;
+      if (
+        state.learn
+        && state.learn !== 'other'
+        && !LEARN.some(language => language.app_code === state.learn)
+      ) {
+        state.learn = 'other';
+      }
+      if (!state.learn) state.learn = 'other';
       catalogLoaded = true;
       updateLearnButton();
       applyText();
@@ -495,6 +564,7 @@
   function loadGlobe() {
     if (globeLoading) return globeLoading;
     const section = $('#auth-globe-section');
+    if (!section) return Promise.resolve();
     globeLoading = (async () => {
       try {
         await appendScript(section.dataset.mapDataUrl);
@@ -594,7 +664,7 @@
   function go(name, clearErrors = true) {
     state.screen = name;
     $$('.screen').forEach(s => s.classList.toggle('active', s.dataset.screen === name));
-    $('#topbar').hidden = !BACK[name];
+    $('#topbar').hidden = !BACK[name] || name === 'login';
     $('#back').dataset.target = BACK[name] || 'welcome';
     if (clearErrors) {
       ['l-err', 'r-err', 'f-err', 'learn-err', 'globe-err'].forEach(id => setErr(id, ''));

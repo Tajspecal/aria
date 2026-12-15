@@ -153,6 +153,7 @@
     .brandmini { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; }
     .brandmini img { width: 32px; height: 32px; border-radius: 10px; }
     .ttl { margin: 4px 0 0; font-size: 26px; font-weight: 800; letter-spacing: -.01em; }
+    .login-heading { display: flex; align-items: center; gap: 12px; }
 
     /* Карточки и формы */
     .panel {

@@ -60,6 +60,29 @@ function replaceAttributes(element, source) {
   });
 }
 
+function ensureStylesheets(documentNode) {
+  const links = [...documentNode.querySelectorAll('head link[rel~="stylesheet"][href]')];
+
+  return Promise.all(links.map(link => {
+    const rawHref = link.getAttribute('href');
+    if (!rawHref || new URL(rawHref, window.location.origin).origin !== window.location.origin) {
+      return Promise.resolve();
+    }
+
+    const href = new URL(link.getAttribute('href'), window.location.origin).href;
+    const existing = [...document.head.querySelectorAll('link[rel~="stylesheet"][href]')]
+      .find(item => new URL(item.getAttribute('href'), window.location.origin).href === href);
+    if (existing) return Promise.resolve();
+
+    return new Promise(resolve => {
+      const loadedLink = link.cloneNode();
+      loadedLink.onload = resolve;
+      loadedLink.onerror = resolve;
+      document.head.appendChild(loadedLink);
+    });
+  }));
+}
+
 async function navigate(url, { addHistory = true, restoreScroll = false } = {}) {
   const currentId = ++navigationId;
   const currentUrl = window.location.href;
@@ -91,6 +114,8 @@ async function navigate(url, { addHistory = true, restoreScroll = false } = {}) 
       page.text,
       'text/html',
     );
+    if (currentId !== navigationId) return;
+    await ensureStylesheets(nextDocument);
     if (currentId !== navigationId) return;
     await initialPageReady;
     if (currentId !== navigationId) return;
@@ -184,8 +209,21 @@ function prefetchAppResources() {
   [
     '/static/interface/js/profile.js?v=21',
     '/static/interface/js/chats.js?v=7',
-    '/static/interface/js/dictionary.js?v=50',
+    '/static/interface/js/dictionary.js?v=51',
   ].forEach(url => loadModule(url).catch(() => {}));
+
+  [
+    '/static/interface/css/profile.css?v=14',
+    '/static/interface/css/chats.css?v=11',
+    '/static/interface/css/dictionary.css?v=51',
+    '/static/interface/globe/globe.css?v=18',
+    '/static/interface/css/app-course-picker.css?v=14',
+  ].forEach(url => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = url;
+    document.head.appendChild(link);
+  });
 
   ['/app/', '/app/?tab=lessons', '/app/?tab=games', '/app/?tab=dictionary', '/app/?tab=chats'].forEach(url => {
     prefetchPage(url).catch(() => {});

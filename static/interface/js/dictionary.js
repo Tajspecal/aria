@@ -131,6 +131,7 @@ export async function initializeDictionaryPage() {
       ? serverDictionaryCourse
       : (availableDatabaseCourses[0] ? availableDatabaseCourses[0].iso : 'sgh');
     const WORDS_PER_BATCH = 50;
+    const SEARCH_ENTRIES_PER_BATCH = 200;
     const SEARCH_DEBOUNCE_MS = 1500;
     let visibleWordCount = WORDS_PER_BATCH;
     let renderedWordListKey = '';
@@ -260,8 +261,9 @@ export async function initializeDictionaryPage() {
 
     const entriesCache = {};
     const entriesCacheMeta = {};
+    const loadAllPromises = {};
 
-    async function loadDictionaryEntries(courseIso, append) {
+    async function loadDictionaryEntries(courseIso, append, limit) {
       if (!append && entriesCache[courseIso]) {
         BASE_ENTRIES = entriesCache[courseIso];
         const cachedMeta = entriesCacheMeta[courseIso];
@@ -283,9 +285,10 @@ export async function initializeDictionaryPage() {
       const offset = append
         ? (entriesCacheMeta[courseIso]?.offset || entriesCacheMeta[courseIso]?.loaded || 50)
         : 0;
+      const requestLimit = limit || WORDS_PER_BATCH;
       const response = await fetch(
         DICTIONARY_ENTRIES_URL.replace('COURSE', encodeURIComponent(courseIso))
-          + '?limit=50&offset=' + offset,
+          + '?limit=' + requestLimit + '&offset=' + offset,
         { credentials: 'same-origin', headers: { Accept: 'application/json' } },
       );
       if (!response.ok) throw new Error(t('review_error'));
@@ -306,6 +309,24 @@ export async function initializeDictionaryPage() {
         loaded: BASE_ENTRIES.length,
         total: serverEntriesTotal,
       };
+    }
+
+    async function loadAllDictionaryEntries(courseIso) {
+      if (loadAllPromises[courseIso]) return loadAllPromises[courseIso];
+      loadAllPromises[courseIso] = (async function () {
+        while (entriesCacheMeta[courseIso] && entriesCacheMeta[courseIso].hasMore) {
+          const previousOffset = entriesCacheMeta[courseIso].offset;
+          await loadDictionaryEntries(courseIso, true, SEARCH_ENTRIES_PER_BATCH);
+          if (entriesCacheMeta[courseIso].offset <= previousOffset && entriesCacheMeta[courseIso].hasMore) {
+            throw new Error(t('review_error'));
+          }
+        }
+      })();
+      try {
+        await loadAllPromises[courseIso];
+      } finally {
+        delete loadAllPromises[courseIso];
+      }
     }
 
     function t(k) {
@@ -1236,17 +1257,33 @@ export async function initializeDictionaryPage() {
             const cursor = pendingSearchCursor;
             const restoreFocus = document.activeElement === document.getElementById('dict-search-input');
             searchDebounceTimer = null;
-            pendingSearchQuery = null;
             if (query === null) return;
-            state.searchQuery = query;
-            renderDictionary(mainStage);
-            if (restoreFocus) {
-              const nextInput = document.getElementById('dict-search-input');
-              if (nextInput) {
-                nextInput.focus();
-                nextInput.setSelectionRange(cursor, cursor);
+            const finishSearch = function () {
+              if (pendingSearchQuery !== query) return;
+              pendingSearchQuery = null;
+              state.searchQuery = query;
+              renderDictionary(mainStage);
+              if (restoreFocus) {
+                const nextInput = document.getElementById('dict-search-input');
+                if (nextInput) {
+                  nextInput.focus();
+                  nextInput.setSelectionRange(cursor, cursor);
+                }
               }
+            };
+            if (!query.trim()) {
+              finishSearch();
+              return;
             }
+            disconnectWordListLoader();
+            loadAllDictionaryEntries(state.activeCourseIso)
+              .then(finishSearch)
+              .catch(function (error) {
+                if (pendingSearchQuery !== query) return;
+                pendingSearchQuery = null;
+                showToast(error.message || t('review_error'));
+                renderDictionary(mainStage);
+              });
           }, SEARCH_DEBOUNCE_MS);
         });
       }

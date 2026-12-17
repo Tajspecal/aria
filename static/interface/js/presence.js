@@ -1,3 +1,4 @@
+(() => {
 const appShell = document.querySelector('.app-shell[data-presence-url]');
 let presencePingPending = false;
 
@@ -50,3 +51,4 @@ window.setInterval(updatePresence, 45000);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') updatePresence();
 });
+})();

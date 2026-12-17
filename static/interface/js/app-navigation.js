@@ -4,22 +4,29 @@ const scrollPositions = new Map();
 
 function isAppUrl(url) {
   return url.origin === window.location.origin
-    && (url.pathname === '/app/' || url.pathname.startsWith('/app/dictionary/'));
+    && (url.pathname === '/app/' || url.pathname === '/app/dictionary/review/');
 }
 
 async function initializePage(documentNode) {
   const root = documentNode.documentElement;
   const activeTab = root.dataset.activeTab;
   if (activeTab === 'dictionary') {
-    const module = await import(new URL(root.dataset.dictionaryScript, documentNode.baseURI));
+    const module = await import(new URL(root.dataset.pageModule, window.location.origin));
     return module.initializeDictionaryPage();
   }
-  if (activeTab === 'chats') {
-    const module = await import(new URL(root.dataset.chatsScript, documentNode.baseURI));
-    return module.initializeChatPage();
-  }
-  const module = await import(new URL(root.dataset.profileScript, documentNode.baseURI));
-  return module.initializeProfilePage();
+
+  const profileModule = await import(
+    new URL(root.dataset.profileModule, window.location.origin),
+  );
+  const disposeProfile = profileModule.initializeProfilePage();
+  if (activeTab !== 'chats') return disposeProfile;
+
+  const chatModule = await import(new URL(root.dataset.pageModule, window.location.origin));
+  const disposeChats = chatModule.initializeChatPage();
+  return () => {
+    disposeChats();
+    disposeProfile();
+  };
 }
 
 function replaceAttributes(element, source) {
@@ -54,6 +61,8 @@ async function navigate(url, { addHistory = true, restoreScroll = false } = {}) 
       'text/html',
     );
     if (currentId !== navigationId) return;
+    await initialPageReady;
+    if (currentId !== navigationId) return;
 
     if (activePageCleanup) activePageCleanup();
     activePageCleanup = () => {};
@@ -63,12 +72,12 @@ async function navigate(url, { addHistory = true, restoreScroll = false } = {}) 
       window.history.pushState({}, '', url);
     }
 
+    nextDocument.body.querySelectorAll('script[src]').forEach(script => script.remove());
     document.title = nextDocument.title;
     replaceAttributes(document.documentElement, nextDocument.documentElement);
     replaceAttributes(document.body, nextDocument.body);
     document.head.innerHTML = nextDocument.head.innerHTML;
     document.body.innerHTML = nextDocument.body.innerHTML;
-    document.querySelectorAll('script[src]').forEach(script => script.remove());
 
     activePageCleanup = await initializePage(document);
     if (restoreScroll) {
@@ -77,6 +86,7 @@ async function navigate(url, { addHistory = true, restoreScroll = false } = {}) 
       window.scrollTo(0, 0);
     }
   } catch (error) {
+    if (currentId !== navigationId) return;
     console.error('Unable to switch app section without reloading.', error);
     window.location.assign(url);
   } finally {
@@ -86,7 +96,7 @@ async function navigate(url, { addHistory = true, restoreScroll = false } = {}) 
 }
 
 document.addEventListener('click', event => {
-  const link = event.target.closest('.bottom-nav a[href]');
+  const link = event.target.closest('a[href]');
   if (
     !link
     || event.defaultPrevented
@@ -106,15 +116,30 @@ document.addEventListener('click', event => {
 
   event.preventDefault();
   event.stopImmediatePropagation();
+  if (
+    document.documentElement.dataset.activeTab === 'lessons'
+    && window.ariaGlobe
+  ) {
+    window.location.assign(url.href);
+    return;
+  }
   if (url.href !== window.location.href) navigate(url.href);
 }, true);
 
 window.addEventListener('popstate', () => {
+  if (window.ariaGlobe) {
+    window.location.assign(window.location.href);
+    return;
+  }
   navigate(window.location.href, { addHistory: false, restoreScroll: true });
 });
 
-initializePage(document).then(cleanup => {
-  activePageCleanup = cleanup || (() => {});
+const initialPageReady = initializePage(document).then(cleanup => {
+  if (navigationId === 0) {
+    activePageCleanup = cleanup || (() => {});
+  } else if (cleanup) {
+    cleanup();
+  }
 }).catch(error => {
   console.error('Unable to initialize the current app section.', error);
 });

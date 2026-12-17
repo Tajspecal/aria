@@ -302,7 +302,9 @@ if (messageContainer) {
       scrollToLatestMessage(messageContainer);
       connectConversationSocket(messageContainer);
     })
-    .catch(error => showChatNotice(error.message));
+    .catch(error => {
+      if (error.name !== 'AbortError') showChatNotice(error.message);
+    });
 }
 
 if (!messageContainer) {

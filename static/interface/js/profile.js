@@ -13,8 +13,9 @@ function showToast(message) {
   }, 2300);
 }
 
-if (toast.textContent.trim()) {
-  showToast(toast.textContent.trim());
+const initialToast = document.getElementById('toast');
+if (initialToast && initialToast.textContent.trim()) {
+  showToast(initialToast.textContent.trim());
 }
 
 async function postProfileJson(url, payload) {

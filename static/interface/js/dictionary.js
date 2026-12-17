@@ -1,3 +1,5 @@
+export function initializeDictionaryPage() {
+    const controller = new AbortController();
     // =========================================================================
     // 1. EXACT VECTOR SVG ARIA LOGO (4 NESTED GEOMETRIC OUTLINES + CENTRAL 'A')
     // =========================================================================
@@ -1156,7 +1158,10 @@
           loadNextBatch();
         }
       };
-      window.addEventListener('scroll', wordListScrollHandler, { passive: true });
+      window.addEventListener('scroll', wordListScrollHandler, {
+        passive: true,
+        signal: controller.signal,
+      });
       wordListScrollHandler();
     }
 
@@ -2196,7 +2201,7 @@
         return;
       }
 
-    });
+    }, { signal: controller.signal });
 
     document.addEventListener('change', function (e) {
       const cb = e.target.closest('input[type="checkbox"][data-cog-iso]');
@@ -2209,7 +2214,11 @@
       }
       persist();
       renderDictionary(document.getElementById('main-stage'));
-    });
+    }, { signal: controller.signal });
 
     renderAll();
-  
+    return () => {
+      controller.abort();
+      if (wordListObserver) wordListObserver.disconnect();
+    };
+}

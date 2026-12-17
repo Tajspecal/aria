@@ -1,6 +1,6 @@
 {% load static %}
 <!doctype html>
-<html lang="{{ profile.ui_language }}" dir="{% if profile.ui_language == 'fa' %}rtl{% else %}ltr{% endif %}" data-theme="{{ profile.theme }}" data-ui-language="{{ profile.ui_language }}" data-active-tab="{{ active_tab }}" data-profile-script="{% static 'interface/js/profile.js' %}?v=21" data-dictionary-script="{% static 'interface/js/dictionary.js' %}?v=36" data-chats-script="{% static 'interface/js/chats.js' %}?v=7" data-dictionary-course="{% if active_course_iso == 'tj' %}tgk{% elif active_course_iso == 'pes' %}fas{% elif active_course_iso == 'sgh' or active_course_iso == 'wbl' or active_course_iso == 'yai' %}{{ active_course_iso }}{% else %}sgh{% endif %}" data-dictionary-screen="{{ dictionary_screen|default:'' }}" data-country-flags-url="{% static 'interface/img/country-flags.svg' %}" data-dictionary-submissions-url="{% url 'dictionary_submissions' %}" data-dictionary-author-visibility-url="{% url 'dictionary_author_visibility' %}" data-dictionary-review-url="{% url 'dictionary_review' %}" data-dictionary-home-url="{% url 'app' %}?tab=dictionary" data-dictionary-pending-count="{{ dictionary_pending_count|default:0 }}">
+<html lang="{{ profile.ui_language }}" dir="{% if profile.ui_language == 'fa' %}rtl{% else %}ltr{% endif %}" data-theme="{{ profile.theme }}" data-ui-language="{{ profile.ui_language }}" data-active-tab="{{ active_tab }}" data-profile-module="{% if active_tab != 'dictionary' %}{% static 'interface/js/profile.js' %}?v=21{% endif %}" data-page-module="{% if active_tab == 'dictionary' %}{% static 'interface/js/dictionary.js' %}?v=36{% elif active_tab == 'chats' %}{% static 'interface/js/chats.js' %}?v=7{% else %}{% static 'interface/js/profile.js' %}?v=21{% endif %}" data-dictionary-course="{% if active_course_iso == 'tj' %}tgk{% elif active_course_iso == 'pes' %}fas{% elif active_course_iso == 'sgh' or active_course_iso == 'wbl' or active_course_iso == 'yai' %}{{ active_course_iso }}{% else %}sgh{% endif %}" data-dictionary-screen="{{ dictionary_screen|default:'' }}" data-country-flags-url="{% static 'interface/img/country-flags.svg' %}" data-dictionary-submissions-url="{% url 'dictionary_submissions' %}" data-dictionary-author-visibility-url="{% url 'dictionary_author_visibility' %}" data-dictionary-review-url="{% url 'dictionary_review' %}" data-dictionary-home-url="{% url 'app' %}?tab=dictionary" data-dictionary-pending-count="{{ dictionary_pending_count|default:0 }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -302,8 +302,8 @@
   {% if active_tab == 'dictionary' %}
   {{ dictionary_entries|json_script:"dictionary-entries-data" }}
   {% endif %}
-  <script defer src="{% static 'interface/js/presence.js' %}"></script>
-  <script defer src="{% static 'interface/js/unread.js' %}?v=1"></script>
+  <script defer src="{% static 'interface/js/presence.js' %}?v=2"></script>
+  <script defer src="{% static 'interface/js/unread.js' %}?v=2"></script>
   <script defer src="{% static 'interface/js/app-navigation.js' %}?v=1"></script>
 </body>
 </html>

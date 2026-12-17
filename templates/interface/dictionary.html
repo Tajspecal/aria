@@ -98,6 +98,9 @@
     </nav>
   </div>
 
-  <script src="{% static 'interface/js/dictionary.js' %}?v=35"></script>
+  <script type="module">
+    import { initializeDictionaryPage } from "{% static 'interface/js/dictionary.js' %}?v=36";
+    initializeDictionaryPage();
+  </script>
 </body>
 </html>

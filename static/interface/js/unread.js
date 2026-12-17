@@ -1,3 +1,4 @@
+(() => {
 const appShell = document.querySelector('.app-shell[data-unread-url]');
 let unreadRefreshInProgress = false;
 
@@ -34,3 +35,4 @@ async function refreshUnreadBadges() {
 refreshUnreadBadges();
 window.setInterval(refreshUnreadBadges, 10000);
 document.addEventListener('visibilitychange', refreshUnreadBadges);
+})();

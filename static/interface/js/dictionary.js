@@ -1,5 +1,24 @@
-export function initializeDictionaryPage() {
+export async function initializeDictionaryPage() {
     const controller = new AbortController();
+    const translationsElement = document.getElementById('dictionary-translations-data');
+    let I18N;
+    if (translationsElement) {
+      I18N = JSON.parse(translationsElement.textContent);
+    } else {
+      const translationsUrl = document.documentElement.dataset.interfaceTranslationsUrl;
+      if (!translationsUrl) {
+        throw new Error('Dictionary translations were not found in the page.');
+      }
+      const response = await fetch(translationsUrl);
+      if (!response.ok) {
+        throw new Error(`Could not load interface translations (${response.status}).`);
+      }
+      const translations = await response.json();
+      if (!translations.dictionary_text) {
+        throw new Error('Dictionary translations are missing from the interface catalog.');
+      }
+      I18N = translations.dictionary_text;
+    }
     // =========================================================================
     // 1. EXACT VECTOR SVG ARIA LOGO (4 NESTED GEOMETRIC OUTLINES + CENTRAL 'A')
     // =========================================================================
@@ -39,216 +58,7 @@ export function initializeDictionaryPage() {
     // =========================================================================
     // 2. INTERFACE LOCALIZATION (RU / TJ / EN / FA)
     // =========================================================================
-    const I18N = {
-      ru: {
-        ui_lang_name: 'Русский', ui_lang_code: 'RU',
-        tab_lessons: 'Уроки', tab_dictionary: 'Словарь', tab_chats: 'Чаты', tab_profile: 'Профиль',
-        search_62_ph: 'Поиск из 62 языков (sgh, yai, tj, fas...)',
-        dict_heading: 'Словарь и когнаты', dict_subheading: 'Сравнение родственных иранских языков',
-        dict_language_label: 'Язык словаря',
-        btn_add_word: '+ Слово', btn_review_words: 'Проверка', search_target_ph: 'Поиск на языке', search_ui_ph: 'Поиск на русском…',
-        dict_back_to_dictionary: '← К словарю',
-        search_help_button: 'Подсказка по поиску', search_help_title: 'Поиск по части слова',
-        search_help_direction: 'Операции применяются к языку, выбранному переключателем направления.',
-        search_help_prefix: 'Слова, которые начинаются с A',
-        search_help_suffix: 'Слова, которые заканчиваются на A',
-        search_help_contains: 'Слова, в которых есть abe',
-        search_help_plain: 'Без знаков — обычный поиск по части слова',
-        review_title: 'Проверка новых слов', review_empty: 'Пока нет слов на проверке.',
-        review_loading: 'Загружаем слова…', review_correct: 'Верно', review_incorrect: 'Неверно',
-        review_your_submission: 'Это ваше слово — голосовать нельзя.', review_voted: 'Ваш голос учтён.',
-        review_author: 'Автор', review_edit: 'Редактировать', review_save: 'Сохранить', review_cancel: 'Отмена',
-        review_anonymous: 'Анонимный автор', review_show_my_author: 'Разрешить показ моего имени',
-        review_hide_my_author: 'Скрыть имя во всех моих предложениях',
-        review_word_label: 'Слово', review_word_alt_label: 'Кириллица', review_translation_label: 'Перевод',
-        review_edit_locked: 'Редактирование недоступно после начала голосования.',
-        review_error: 'Не удалось выполнить действие. Попробуйте ещё раз.',
-        word_submitted: 'Слово отправлено на проверку. После голосования решение примет администратор.',
-        sub_all: 'Все слова', sub_likes: 'Мои лайки', sub_mydicts: 'Мои словари',
-        cat_all: 'Все', cat_basic: 'Базовые', cat_family: 'Семья', cat_nature: 'Природа', cat_food: 'Еда', cat_home: 'Дом', cat_verbs: 'Глаголы',
-        pos_noun: 'существительное', pos_pron: 'местоимение', pos_verb: 'глагол', pos_phrase: 'фраза',
-        pos_adjective: 'прилагательное', pos_adverb: 'наречие', pos_numeral: 'числительное', pos_conjunction: 'союз',
-        btn_cognates: 'Когнаты', cog_panel_title: 'Показывать когнаты на языках:', cog_select_all: 'Все', cog_clear_all: 'Сбросить',
-        found_words: 'Найдено слов', active_dir_hint: 'Сменить направление поиска',
-        like_label: 'Нравится', more_actions: 'Действия со словом',
-        act_save_dict: 'Добавить в мой словарь', act_save_dict_sub: 'Сохранить в личную подборку для изучения',
-        act_remove_dict: 'Убрать из этого словаря', act_remove_dict_sub: 'Удалить слово из текущей подборки',
-        act_report: 'Пожаловаться на слово', act_report_sub: 'Сообщить об ошибке в слове или переводе',
-        save_dict_title: 'Сохранить в мой словарь', new_dict_ph: 'Название нового словаря (напр. Базовые фразы)…',
-        create_btn: 'Создать', words_unit: 'слов', back_btn: '← Все словари',
-        saved_to_dict: 'Сохранено в словарь', removed_from_dict: 'Убрано из словаря', dict_created: 'Словарь создан ✓',
-        empty_likes: 'Вы ещё не поставили лайк ни одному слову. Нажмите ♥ на понравившейся карточке!',
-        empty_custom_dict: 'В этом словаре пока пусто. Нажмите «⋮» на любом слове, чтобы добавить его сюда.',
-        report_title: 'Пожаловаться на слово', report_sub: 'Укажите причину, чтобы модераторы исправили карточку',
-        rep_r1: 'Неверный перевод', rep_r2: 'Ошибка в слове / транскрипции', rep_r3: 'Дубликат', rep_r4: 'Другое',
-        rep_comment_ph: 'Уточните, что именно нужно исправить (необязательно)…',
-        rep_send: 'Отправить жалобу', rep_sent_toast: 'Спасибо! Жалоба отправлена ✓',
-        empty_list: 'Слова не найдены. Попробуйте изменить запрос, направление поиска или категорию.',
-        modal_title: 'Добавить слово',
-        lbl_lat: 'Слово (латиница) *', ph_lat: 'Например: x̌ac',
-        lbl_cyr: 'Слово (кириллица)', ph_cyr: 'Необязательно: хац',
-        lbl_tr: 'Перевод (Русский) *', ph_tr: 'Перевод на русский язык…',
-        add_word_note: 'Часть речи, транскрипцию и когнаты мы определим автоматически.',
-        btn_submit: 'Добавить в словарь', toast_added: 'Слово добавлено с меткой «New» ✓', toast_req: 'Заполните слово на латинице и перевод',
-        placeholder_badge: 'Раздел в разработке', placeholder_hint: 'Сейчас мы фокусируемся на разделе «Словарь и когнаты». Переключитесь на вкладку «Словарь» внизу.'
-      },
-      tg: {
-        ui_lang_name: 'Тоҷикӣ', ui_lang_code: 'TJ',
-        tab_lessons: 'Дарсҳо', tab_dictionary: 'Луғат', tab_chats: 'Чатҳо', tab_profile: 'Профил',
-        search_62_ph: 'Ҷустуҷӯ аз 62 забон (sgh, yai, tj, fas...)',
-        dict_heading: 'Луғат ва когнатҳо', dict_subheading: 'Муқоисаи забонҳои ҳамрешаи эронӣ',
-        dict_language_label: 'Забони луғат',
-        btn_add_word: '+ Вожа', btn_review_words: 'Санҷиш', search_target_ph: 'Ҷустуҷӯ бо забони', search_ui_ph: 'Ҷустуҷӯ бо тоҷикӣ…',
-        dict_back_to_dictionary: '← Ба луғат',
-        search_help_button: 'Роҳнамои ҷустуҷӯ', search_help_title: 'Ҷустуҷӯ аз рӯи қисми вожа',
-        search_help_direction: 'Ҷустуҷӯ аз рӯи забоне анҷом мешавад, ки бо тугмаи самт интихоб шудааст.',
-        search_help_prefix: 'Вожаҳо бо ҳарфи A оғоз мешаванд',
-        search_help_suffix: 'Вожаҳо бо ҳарфи A анҷом меёбанд',
-        search_help_contains: 'Вожаҳо дорои abe мебошанд',
-        search_help_plain: 'Бе аломат — ҷустуҷӯи оддӣ аз рӯи қисми вожа',
-        review_title: 'Санҷиши вожаҳои нав', review_empty: 'Ҳоло вожаи интизори санҷиш нест.',
-        review_loading: 'Вожаҳо бор шуда истодаанд…', review_correct: 'Дуруст', review_incorrect: 'Нодуруст',
-        review_your_submission: 'Ин вожаи шумост — овоз дода наметавонед.', review_voted: 'Овози шумо қабул шуд.',
-        review_author: 'Муаллиф', review_edit: 'Таҳрир кардан', review_save: 'Нигоҳ доштан', review_cancel: 'Бекор кардан',
-        review_anonymous: 'Муаллифи беном', review_show_my_author: 'Иҷозати нишон додани номи ман',
-        review_hide_my_author: 'Пинҳон кардани ном дар ҳамаи пешниҳодҳои ман',
-        review_word_label: 'Вожа', review_word_alt_label: 'Кириллӣ', review_translation_label: 'Тарҷума',
-        review_edit_locked: 'Пас аз оғози овоздиҳӣ таҳрир кардан мумкин нест.',
-        review_error: 'Амалиёт иҷро нашуд. Бори дигар кӯшиш кунед.',
-        word_submitted: 'Вожа барои санҷиш фиристода шуд. Баъд аз овоздиҳӣ маъмур қарор қабул мекунад.',
-        sub_all: 'Ҳама вожаҳо', sub_likes: 'Мои лайки', sub_mydicts: 'Луғатҳоям',
-        cat_all: 'Ҳама', cat_basic: 'Асосӣ', cat_family: 'Оила', cat_nature: 'Табиат', cat_food: 'Хӯрок', cat_home: 'Хона', cat_verbs: 'Феълҳо',
-        pos_noun: 'исм', pos_pron: 'ҷонишин', pos_verb: 'феъл', pos_phrase: 'ибора',
-        pos_adjective: 'сифат', pos_adverb: 'зарф', pos_numeral: 'шумора', pos_conjunction: 'пайвандак',
-        btn_cognates: 'Когнатҳо', cog_panel_title: 'Нишон додани когнатҳо бо забонҳои:', cog_select_all: 'Ҳама', cog_clear_all: 'Тоза кардан',
-        found_words: 'Вожаҳо ёфт шуд', active_dir_hint: 'Иваз кардани самти ҷустуҷӯ',
-        like_label: 'Писанд', more_actions: 'Амалҳо бо вожа',
-        act_save_dict: 'Ба луғати худ илова кардан', act_save_dict_sub: 'Нигоҳ доштан дар рӯйхати шахсӣ',
-        act_remove_dict: 'Аз ин луғат гирифтан', act_remove_dict_sub: 'Хориҷ кардан аз рӯйхати ҷорӣ',
-        act_report: 'Шикоят кардан', act_report_sub: 'Хабар додан дар бораи хатои вожа ё тарҷума',
-        save_dict_title: 'Ба луғати худ илова кунед', new_dict_ph: 'Номи луғати нав (мас. Барои муошират)…',
-        create_btn: 'Сохтан', words_unit: 'вожа', back_btn: '← Ҳама луғатҳо',
-        saved_to_dict: 'Ба луғат илова шуд', removed_from_dict: 'Аз луғат гирифта шуд', dict_created: 'Луғат сохта шуд ✓',
-        empty_likes: 'Шумо ҳоло ба ягон вожа лайк намондаед. Тугмаи ♥-ро пахш кунед!',
-        empty_custom_dict: 'Дар ин луғат ҳоло вожае нест. Тугмаи «⋮»-ро дар вожа пахш кунед.',
-        report_title: 'Шикоят дар бораи вожа', report_sub: 'Сабаби хаторо интихоб кунед',
-        rep_r1: 'Тарҷумаи нодуруст', rep_r2: 'Хато дар вожа / транскрипсия', rep_r3: 'Такрорӣ (дубликат)', rep_r4: 'Дигар',
-        rep_comment_ph: 'Тавзеҳ нависед (ихтиёрӣ)…',
-        rep_send: 'Фиристодани шикоят', rep_sent_toast: 'Ташаккур! Шикоят фиристода шуд ✓',
-        empty_list: 'Вожа ёфт нашуд. Самти ҷустуҷӯ ё бахшро иваз кунед.',
-        modal_title: 'Илова кардани вожа',
-        lbl_lat: 'Вожа (лотинӣ) *', ph_lat: 'Масалан: x̌ac',
-        lbl_cyr: 'Вожа (кириллӣ)', ph_cyr: 'Ихтиёрӣ: хац',
-        lbl_tr: 'Тарҷума (Тоҷикӣ) *', ph_tr: 'Тарҷума бо забони тоҷикӣ…',
-        add_word_note: 'Ҳиссаи нутқ, транскрипсия ва когнатҳоро мо худкор муайян мекунем.',
-        btn_submit: 'Илова ба луғат', toast_added: 'Вожа бо нишони «New» илова шуд ✓', toast_req: 'Вожаи лотинӣ ва тарҷумаро пур кунед',
-        placeholder_badge: 'Бахш дар ҳоли омодасозӣ', placeholder_hint: 'Ҳоло мо ба бахши «Луғат ва когнатҳо» диққат медиҳем. Ба «Луғат» гузаред.'
-      },
-      en: {
-        ui_lang_name: 'English', ui_lang_code: 'EN',
-        tab_lessons: 'Lessons', tab_dictionary: 'Dictionary', tab_chats: 'Chats', tab_profile: 'Profile',
-        search_62_ph: 'Search 62 languages (sgh, yai, tj, fas...)',
-        dict_heading: 'Dictionary & Cognates', dict_subheading: 'Cross-Iranian cognate comparison',
-        dict_language_label: 'Dictionary language',
-        btn_add_word: '+ Word', btn_review_words: 'Review', search_target_ph: 'Search in', search_ui_ph: 'Search in English…',
-        dict_back_to_dictionary: '← Back to dictionary',
-        search_help_button: 'Search help', search_help_title: 'Search by word part',
-        search_help_direction: 'Patterns apply to the language selected by the direction switch.',
-        search_help_prefix: 'Words that begin with A',
-        search_help_suffix: 'Words that end with A',
-        search_help_contains: 'Words containing abe',
-        search_help_plain: 'Without markers, search normally matches part of a word',
-        review_title: 'Review new words', review_empty: 'There are no words awaiting review.',
-        review_loading: 'Loading submissions…', review_correct: 'Correct', review_incorrect: 'Incorrect',
-        review_your_submission: 'This is your submission; you cannot vote on it.', review_voted: 'Your vote was recorded.',
-        review_author: 'Author', review_edit: 'Edit', review_save: 'Save changes', review_cancel: 'Cancel',
-        review_anonymous: 'Anonymous author', review_show_my_author: 'Show my name on my submissions',
-        review_hide_my_author: 'Hide my name on all my submissions',
-        review_word_label: 'Word', review_word_alt_label: 'Cyrillic spelling', review_translation_label: 'Translation',
-        review_edit_locked: 'Editing is unavailable after voting starts.',
-        review_error: 'The action failed. Please try again.',
-        word_submitted: 'Word submitted for review. An administrator will decide after votes are collected.',
-        sub_all: 'All words', sub_likes: 'Liked', sub_mydicts: 'My lists',
-        cat_all: 'All', cat_basic: 'Basic', cat_family: 'Family', cat_nature: 'Nature', cat_food: 'Food', cat_home: 'Home', cat_verbs: 'Verbs',
-        pos_noun: 'noun', pos_pron: 'pronoun', pos_verb: 'verb', pos_phrase: 'phrase',
-        pos_adjective: 'adjective', pos_adverb: 'adverb', pos_numeral: 'numeral', pos_conjunction: 'conjunction',
-        btn_cognates: 'Cognates', cog_panel_title: 'Show cognates in languages:', cog_select_all: 'All', cog_clear_all: 'Clear',
-        found_words: 'Words found', active_dir_hint: 'Swap search direction',
-        like_label: 'Like', more_actions: 'Word options',
-        act_save_dict: 'Add to my dictionary', act_save_dict_sub: 'Save to a personal study list',
-        act_remove_dict: 'Remove from this list', act_remove_dict_sub: 'Remove word from the current list',
-        act_report: 'Report word', act_report_sub: 'Flag an incorrect translation or spelling',
-        save_dict_title: 'Save to my dictionary', new_dict_ph: 'New list name (e.g. Basic phrases)…',
-        create_btn: 'Create', words_unit: 'words', back_btn: '← All lists',
-        saved_to_dict: 'Saved to list', removed_from_dict: 'Removed from list', dict_created: 'List created ✓',
-        empty_likes: 'You haven’t liked any words yet. Tap ♥ on any card to save it here!',
-        empty_custom_dict: 'This dictionary is empty. Tap “⋮” on any word card to add it here.',
-        report_title: 'Report word', report_sub: 'Choose a reason so moderators can fix this entry',
-        rep_r1: 'Wrong translation', rep_r2: 'Spelling / transcription error', rep_r3: 'Duplicate', rep_r4: 'Other',
-        rep_comment_ph: 'Add details about what should be fixed (optional)…',
-        rep_send: 'Submit report', rep_sent_toast: 'Thanks! Report submitted ✓',
-        empty_list: 'No words found. Try changing the search direction or category.',
-        modal_title: 'Add a word',
-        lbl_lat: 'Word (Latin) *', ph_lat: 'e.g. x̌ac',
-        lbl_cyr: 'Word (Cyrillic)', ph_cyr: 'Optional: хац',
-        lbl_tr: 'Translation (English) *', ph_tr: 'Translation in English…',
-        add_word_note: 'Part of speech, transcription, and cognates will be detected automatically.',
-        btn_submit: 'Add to dictionary', toast_added: 'Word added with "New" badge ✓', toast_req: 'Please enter the Latin word and translation',
-        placeholder_badge: 'Section under construction', placeholder_hint: 'We are currently building the Dictionary & Cognates module. Switch to Dictionary below.'
-      },
-      fa: {
-        ui_lang_name: 'فارسی', ui_lang_code: 'FA',
-        tab_lessons: 'درس‌ها', tab_dictionary: 'لغت‌نامه', tab_chats: 'گفتگوها', tab_profile: 'پروفایل',
-        search_62_ph: 'جستجو در ۶۲ زبان (sgh, yai, tj, fas...)',
-        dict_heading: 'لغت‌نامه و هم‌ریشه‌ها', dict_subheading: 'مقایسه واژگان زبان‌های ایرانی',
-        dict_language_label: 'زبان لغت‌نامه',
-        btn_add_word: '+ واژه', btn_review_words: 'بررسی', search_target_ph: 'جستجو به زبان', search_ui_ph: 'جستجو به فارسی…',
-        dict_back_to_dictionary: '← بازگشت به لغت‌نامه',
-        search_help_button: 'راهنمای جستجو', search_help_title: 'جستجو بر اساس بخشی از واژه',
-        search_help_direction: 'الگوها برای زبانی اعمال می‌شوند که با دکمه جهت انتخاب شده است.',
-        search_help_prefix: 'واژه‌هایی که با A شروع می‌شوند',
-        search_help_suffix: 'واژه‌هایی که به A ختم می‌شوند',
-        search_help_contains: 'واژه‌هایی که abe در آن‌ها وجود دارد',
-        search_help_plain: 'بدون نشانه، جستجوی معمولی بخشی از واژه را پیدا می‌کند',
-        review_title: 'بررسی واژه‌های جدید', review_empty: 'واژه‌ای در انتظار بررسی نیست.',
-        review_loading: 'در حال بارگذاری…', review_correct: 'درست', review_incorrect: 'نادرست',
-        review_your_submission: 'این واژه را شما فرستاده‌اید و نمی‌توانید رأی دهید.', review_voted: 'رأی شما ثبت شد.',
-        review_author: 'نویسنده', review_edit: 'ویرایش', review_save: 'ذخیره تغییرات', review_cancel: 'لغو',
-        review_anonymous: 'نویسنده ناشناس', review_show_my_author: 'نمایش نام من در پیشنهادها',
-        review_hide_my_author: 'پنهان کردن نام من در همه پیشنهادها',
-        review_word_label: 'واژه', review_word_alt_label: 'نوشتار سیریلیک', review_translation_label: 'ترجمه',
-        review_edit_locked: 'پس از شروع رأی‌گیری امکان ویرایش وجود ندارد.',
-        review_error: 'انجام عملیات ناموفق بود. دوباره تلاش کنید.',
-        word_submitted: 'واژه برای بررسی فرستاده شد. پس از رأی‌گیری مدیر تصمیم می‌گیرد.',
-        sub_all: 'همه واژه‌ها', sub_likes: 'پسندها', sub_mydicts: 'لغت‌نامه‌های من',
-        cat_all: 'همه', cat_basic: 'پایه', cat_family: 'خانواده', cat_nature: 'طبیعت', cat_food: 'غذا', cat_home: 'خانه', cat_verbs: 'فعل‌ها',
-        pos_noun: 'اسم', pos_pron: 'ضمیر', pos_verb: 'فعل', pos_phrase: 'عبارت',
-        pos_adjective: 'صفت', pos_adverb: 'قید', pos_numeral: 'عدد', pos_conjunction: 'حرف ربط',
-        btn_cognates: 'هم‌ریشه‌ها', cog_panel_title: 'نمایش هم‌ریشه‌ها به زبان‌های:', cog_select_all: 'همه', cog_clear_all: 'پاک کردن',
-        found_words: 'واژه پیدا شد', active_dir_hint: 'تغییر جهت جستجو',
-        like_label: 'پسند', more_actions: 'گزینه‌های واژه',
-        act_save_dict: 'افزودن به لغت‌نامه من', act_save_dict_sub: 'ذخیره در فهرست شخصی برای مرور',
-        act_remove_dict: 'حذف از این لغت‌نامه', act_remove_dict_sub: 'پاک کردن واژه از فهرست فعلی',
-        act_report: 'گزارش خطای واژه', act_report_sub: 'اعلام نادرستی در ترجمه یا نگارش',
-        save_dict_title: 'ذخیره در لغت‌نامه من', new_dict_ph: 'نام لغت‌نامه جدید…',
-        create_btn: 'ساختن', words_unit: 'واژه', back_btn: '← همه لغت‌نامه‌ها',
-        saved_to_dict: 'در لغت‌نامه ذخیره شد', removed_from_dict: 'از لغت‌نامه حذف شد', dict_created: 'لغت‌نامه ساخته شد ✓',
-        empty_likes: 'هنوز هیچ واژه‌ای را پسند نکرده‌اید. روی ♥ بزنید!',
-        empty_custom_dict: 'این لغت‌نامه خالی است. روی «⋮» بزنید تا واژه اضافه کنید.',
-        report_title: 'گزارش خطای واژه', report_sub: 'دلیل گزارش را انتخاب کنید',
-        rep_r1: 'ترجمه نادرست', rep_r2: 'خطا در نگارش / آوانگاری', rep_r3: 'تکراری', rep_r4: 'سایر موارد',
-        rep_comment_ph: 'توضیحات بیشتر (اختیاری)…',
-        rep_send: 'ارسال گزارش', rep_sent_toast: 'ممنون! گزارش شما ثبت شد ✓',
-        empty_list: 'واژه‌ای پیدا نشد. جهت جستجو یا دسته را تغییر دهید.',
-        modal_title: 'افزودن واژه',
-        lbl_lat: 'واژه (لاتین) *', ph_lat: 'مثلاً: x̌ac',
-        lbl_cyr: 'واژه (سیریلیک)', ph_cyr: 'اختیاری: хац',
-        lbl_tr: 'ترجمه (فارسی) *', ph_tr: 'ترجمه به فارسی…',
-        add_word_note: 'نقش دستوری، آوانگاری و هم‌ریشه‌ها به‌طور خودکار تشخیص داده می‌شوند.',
-        btn_submit: 'افزودن به لغت‌نامه', toast_added: 'واژه با برچسب New اضافه شد ✓', toast_req: 'لطفاً واژه لاتین و ترجمه را وارد کنید',
-        placeholder_badge: 'بخش در حال ساخت', placeholder_hint: 'در حال حاضر روی بخش «لغت‌نامه و هم‌ریشه‌ها» کار می‌کنیم.'
-      }
-    };
+
 
     // =========================================================================
     // 3. 62 IRANIAN LANGUAGES CATALOG + DUAL-SCRIPT (60/40) SET
@@ -679,21 +489,6 @@ export function initializeDictionaryPage() {
       }
     ];
     const BASE_ENTRIES = databaseEntries || DEMO_ENTRIES;
-
-    Object.assign(I18N.ru, { toast_dup: 'Такое слово уже есть — показываю его', dict_dup: 'Подборка с таким названием уже есть' });
-    Object.assign(I18N.tg, { toast_dup: 'Ин вожа аллакай ҳаст — нишон медиҳам', dict_dup: 'Маҷмӯа бо чунин ном аллакай ҳаст' });
-    Object.assign(I18N.en, { toast_dup: 'This word already exists — showing it', dict_dup: 'A collection with this name already exists' });
-    Object.assign(I18N.fa, { toast_dup: 'این واژه از قبل وجود دارد — نمایش داده شد', dict_dup: 'مجموعه‌ای با این نام از قبل وجود دارد' });
-
-    Object.assign(I18N.ru, { btn_filters: 'Фильтры', flt_topic: 'Тема', flt_pos: 'Часть речи', flt_reset: 'Сбросить фильтры' });
-    Object.assign(I18N.tg, { btn_filters: 'Филтрҳо', flt_topic: 'Мавзӯъ', flt_pos: 'Қисми нутқ', flt_reset: 'Тоза кардани филтрҳо' });
-    Object.assign(I18N.en, { btn_filters: 'Filters', flt_topic: 'Topic', flt_pos: 'Part of speech', flt_reset: 'Reset filters' });
-    Object.assign(I18N.fa, { btn_filters: 'فیلترها', flt_topic: 'موضوع', flt_pos: 'بخش گفتار', flt_reset: 'بازنشانی فیلترها' });
-
-    Object.assign(I18N.ru, { dict_color: 'Цвет', dict_icon: 'Значок', dict_edit: 'Изменить подборку', dict_rename: 'Название', dict_save: 'Сохранить', dict_delete: 'Удалить подборку', dict_delete_q: 'Удалить эту подборку? Сами слова останутся в словаре.', dict_delete_yes: 'Да, удалить', dict_cancel: 'Отмена', dict_add_words: 'Добавить слова', dict_pick_words: 'Выберите слова', dict_done: 'Готово', dict_new_word: '+ Новое слово', dict_save_to: 'Сохранить в подборку', dict_none: 'Никуда', dict_updated: 'Подборка обновлена ✓', dict_deleted: 'Подборка удалена', dict_find_ph: 'Найти слово…' });
-    Object.assign(I18N.tg, { dict_color: 'Ранг', dict_icon: 'Нишона', dict_edit: 'Тағйири маҷмӯа', dict_rename: 'Ном', dict_save: 'Нигоҳ доштан', dict_delete: 'Нест кардани маҷмӯа', dict_delete_q: 'Ин маҷмӯаро нест кунед? Вожаҳо дар луғат мемонанд.', dict_delete_yes: 'Ҳа, нест кун', dict_cancel: 'Бекор кардан', dict_add_words: 'Илова кардани вожаҳо', dict_pick_words: 'Вожаҳоро интихоб кунед', dict_done: 'Тайёр', dict_new_word: '+ Вожаи нав', dict_save_to: 'Нигоҳ доштан дар маҷмӯа', dict_none: 'Ҳеҷ ҷо', dict_updated: 'Маҷмӯа навсозӣ шуд ✓', dict_deleted: 'Маҷмӯа нест шуд', dict_find_ph: 'Ҷустуҷӯи вожа…' });
-    Object.assign(I18N.en, { dict_color: 'Color', dict_icon: 'Icon', dict_edit: 'Edit collection', dict_rename: 'Name', dict_save: 'Save', dict_delete: 'Delete collection', dict_delete_q: 'Delete this collection? The words themselves stay in the dictionary.', dict_delete_yes: 'Yes, delete', dict_cancel: 'Cancel', dict_add_words: 'Add words', dict_pick_words: 'Pick words', dict_done: 'Done', dict_new_word: '+ New word', dict_save_to: 'Save to collection', dict_none: 'None', dict_updated: 'Collection updated ✓', dict_deleted: 'Collection deleted', dict_find_ph: 'Find a word…' });
-    Object.assign(I18N.fa, { dict_color: 'رنگ', dict_icon: 'نماد', dict_edit: 'ویرایش مجموعه', dict_rename: 'نام', dict_save: 'ذخیره', dict_delete: 'حذف مجموعه', dict_delete_q: 'این مجموعه حذف شود؟ خود واژه‌ها در لغت‌نامه می‌مانند.', dict_delete_yes: 'بله، حذف شود', dict_cancel: 'لغو', dict_add_words: 'افزودن واژه', dict_pick_words: 'انتخاب واژه‌ها', dict_done: 'تمام', dict_new_word: '+ واژه جدید', dict_save_to: 'ذخیره در مجموعه', dict_none: 'هیچ‌کدام', dict_updated: 'مجموعه به‌روز شد ✓', dict_deleted: 'مجموعه حذف شد', dict_find_ph: 'جستجوی واژه…' });
 
     function t(k) {
       return (I18N[state.uiLang] && I18N[state.uiLang][k]) || I18N.ru[k] || k;

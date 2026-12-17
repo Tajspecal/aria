@@ -14,6 +14,8 @@ _TRANSLATION_DATA = json.loads(
 )
 
 UI_TEXT = _TRANSLATION_DATA['ui_text']
+AUTH_TEXT = _TRANSLATION_DATA['auth_text']
+DICTIONARY_TEXT = _TRANSLATION_DATA['dictionary_text']
 GLOBE_LANGUAGE_GROUPS = _TRANSLATION_DATA['globe_language_groups']
 
 

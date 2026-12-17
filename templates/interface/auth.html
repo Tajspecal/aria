@@ -216,7 +216,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="{% static 'interface/js/auth-translations.js' %}?v=7"></script>
-<script src="{% static 'interface/js/auth.js' %}?v=18"></script>
+{{ auth_translations|json_script:"auth-translations-data" }}
+<script src="{% static 'interface/js/auth.js' %}?v=19"></script>
 </body>
 </html>

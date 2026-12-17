@@ -40,7 +40,11 @@
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
 
-  const I18N = window.AUTH_TRANSLATIONS;
+  const translationsElement = $('#auth-translations-data');
+  if (!translationsElement) {
+    throw new Error('Authentication translations were not found in the page.');
+  }
+  const I18N = JSON.parse(translationsElement.textContent);
   const t = k => (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k;
 
   const countryName = c => {

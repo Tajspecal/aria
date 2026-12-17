@@ -37,13 +37,21 @@ from users.models import (
 )
 from .profile_data import ACTIVE_LANGUAGES, COUNTRIES
 from users.presence import PRESENCE_WINDOW, is_online
-from .translations import UI_TEXT, get_ui_text
+from .translations import AUTH_TEXT, DICTIONARY_TEXT, UI_TEXT, get_ui_text
+
+
+def _auth_context(screen, **extra):
+    return {
+        'screen': screen,
+        'auth_translations': AUTH_TEXT,
+        **extra,
+    }
 
 
 def welcome(request):
     if request.user.is_authenticated:
         return redirect('app')
-    return render(request, 'interface/auth.html', {'screen': 'welcome'})
+    return render(request, 'interface/auth.html', _auth_context('welcome'))
 
 
 def register_view(request):
@@ -56,7 +64,11 @@ def register_view(request):
         login(request, user, backend='django.contrib.auth.backends.ModelBackend')
         return redirect('learn')
 
-    return render(request, 'interface/auth.html', {'screen': 'register', 'form': form})
+    return render(
+        request,
+        'interface/auth.html',
+        _auth_context('register', form=form),
+    )
 
 
 def login_view(request):
@@ -86,14 +98,18 @@ def login_view(request):
             return redirect('app')
         error = 'Логин/Email или пароль указаны неверно.'
 
-    return render(request, 'interface/auth.html', {'screen': 'login', 'error': error})
+    return render(
+        request,
+        'interface/auth.html',
+        _auth_context('login', error=error),
+    )
 
 
 def forgot_view(request):
     return render(
         request,
         'interface/auth.html',
-        {'screen': 'forgot', 'sent': request.method == 'POST'},
+        _auth_context('forgot', sent=request.method == 'POST'),
     )
 
 
@@ -135,16 +151,16 @@ def learn_view(request):
     return render(
         request,
         'interface/auth.html',
-        {
-            'screen': 'learn',
-            'languages': languages,
-            'countries': countries,
-            'error': error,
-            'selected_language': normalize_language_code(
+        _auth_context(
+            'learn',
+            languages=languages,
+            countries=countries,
+            error=error,
+            selected_language=normalize_language_code(
                 request.POST.get('language', ''),
             ),
-            'selected_country': request.POST.get('country', 'TJ'),
-        },
+            selected_country=request.POST.get('country', 'TJ'),
+        ),
     )
 
 
@@ -228,6 +244,7 @@ def app_view(request, dictionary_screen=None):
     context.update(chat_context)
     if context['active_tab'] == 'dictionary':
         context['dictionary_entries'] = get_dictionary_entries()
+        context['dictionary_translations'] = DICTIONARY_TEXT
         context['dictionary_pending_count'] = DictionarySubmission.objects.filter(
             status=DictionarySubmission.Status.PENDING,
         ).count()

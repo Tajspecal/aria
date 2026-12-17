@@ -8,7 +8,32 @@ from django.urls import reverse
 from dictionary.models import Concept, DictionaryEntry, Language
 from interface.app_context import build_app_context
 from interface.models import DictionarySubmission, DictionarySubmissionVote
+from interface.translations import AUTH_TEXT, DICTIONARY_TEXT
 from users.models import Profile
+
+
+class InterfaceTranslationTests(TestCase):
+    def test_auth_page_embeds_shared_translations(self):
+        response = self.client.get(reverse('welcome'))
+
+        self.assertContains(response, 'id="auth-translations-data"')
+        self.assertEqual(response.context['auth_translations'], AUTH_TEXT)
+        self.assertContains(response, 'interface/js/auth.js?v=19')
+        self.assertNotContains(response, 'auth-translations.js')
+
+    def test_dictionary_translations_are_only_embedded_on_dictionary_tab(self):
+        user = User.objects.create_user(username='translation_page_user', password='simple')
+        self.client.force_login(user)
+
+        dictionary_response = self.client.get(reverse('app'), {'tab': 'dictionary'})
+        profile_response = self.client.get(reverse('app'), {'tab': 'profile'})
+
+        self.assertContains(dictionary_response, 'id="dictionary-translations-data"')
+        self.assertEqual(
+            dictionary_response.context['dictionary_translations'],
+            DICTIONARY_TEXT,
+        )
+        self.assertNotContains(profile_response, 'dictionary-translations-data')
 
 
 class AppContextPerformanceTests(TestCase):

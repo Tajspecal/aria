@@ -12,6 +12,28 @@ urlpatterns = [
     path('logout/', LogoutView.as_view(), name='logout'),
     path('learn/', views.learn_view, name='learn'),
     path('app/', views.app_view, name='app'),
+    path(
+        'app/dictionary/review/',
+        views.app_view,
+        {'dictionary_screen': 'review'},
+        name='dictionary_review',
+    ),
+    path('app/dictionary/submissions/', views.dictionary_submissions, name='dictionary_submissions'),
+    path(
+        'app/dictionary/submissions/author-visibility/',
+        views.dictionary_author_visibility,
+        name='dictionary_author_visibility',
+    ),
+    path(
+        'app/dictionary/submissions/<int:submission_id>/',
+        views.dictionary_submission_update,
+        name='dictionary_submission_update',
+    ),
+    path(
+        'app/dictionary/submissions/<int:submission_id>/vote/',
+        views.dictionary_submission_vote,
+        name='dictionary_submission_vote',
+    ),
     path('profile/update/', views.profile_update_view, name='profile_update'),
     path('profile/password/', views.password_change_view, name='password_change'),
     path('profile/export/', views.profile_export_view, name='profile_export'),

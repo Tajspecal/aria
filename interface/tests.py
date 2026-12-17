@@ -1,9 +1,12 @@
+import json
+
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.template.loader import render_to_string
 from django.urls import reverse
 
 from dictionary.models import Concept, DictionaryEntry, Language
+from interface.models import DictionarySubmission, DictionarySubmissionVote
 from users.models import Profile
 
 
@@ -24,7 +27,7 @@ class DictionaryTabTests(TestCase):
         self.assertContains(response, 'href="/app/?tab=lessons"')
         self.assertNotContains(response, 'interface/js/profile.js')
 
-    def test_dictionary_tab_uses_shughni_words_and_translations_from_database(self):
+    def test_dictionary_tab_includes_populated_languages_and_translations_from_database(self):
         shughni = Language.objects.create(
             code='sgh',
             name_ru='Шугнанский',
@@ -65,17 +68,33 @@ class DictionaryTabTests(TestCase):
 
         response = self.client.get(reverse('app'), {'tab': 'dictionary'})
 
-        self.assertEqual(len(response.context['dictionary_entries']), 1)
-        word = response.context['dictionary_entries'][0]
-        self.assertEqual(word['id'], 'db-sgh-1')
-        self.assertEqual(word['latin'], 'x̌ac')
-        self.assertEqual(word['cyrillic'], 'хац')
-        self.assertEqual(word['ipa'], '[χaʦ]')
-        self.assertEqual(word['trMap']['ru'], 'вода')
-        self.assertEqual(word['trMap']['tg'], 'об')
-        self.assertEqual(word['trMap']['en'], 'water')
+        words = response.context['dictionary_entries']
+        self.assertEqual(
+            {word['course'] for word in words},
+            {'sgh', 'tgk'},
+        )
+        shughni_word = next(word for word in words if word['course'] == 'sgh')
+        tajik_word = next(word for word in words if word['course'] == 'tgk')
+        self.assertEqual(shughni_word['id'], 'db-sgh-1')
+        self.assertEqual(shughni_word['latin'], 'x̌ac')
+        self.assertEqual(shughni_word['cyrillic'], 'хац')
+        self.assertEqual(shughni_word['ipa'], '[χaʦ]')
+        self.assertEqual(shughni_word['trMap']['ru'], 'вода')
+        self.assertEqual(shughni_word['trMap']['tg'], 'об')
+        self.assertEqual(shughni_word['trMap']['en'], 'water')
+        self.assertEqual(tajik_word['latin'], 'об')
+        self.assertEqual(tajik_word['trMap']['ru'], 'вода')
+        self.assertNotIn('tg', tajik_word['trMap'])
         self.assertContains(response, 'id="dictionary-entries-data"')
         self.assertContains(response, 'db-sgh-1')
+        self.assertContains(response, tajik_word['id'])
+
+    def test_dictionary_review_has_a_separate_screen_path(self):
+        review_response = self.client.get(reverse('dictionary_review'))
+        self.assertEqual(review_response.context['active_tab'], 'dictionary')
+        self.assertEqual(review_response.context['dictionary_screen'], 'review')
+        self.assertContains(review_response, 'data-dictionary-review-url="/app/dictionary/review/"')
+        self.assertNotContains(review_response, 'data-dictionary-add-url')
 
     def test_dictionary_ui_language_change_returns_to_dictionary(self):
         response = self.client.post(reverse('app'), {
@@ -100,3 +119,226 @@ class DictionaryTabTests(TestCase):
 
         self.assertIn('/static/interface/css/dictionary.css', rendered)
         self.assertIn('/static/interface/js/dictionary.js', rendered)
+
+
+class DictionarySubmissionTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='word_submitter', password='simple')
+        self.client.force_login(self.user)
+        self.shughni = Language.objects.create(
+            code='sgh',
+            name_ru='Шугнанский',
+            name_en='Shughni',
+        )
+
+    def test_new_words_wait_for_review_and_other_users_can_vote_once(self):
+        response = self.client.post(
+            reverse('dictionary_submissions'),
+            data=json.dumps({
+                'language': 'sgh',
+                'word': 'x̌ac-new',
+                'word_alt': 'хац',
+                'translation': 'вода',
+                'translation_language': 'ru',
+            }),
+            content_type='application/json',
+        )
+
+        self.assertEqual(response.status_code, 201)
+        submission = DictionarySubmission.objects.get(pk=response.json()['id'])
+        self.assertEqual(submission.status, DictionarySubmission.Status.PENDING)
+        self.assertFalse(DictionaryEntry.objects.filter(language=self.shughni, word_native='x̌ac-new').exists())
+
+        reviewer = User.objects.create_user(username='word_reviewer', password='simple')
+        self.client.force_login(reviewer)
+        queue = self.client.get(reverse('dictionary_submissions'))
+        self.assertEqual(queue.json()['pending_count'], 1)
+        self.assertTrue(queue.json()['submissions'][0]['can_vote'])
+        self.assertFalse(queue.json()['submissions'][0]['can_edit'])
+
+        vote_url = reverse('dictionary_submission_vote', args=[submission.pk])
+        vote = self.client.post(
+            vote_url,
+            data=json.dumps({'is_correct': True}),
+            content_type='application/json',
+        )
+        self.assertEqual(vote.status_code, 200)
+        self.assertEqual(vote.json()['correct_votes'], 1)
+
+        duplicate_vote = self.client.post(
+            vote_url,
+            data=json.dumps({'is_correct': False}),
+            content_type='application/json',
+        )
+        self.assertEqual(duplicate_vote.status_code, 409)
+        self.assertEqual(DictionarySubmissionVote.objects.filter(submission=submission).count(), 1)
+
+    def test_submitter_cannot_vote_and_admin_approval_publishes_entry(self):
+        submission = DictionarySubmission.objects.create(
+            language=self.shughni,
+            submitted_by=self.user,
+            word_native='x̌ac-approved',
+            word_alt='хац',
+            translation='вода',
+            translation_language='ru',
+        )
+        queue = self.client.get(reverse('dictionary_submissions'))
+        own_submission = queue.json()['submissions'][0]
+        self.assertTrue(own_submission['is_own'])
+        self.assertEqual(own_submission['submitted_by'], self.user.username)
+        self.assertFalse(own_submission['show_author'])
+        self.assertTrue(own_submission['can_edit'])
+        self.assertFalse(own_submission['can_vote'])
+
+        author_visibility_url = reverse('dictionary_author_visibility')
+        set_author_visibility = self.client.patch(
+            author_visibility_url,
+            data=json.dumps({'show_author': True}),
+            content_type='application/json',
+        )
+        self.assertEqual(set_author_visibility.status_code, 200)
+        submission.refresh_from_db()
+        self.assertTrue(submission.show_author)
+
+        reviewer = User.objects.create_user(username='visibility_reviewer', password='simple')
+        self.client.force_login(reviewer)
+        public_queue = self.client.get(reverse('dictionary_submissions'))
+        public_submission = public_queue.json()['submissions'][0]
+        self.assertEqual(public_submission['submitted_by'], self.user.username)
+        self.assertTrue(public_submission['show_author'])
+
+        self.client.force_login(self.user)
+        hide_author = self.client.patch(
+            author_visibility_url,
+            data=json.dumps({'show_author': False}),
+            content_type='application/json',
+        )
+        self.assertEqual(hide_author.status_code, 200)
+        self.client.force_login(reviewer)
+        private_queue = self.client.get(reverse('dictionary_submissions'))
+        private_submission = private_queue.json()['submissions'][0]
+        self.assertEqual(private_submission['submitted_by'], '')
+        self.assertFalse(private_submission['show_author'])
+        self.client.force_login(self.user)
+
+        update_url = reverse('dictionary_submission_update', args=[submission.pk])
+        update = self.client.patch(
+            update_url,
+            data=json.dumps({
+                'word': 'x̌ac-updated',
+                'word_alt': 'хаци нав',
+                'translation': 'об нав',
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(update.status_code, 200)
+        submission.refresh_from_db()
+        self.assertEqual(submission.word_native, 'x̌ac-updated')
+        self.assertEqual(submission.word_alt, 'хаци нав')
+        self.assertEqual(submission.translation, 'об нав')
+
+        vote = self.client.post(
+            reverse('dictionary_submission_vote', args=[submission.pk]),
+            data=json.dumps({'is_correct': True}),
+            content_type='application/json',
+        )
+        self.assertEqual(vote.status_code, 403)
+        self.assertFalse(DictionarySubmissionVote.objects.filter(submission=submission).exists())
+
+        administrator = User.objects.create_superuser(
+            username='dictionary_admin',
+            email='dictionary-admin@example.com',
+            password='simple',
+        )
+        self.assertTrue(submission.approve(reviewed_by=administrator))
+        self.assertEqual(submission.status, DictionarySubmission.Status.APPROVED)
+        entry = DictionaryEntry.objects.get(language=self.shughni, word_native='x̌ac-updated')
+        self.assertEqual(entry.concept.meaning_en, '')
+        self.assertTrue(DictionaryEntry.objects.filter(
+            language__code='rus',
+            concept=entry.concept,
+            word_native='об нав',
+        ).exists())
+
+    def test_author_visibility_setting_updates_all_submissions_and_future_ones(self):
+        submissions = [
+            DictionarySubmission.objects.create(
+                language=self.shughni,
+                submitted_by=self.user,
+                word_native=word,
+                translation='тарҷума',
+                translation_language='ru',
+            )
+            for word in ('x̌ac-one', 'x̌ac-two')
+        ]
+        enabled = self.client.patch(
+            reverse('dictionary_author_visibility'),
+            data=json.dumps({'show_author': True}),
+            content_type='application/json',
+        )
+        self.assertEqual(enabled.status_code, 200)
+        self.assertEqual(enabled.json()['updated_count'], 2)
+        for submission in submissions:
+            submission.refresh_from_db()
+            self.assertTrue(submission.show_author)
+
+        created = self.client.post(
+            reverse('dictionary_submissions'),
+            data=json.dumps({
+                'language': 'sgh',
+                'word': 'x̌ac-future',
+                'translation': 'об',
+                'translation_language': 'ru',
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(created.status_code, 201)
+        self.assertTrue(DictionarySubmission.objects.get(pk=created.json()['id']).show_author)
+
+    def test_only_submission_author_can_edit_and_editing_stops_after_first_vote(self):
+        submission = DictionarySubmission.objects.create(
+            language=self.shughni,
+            submitted_by=self.user,
+            word_native='x̌ac-edit',
+            translation='вода',
+            translation_language='ru',
+        )
+        reviewer = User.objects.create_user(username='another_reviewer', password='simple')
+        self.client.force_login(reviewer)
+        anonymous_submission = self.client.get(reverse('dictionary_submissions')).json()['submissions'][0]
+        self.assertEqual(anonymous_submission['submitted_by'], '')
+        self.assertFalse(anonymous_submission['show_author'])
+
+        update_url = reverse('dictionary_submission_update', args=[submission.pk])
+        payload = json.dumps({'word': 'not-author', 'translation': 'wrong'})
+        forbidden = self.client.patch(update_url, data=payload, content_type='application/json')
+        self.assertEqual(forbidden.status_code, 403)
+        reviewer_visibility = self.client.patch(
+            reverse('dictionary_author_visibility'),
+            data=json.dumps({'show_author': True}),
+            content_type='application/json',
+        )
+        self.assertEqual(reviewer_visibility.status_code, 200)
+        submission.refresh_from_db()
+        self.assertFalse(submission.show_author)
+
+        self.client.post(
+            reverse('dictionary_submission_vote', args=[submission.pk]),
+            data=json.dumps({'is_correct': True}),
+            content_type='application/json',
+        )
+        self.client.force_login(self.user)
+        show_author = self.client.patch(
+            reverse('dictionary_author_visibility'),
+            data=json.dumps({'show_author': True}),
+            content_type='application/json',
+        )
+        self.assertEqual(show_author.status_code, 200)
+
+        queue = self.client.get(reverse('dictionary_submissions'))
+        self.assertFalse(queue.json()['submissions'][0]['can_edit'])
+
+        locked = self.client.patch(update_url, data=payload, content_type='application/json')
+        self.assertEqual(locked.status_code, 409)
+        submission.refresh_from_db()
+        self.assertEqual(submission.word_native, 'x̌ac-edit')

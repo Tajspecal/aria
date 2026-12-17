@@ -41,9 +41,27 @@
       ru: {
         ui_lang_name: 'Русский', ui_lang_code: 'RU',
         tab_lessons: 'Уроки', tab_dictionary: 'Словарь', tab_chats: 'Чаты', tab_profile: 'Профиль',
-        search_62_ph: 'Поиск из 62 языков (sgh, yai, tgk, fas...)',
+        search_62_ph: 'Поиск из 62 языков (sgh, yai, tj, fas...)',
         dict_heading: 'Словарь и когнаты', dict_subheading: 'Сравнение родственных иранских языков',
-        btn_add_word: '+ Слово', search_target_ph: 'Поиск на языке', search_ui_ph: 'Поиск на русском…',
+        dict_language_label: 'Язык словаря',
+        btn_add_word: '+ Слово', btn_review_words: 'Проверка', search_target_ph: 'Поиск на языке', search_ui_ph: 'Поиск на русском…',
+        dict_back_to_dictionary: '← К словарю',
+        search_help_button: 'Подсказка по поиску', search_help_title: 'Поиск по части слова',
+        search_help_direction: 'Операции применяются к языку, выбранному переключателем направления.',
+        search_help_prefix: 'Слова, которые начинаются с A',
+        search_help_suffix: 'Слова, которые заканчиваются на A',
+        search_help_contains: 'Слова, в которых есть abe',
+        search_help_plain: 'Без знаков — обычный поиск по части слова',
+        review_title: 'Проверка новых слов', review_empty: 'Пока нет слов на проверке.',
+        review_loading: 'Загружаем слова…', review_correct: 'Верно', review_incorrect: 'Неверно',
+        review_your_submission: 'Это ваше слово — голосовать нельзя.', review_voted: 'Ваш голос учтён.',
+        review_author: 'Автор', review_edit: 'Редактировать', review_save: 'Сохранить', review_cancel: 'Отмена',
+        review_anonymous: 'Анонимный автор', review_show_my_author: 'Разрешить показ моего имени',
+        review_hide_my_author: 'Скрыть имя во всех моих предложениях',
+        review_word_label: 'Слово', review_word_alt_label: 'Кириллица', review_translation_label: 'Перевод',
+        review_edit_locked: 'Редактирование недоступно после начала голосования.',
+        review_error: 'Не удалось выполнить действие. Попробуйте ещё раз.',
+        word_submitted: 'Слово отправлено на проверку. После голосования решение примет администратор.',
         sub_all: 'Все слова', sub_likes: 'Мои лайки', sub_mydicts: 'Мои словари',
         cat_all: 'Все', cat_basic: 'Базовые', cat_family: 'Семья', cat_nature: 'Природа', cat_food: 'Еда', cat_home: 'Дом', cat_verbs: 'Глаголы',
         pos_noun: 'существительное', pos_pron: 'местоимение', pos_verb: 'глагол', pos_phrase: 'фраза',
@@ -75,9 +93,27 @@
       tg: {
         ui_lang_name: 'Тоҷикӣ', ui_lang_code: 'TJ',
         tab_lessons: 'Дарсҳо', tab_dictionary: 'Луғат', tab_chats: 'Чатҳо', tab_profile: 'Профил',
-        search_62_ph: 'Ҷустуҷӯ аз 62 забон (sgh, yai, tgk, fas...)',
+        search_62_ph: 'Ҷустуҷӯ аз 62 забон (sgh, yai, tj, fas...)',
         dict_heading: 'Луғат ва когнатҳо', dict_subheading: 'Муқоисаи забонҳои ҳамрешаи эронӣ',
-        btn_add_word: '+ Вожа', search_target_ph: 'Ҷустуҷӯ бо забони', search_ui_ph: 'Ҷустуҷӯ бо тоҷикӣ…',
+        dict_language_label: 'Забони луғат',
+        btn_add_word: '+ Вожа', btn_review_words: 'Санҷиш', search_target_ph: 'Ҷустуҷӯ бо забони', search_ui_ph: 'Ҷустуҷӯ бо тоҷикӣ…',
+        dict_back_to_dictionary: '← Ба луғат',
+        search_help_button: 'Роҳнамои ҷустуҷӯ', search_help_title: 'Ҷустуҷӯ аз рӯи қисми вожа',
+        search_help_direction: 'Ҷустуҷӯ аз рӯи забоне анҷом мешавад, ки бо тугмаи самт интихоб шудааст.',
+        search_help_prefix: 'Вожаҳо бо ҳарфи A оғоз мешаванд',
+        search_help_suffix: 'Вожаҳо бо ҳарфи A анҷом меёбанд',
+        search_help_contains: 'Вожаҳо дорои abe мебошанд',
+        search_help_plain: 'Бе аломат — ҷустуҷӯи оддӣ аз рӯи қисми вожа',
+        review_title: 'Санҷиши вожаҳои нав', review_empty: 'Ҳоло вожаи интизори санҷиш нест.',
+        review_loading: 'Вожаҳо бор шуда истодаанд…', review_correct: 'Дуруст', review_incorrect: 'Нодуруст',
+        review_your_submission: 'Ин вожаи шумост — овоз дода наметавонед.', review_voted: 'Овози шумо қабул шуд.',
+        review_author: 'Муаллиф', review_edit: 'Таҳрир кардан', review_save: 'Нигоҳ доштан', review_cancel: 'Бекор кардан',
+        review_anonymous: 'Муаллифи беном', review_show_my_author: 'Иҷозати нишон додани номи ман',
+        review_hide_my_author: 'Пинҳон кардани ном дар ҳамаи пешниҳодҳои ман',
+        review_word_label: 'Вожа', review_word_alt_label: 'Кириллӣ', review_translation_label: 'Тарҷума',
+        review_edit_locked: 'Пас аз оғози овоздиҳӣ таҳрир кардан мумкин нест.',
+        review_error: 'Амалиёт иҷро нашуд. Бори дигар кӯшиш кунед.',
+        word_submitted: 'Вожа барои санҷиш фиристода шуд. Баъд аз овоздиҳӣ маъмур қарор қабул мекунад.',
         sub_all: 'Ҳама вожаҳо', sub_likes: 'Мои лайки', sub_mydicts: 'Луғатҳоям',
         cat_all: 'Ҳама', cat_basic: 'Асосӣ', cat_family: 'Оила', cat_nature: 'Табиат', cat_food: 'Хӯрок', cat_home: 'Хона', cat_verbs: 'Феълҳо',
         pos_noun: 'исм', pos_pron: 'ҷонишин', pos_verb: 'феъл', pos_phrase: 'ибора',
@@ -109,9 +145,27 @@
       en: {
         ui_lang_name: 'English', ui_lang_code: 'EN',
         tab_lessons: 'Lessons', tab_dictionary: 'Dictionary', tab_chats: 'Chats', tab_profile: 'Profile',
-        search_62_ph: 'Search 62 languages (sgh, yai, tgk, fas...)',
+        search_62_ph: 'Search 62 languages (sgh, yai, tj, fas...)',
         dict_heading: 'Dictionary & Cognates', dict_subheading: 'Cross-Iranian cognate comparison',
-        btn_add_word: '+ Word', search_target_ph: 'Search in', search_ui_ph: 'Search in English…',
+        dict_language_label: 'Dictionary language',
+        btn_add_word: '+ Word', btn_review_words: 'Review', search_target_ph: 'Search in', search_ui_ph: 'Search in English…',
+        dict_back_to_dictionary: '← Back to dictionary',
+        search_help_button: 'Search help', search_help_title: 'Search by word part',
+        search_help_direction: 'Patterns apply to the language selected by the direction switch.',
+        search_help_prefix: 'Words that begin with A',
+        search_help_suffix: 'Words that end with A',
+        search_help_contains: 'Words containing abe',
+        search_help_plain: 'Without markers, search normally matches part of a word',
+        review_title: 'Review new words', review_empty: 'There are no words awaiting review.',
+        review_loading: 'Loading submissions…', review_correct: 'Correct', review_incorrect: 'Incorrect',
+        review_your_submission: 'This is your submission; you cannot vote on it.', review_voted: 'Your vote was recorded.',
+        review_author: 'Author', review_edit: 'Edit', review_save: 'Save changes', review_cancel: 'Cancel',
+        review_anonymous: 'Anonymous author', review_show_my_author: 'Show my name on my submissions',
+        review_hide_my_author: 'Hide my name on all my submissions',
+        review_word_label: 'Word', review_word_alt_label: 'Cyrillic spelling', review_translation_label: 'Translation',
+        review_edit_locked: 'Editing is unavailable after voting starts.',
+        review_error: 'The action failed. Please try again.',
+        word_submitted: 'Word submitted for review. An administrator will decide after votes are collected.',
         sub_all: 'All words', sub_likes: 'Liked', sub_mydicts: 'My lists',
         cat_all: 'All', cat_basic: 'Basic', cat_family: 'Family', cat_nature: 'Nature', cat_food: 'Food', cat_home: 'Home', cat_verbs: 'Verbs',
         pos_noun: 'noun', pos_pron: 'pronoun', pos_verb: 'verb', pos_phrase: 'phrase',
@@ -143,9 +197,27 @@
       fa: {
         ui_lang_name: 'فارسی', ui_lang_code: 'FA',
         tab_lessons: 'درس‌ها', tab_dictionary: 'لغت‌نامه', tab_chats: 'گفتگوها', tab_profile: 'پروفایل',
-        search_62_ph: 'جستجو در ۶۲ زبان (sgh, yai, tgk, fas...)',
+        search_62_ph: 'جستجو در ۶۲ زبان (sgh, yai, tj, fas...)',
         dict_heading: 'لغت‌نامه و هم‌ریشه‌ها', dict_subheading: 'مقایسه واژگان زبان‌های ایرانی',
-        btn_add_word: '+ واژه', search_target_ph: 'جستجو به زبان', search_ui_ph: 'جستجو به فارسی…',
+        dict_language_label: 'زبان لغت‌نامه',
+        btn_add_word: '+ واژه', btn_review_words: 'بررسی', search_target_ph: 'جستجو به زبان', search_ui_ph: 'جستجو به فارسی…',
+        dict_back_to_dictionary: '← بازگشت به لغت‌نامه',
+        search_help_button: 'راهنمای جستجو', search_help_title: 'جستجو بر اساس بخشی از واژه',
+        search_help_direction: 'الگوها برای زبانی اعمال می‌شوند که با دکمه جهت انتخاب شده است.',
+        search_help_prefix: 'واژه‌هایی که با A شروع می‌شوند',
+        search_help_suffix: 'واژه‌هایی که به A ختم می‌شوند',
+        search_help_contains: 'واژه‌هایی که abe در آن‌ها وجود دارد',
+        search_help_plain: 'بدون نشانه، جستجوی معمولی بخشی از واژه را پیدا می‌کند',
+        review_title: 'بررسی واژه‌های جدید', review_empty: 'واژه‌ای در انتظار بررسی نیست.',
+        review_loading: 'در حال بارگذاری…', review_correct: 'درست', review_incorrect: 'نادرست',
+        review_your_submission: 'این واژه را شما فرستاده‌اید و نمی‌توانید رأی دهید.', review_voted: 'رأی شما ثبت شد.',
+        review_author: 'نویسنده', review_edit: 'ویرایش', review_save: 'ذخیره تغییرات', review_cancel: 'لغو',
+        review_anonymous: 'نویسنده ناشناس', review_show_my_author: 'نمایش نام من در پیشنهادها',
+        review_hide_my_author: 'پنهان کردن نام من در همه پیشنهادها',
+        review_word_label: 'واژه', review_word_alt_label: 'نوشتار سیریلیک', review_translation_label: 'ترجمه',
+        review_edit_locked: 'پس از شروع رأی‌گیری امکان ویرایش وجود ندارد.',
+        review_error: 'انجام عملیات ناموفق بود. دوباره تلاش کنید.',
+        word_submitted: 'واژه برای بررسی فرستاده شد. پس از رأی‌گیری مدیر تصمیم می‌گیرد.',
         sub_all: 'همه واژه‌ها', sub_likes: 'پسندها', sub_mydicts: 'لغت‌نامه‌های من',
         cat_all: 'همه', cat_basic: 'پایه', cat_family: 'خانواده', cat_nature: 'طبیعت', cat_food: 'غذا', cat_home: 'خانه', cat_verbs: 'فعل‌ها',
         pos_noun: 'اسم', pos_pron: 'ضمیر', pos_verb: 'فعل', pos_phrase: 'عبارت',
@@ -181,6 +253,35 @@
     // =========================================================================
     const DUAL_SCRIPT_ISOS = new Set(['sgh', 'wbl', 'rut', 'yah', 'isk', 'srh', 'brt']);
     const COGNATE_LANG_ISOS = ['sgh', 'tgk', 'wbl', 'rut', 'yah', 'yai', 'fas', 'pus', 'kmr', 'oss'];
+    const ENGLISH_COGNATE = {
+      iso: 'en',
+      native: 'English',
+      name: { ru: 'Английский', tg: 'Англисӣ', en: 'English', fa: 'انگلیسی' }
+    };
+    const RUSSIAN_COGNATE = {
+      iso: 'ru',
+      native: 'Русский',
+      name: { ru: 'Русский', tg: 'Русӣ', en: 'Russian', fa: 'روسی' }
+    };
+    const COGNATE_FLAG_COUNTRY_CODES = {
+      sgh: 'tj',
+      en: 'gb',
+      ru: 'ru',
+      tgk: 'tj',
+      wbl: 'tj',
+      rut: 'tj',
+      yah: 'tj',
+      yai: 'tj',
+      fas: 'ir',
+      pus: 'af',
+      kmr: 'tr',
+      oss: 'ru'
+    };
+    const COUNTRY_FLAGS_URL = document.documentElement.dataset.countryFlagsUrl || '/static/interface/img/country-flags.svg';
+    const DICTIONARY_SUBMISSIONS_URL = document.documentElement.dataset.dictionarySubmissionsUrl;
+    const DICTIONARY_AUTHOR_VISIBILITY_URL = document.documentElement.dataset.dictionaryAuthorVisibilityUrl;
+    const DICTIONARY_REVIEW_URL = document.documentElement.dataset.dictionaryReviewUrl;
+    const DICTIONARY_HOME_URL = document.documentElement.dataset.dictionaryHomeUrl || '/app/?tab=dictionary';
 
     const IRANIAN_62 = [
       { iso: 'sgh', native: 'Хуғнӯн зив', name: { ru: 'Шугнанский', tg: 'Шуғнонӣ', en: 'Shughni', fa: 'شغنانی' } },
@@ -267,6 +368,19 @@
     const databaseEntries = databaseEntriesElement
       ? JSON.parse(databaseEntriesElement.textContent)
       : null;
+    const availableDatabaseCourses = databaseEntriesElement
+      ? IRANIAN_62.filter(function (language) {
+          return databaseEntries.some(function (entry) {
+            return entry.course === language.iso;
+          });
+        })
+      : IRANIAN_62;
+    const serverDictionaryCourse = document.documentElement.dataset.dictionaryCourse || 'sgh';
+    const initialDictionaryCourse = availableDatabaseCourses.some(function (language) {
+      return language.iso === serverDictionaryCourse;
+    })
+      ? serverDictionaryCourse
+      : (availableDatabaseCourses[0] ? availableDatabaseCourses[0].iso : 'sgh');
     const WORDS_PER_BATCH = 50;
     const SEARCH_DEBOUNCE_MS = 1500;
     let visibleWordCount = WORDS_PER_BATCH;
@@ -288,16 +402,15 @@
       activeTab: 'dictionary',
       dictSubTab: 'all',
       selectedCustomDictId: null,
-      activeCourseIso: databaseEntriesElement
-        ? 'sgh'
-        : (document.documentElement.dataset.dictionaryCourse || 'sgh'),
+      activeCourseIso: initialDictionaryCourse,
+      dictionaryLanguagePickerOpen: false,
       searchQuery: '',
       searchDir: 'target_to_ui',
       catFilter: 'all',
       posFilter: 'all',
       filterPanelOpen: false,
       cogPanelOpen: false,
-      enabledCognates: ['tgk', 'wbl', 'fas'],
+      enabledCognates: ['en', 'tgk', 'wbl', 'fas'],
       likes: {},
       customDicts: DEFAULT_CUSTOM_DICTS,
       reports: [],
@@ -306,17 +419,22 @@
       xp: 1240
     };
 
+    let migrateEnglishCognate = false;
     try {
       const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
       if (saved) {
         if (Array.isArray(saved.enabledCognates)) state.enabledCognates = saved.enabledCognates;
+        migrateEnglishCognate = saved.cognateSelectionVersion !== 1;
+        if (migrateEnglishCognate && state.enabledCognates.indexOf('en') === -1) state.enabledCognates.push('en');
         if (saved.likes && typeof saved.likes === 'object') state.likes = saved.likes;
         if (Array.isArray(saved.customDicts)) state.customDicts = saved.customDicts;
         if (Array.isArray(saved.reports)) state.reports = saved.reports;
         if (Array.isArray(saved.userWords)) state.userWords = saved.userWords;
         if (typeof saved.xp === 'number') state.xp = saved.xp;
         if (!hasServerUiLanguage && ['ru', 'tg', 'en', 'fa'].indexOf(saved.uiLang) !== -1) state.uiLang = saved.uiLang;
-        if (!databaseEntriesElement && typeof saved.activeCourseIso === 'string' && IRANIAN_62.some(function (l) { return l.iso === saved.activeCourseIso; })) state.activeCourseIso = saved.activeCourseIso;
+        if (typeof saved.activeCourseIso === 'string' && availableDatabaseCourses.some(function (language) {
+          return language.iso === saved.activeCourseIso;
+        })) state.activeCourseIso = saved.activeCourseIso;
         if (saved.searchDir === 'ui_to_target' || saved.searchDir === 'target_to_ui') state.searchDir = saved.searchDir;
       }
     } catch (e) {}
@@ -379,10 +497,12 @@
           xp: state.xp,
           uiLang: state.uiLang,
           activeCourseIso: state.activeCourseIso,
-          searchDir: state.searchDir
+          searchDir: state.searchDir,
+          cognateSelectionVersion: 1
         }));
       } catch (e) {}
     }
+    if (migrateEnglishCognate) persist();
 
     // =========================================================================
     // 5. Legacy entries for the standalone HTML preview.
@@ -581,6 +701,16 @@
       return IRANIAN_62.find(function (l) { return l.iso === iso; }) || IRANIAN_62[0];
     }
 
+    function getLanguageDisplayCode(iso) {
+      return iso === 'tgk' ? 'tj' : iso;
+    }
+
+    function getCognateLanguage(iso) {
+      if (iso === 'en') return ENGLISH_COGNATE;
+      if (iso === 'ru') return RUSSIAN_COGNATE;
+      return getCourse(iso);
+    }
+
     function isDualScript(iso) {
       return DUAL_SCRIPT_ISOS.has(iso);
     }
@@ -592,6 +722,255 @@
       el.textContent = msg;
       document.body.appendChild(el);
       setTimeout(function () { el.remove(); }, 2200);
+    }
+
+    function getCsrfToken() {
+      const input = document.querySelector('#dictionary-csrf-form [name="csrfmiddlewaretoken"]');
+      if (input) return input.value;
+      const cookie = document.cookie.split(';')
+        .map(function (value) { return value.trim(); })
+        .find(function (value) { return value.indexOf('csrftoken=') === 0; });
+      return cookie ? decodeURIComponent(cookie.slice('csrftoken='.length)) : '';
+    }
+
+    async function requestDictionaryJson(url, options) {
+      const response = await fetch(url, Object.assign({
+        credentials: 'same-origin',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCsrfToken()
+        }
+      }, options || {}));
+      let payload;
+      try {
+        payload = await response.json();
+      } catch (error) {
+        throw new Error(t('review_error'));
+      }
+      if (!response.ok) throw new Error(payload.error || t('review_error'));
+      return payload;
+    }
+
+    function setPendingSubmissionCount(count) {
+      document.documentElement.dataset.dictionaryPendingCount = String(count);
+      const badge = document.getElementById('review-pending-count');
+      if (badge) {
+        badge.textContent = String(count);
+        badge.hidden = count < 1;
+      }
+    }
+
+    function dictionaryScreenHeader(title) {
+      return '<div class="dict-screen-header">' +
+        '<a class="dict-screen-back" href="' + escapeHtml(DICTIONARY_HOME_URL) + '">' + escapeHtml(t('dict_back_to_dictionary')) + '</a>' +
+        '<div class="dict-screen-heading-row"><h1 class="dict-title">' + escapeHtml(title) + '</h1>' +
+          '<button type="button" class="review-settings-btn" id="review-author-toggle" aria-pressed="false" disabled>' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>' +
+            '<span>' + escapeHtml(t('review_show_my_author')) + '</span>' +
+          '</button></div>' +
+      '</div>';
+    }
+
+    function renderWordReviewScreen(mainStage) {
+      document.getElementById('topbar-subnav').innerHTML = '';
+      mainStage.classList.remove('centered-view');
+      mainStage.innerHTML = dictionaryScreenHeader(t('review_title')) +
+        '<div class="review-submissions" id="review-submissions" aria-live="polite">' +
+          '<div class="review-empty">' + escapeHtml(t('review_loading')) + '</div>' +
+        '</div>';
+      const list = mainStage.querySelector('#review-submissions');
+      const authorToggle = mainStage.querySelector('#review-author-toggle');
+      let submissions = [];
+      let showMyAuthor = false;
+      const updateAuthorToggle = function () {
+        authorToggle.setAttribute('aria-pressed', String(showMyAuthor));
+        authorToggle.querySelector('span').textContent = t(
+          showMyAuthor ? 'review_hide_my_author' : 'review_show_my_author',
+        );
+      };
+      const renderSubmissions = function () {
+        setPendingSubmissionCount(submissions.length);
+        if (!submissions.length) {
+          list.innerHTML = '<div class="review-empty">' + escapeHtml(t('review_empty')) + '</div>';
+          return;
+        }
+        list.innerHTML = submissions.map(function (submission) {
+          const editButton = submission.can_edit && !submission.editing
+            ? '<button type="button" class="review-edit-btn" data-review-edit="' + submission.id + '" aria-label="' +
+                escapeHtml(t('review_edit')) + '" title="' + escapeHtml(t('review_edit')) + '">' +
+                '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>' +
+              '</button>'
+            : '';
+          const author = '<div class="review-author"><span>' + escapeHtml(t('review_author')) +
+            ':</span> <strong>' + escapeHtml(submission.submitted_by || t('review_anonymous')) + '</strong></div>';
+          const voteButtons = '<div class="review-vote-actions">' +
+            '<button type="button" class="review-vote-btn correct" data-review-vote="true" data-submission-id="' + submission.id + '"' +
+              (submission.can_vote ? '' : ' disabled') + '>' +
+              escapeHtml(t('review_correct')) + ' <span>' + submission.correct_votes + '</span></button>' +
+            '<button type="button" class="review-vote-btn incorrect" data-review-vote="false" data-submission-id="' + submission.id + '"' +
+              (submission.can_vote ? '' : ' disabled') + '>' +
+              escapeHtml(t('review_incorrect')) + ' <span>' + submission.incorrect_votes + '</span></button>' +
+          '</div>';
+          const voteActions = submission.is_own
+            ? voteButtons + '<div class="review-vote-note">' + escapeHtml(t('review_your_submission')) + '</div>'
+            : submission.can_vote
+              ? voteButtons
+              : '<div class="review-vote-note">' + escapeHtml(t('review_voted')) + '</div>';
+          return '<article class="review-submission">' +
+            '<div class="review-card-header"><div class="review-card-main"><div class="review-word">' + escapeHtml(submission.word) +
+                (submission.word_alt ? '<span>' + escapeHtml(submission.word_alt) + '</span>' : '') +
+              '</div></div>' +
+              '<div class="review-card-tools">' + editButton + author + '</div>' +
+            '</div>' +
+            (submission.editing
+              ? '<form class="review-edit-form" data-review-edit-form data-submission-id="' + submission.id + '">' +
+                  '<label class="review-edit-field"><span>' + escapeHtml(t('review_word_label')) + '</span>' +
+                    '<input name="word" required maxlength="200" value="' + escapeHtml(submission.word) + '"></label>' +
+                  '<label class="review-edit-field"><span>' + escapeHtml(t('review_word_alt_label')) + '</span>' +
+                    '<input name="word_alt" maxlength="200" value="' + escapeHtml(submission.word_alt || '') + '"></label>' +
+                  '<label class="review-edit-field"><span>' + escapeHtml(t('review_translation_label')) + '</span>' +
+                    '<input name="translation" required maxlength="500" value="' + escapeHtml(submission.translation) + '"></label>' +
+                  '<div class="review-edit-actions">' +
+                    '<button type="submit" class="review-edit-save">' + escapeHtml(t('review_save')) + '</button>' +
+                    '<button type="button" class="review-edit-cancel" data-review-cancel="' + submission.id + '">' +
+                      escapeHtml(t('review_cancel')) + '</button>' +
+                  '</div></form>'
+              : '<div class="review-translation">' + escapeHtml(submission.translation) +
+                  '<span>' + escapeHtml(submission.language) + '</span></div>') +
+            '<div class="review-vote-counts"><span>' + escapeHtml(t('review_correct')) + ': ' + submission.correct_votes +
+              '</span><span>' + escapeHtml(t('review_incorrect')) + ': ' + submission.incorrect_votes + '</span></div>' +
+            (submission.is_own && !submission.can_edit
+              ? '<div class="review-vote-note">' + escapeHtml(t('review_edit_locked')) + '</div>'
+              : '') +
+            voteActions +
+          '</article>';
+        }).join('');
+      };
+
+      authorToggle.addEventListener('click', async function () {
+        authorToggle.disabled = true;
+        try {
+          const result = await requestDictionaryJson(DICTIONARY_AUTHOR_VISIBILITY_URL, {
+            method: 'PATCH',
+            body: JSON.stringify({ show_author: !showMyAuthor })
+          });
+          showMyAuthor = result.show_author;
+          submissions.forEach(function (submission) {
+            if (submission.is_own) {
+              submission.show_author = showMyAuthor;
+              submission.submitted_by = showMyAuthor ? result.username : '';
+            }
+          });
+          updateAuthorToggle();
+          renderSubmissions();
+        } catch (error) {
+          showToast(error.message || t('review_error'));
+        } finally {
+          authorToggle.disabled = false;
+        }
+      });
+
+      list.addEventListener('click', async function (event) {
+        const cancelButton = event.target.closest('[data-review-cancel]');
+        if (cancelButton) {
+          const submission = submissions.find(function (item) {
+            return item.id === Number(cancelButton.dataset.reviewCancel);
+          });
+          if (submission) {
+            submission.editing = false;
+            renderSubmissions();
+          }
+          return;
+        }
+        const editButton = event.target.closest('[data-review-edit]');
+        if (editButton) {
+          const submission = submissions.find(function (item) {
+            return item.id === Number(editButton.dataset.reviewEdit);
+          });
+          if (submission && submission.can_edit) {
+            submission.editing = true;
+            renderSubmissions();
+            const input = list.querySelector('[data-submission-id="' + submission.id + '"] [name="word"]');
+            if (input) input.focus();
+          }
+          return;
+        }
+        const voteButton = event.target.closest('[data-review-vote]');
+        if (!voteButton || voteButton.disabled) return;
+        const submission = submissions.find(function (item) {
+          return item.id === Number(voteButton.dataset.submissionId);
+        });
+        if (!submission) return;
+        list.querySelectorAll('[data-submission-id="' + submission.id + '"]').forEach(function (button) {
+          button.disabled = true;
+        });
+        try {
+          const result = await requestDictionaryJson(
+            DICTIONARY_SUBMISSIONS_URL + submission.id + '/vote/',
+            {
+              method: 'POST',
+              body: JSON.stringify({ is_correct: voteButton.dataset.reviewVote === 'true' })
+            }
+          );
+          submission.correct_votes = result.correct_votes;
+          submission.incorrect_votes = result.incorrect_votes;
+          submission.can_vote = false;
+          submission.my_vote = result.my_vote;
+          renderSubmissions();
+        } catch (error) {
+          showToast(error.message || t('review_error'));
+          list.querySelectorAll('[data-submission-id="' + submission.id + '"]').forEach(function (button) {
+            button.disabled = false;
+          });
+        }
+      });
+
+      list.addEventListener('submit', async function (event) {
+        const form = event.target.closest('[data-review-edit-form]');
+        if (!form) return;
+        event.preventDefault();
+        const submission = submissions.find(function (item) {
+          return item.id === Number(form.dataset.submissionId);
+        });
+        if (!submission || !submission.can_edit) return;
+        const values = new FormData(form);
+        const saveButton = form.querySelector('[type="submit"]');
+        saveButton.disabled = true;
+        try {
+          const result = await requestDictionaryJson(
+            DICTIONARY_SUBMISSIONS_URL + submission.id + '/',
+            {
+              method: 'PATCH',
+              body: JSON.stringify({
+                word: String(values.get('word') || '').trim(),
+                word_alt: String(values.get('word_alt') || '').trim(),
+                translation: String(values.get('translation') || '').trim()
+              })
+            }
+          );
+          submission.word = result.word;
+          submission.word_alt = result.word_alt;
+          submission.translation = result.translation;
+          submission.editing = false;
+          renderSubmissions();
+        } catch (error) {
+          showToast(error.message || t('review_error'));
+          saveButton.disabled = false;
+        }
+      });
+
+      requestDictionaryJson(DICTIONARY_SUBMISSIONS_URL, { headers: { Accept: 'application/json' } })
+        .then(function (result) {
+          submissions = result.submissions || [];
+          showMyAuthor = result.show_my_author;
+          updateAuthorToggle();
+          authorToggle.disabled = false;
+          renderSubmissions();
+        })
+        .catch(function (error) {
+          list.innerHTML = '<div class="review-error">' + escapeHtml(error.message || t('review_error')) + '</div>';
+        });
     }
 
     function speakEntry(entry, btnEl) {
@@ -647,6 +1026,21 @@
       return dedupeEntries(projected);
     }
 
+    function getAvailableCognateLangs(courseIso) {
+      const entries = getCourseEntries();
+      const availableLanguages = entries.some(function (item) {
+        return Boolean(item.trMap && String(item.trMap.en || '').trim());
+      }) ? ['en'] : [];
+      if (entries.some(function (item) {
+        return Boolean(item.trMap && String(item.trMap.ru || '').trim());
+      })) availableLanguages.push('ru');
+      return availableLanguages.concat(COGNATE_LANG_ISOS.filter(function (iso) {
+        return iso !== courseIso && entries.some(function (item) {
+          return Boolean(item.cognates && item.cognates[iso]);
+        });
+      }));
+    }
+
     function getAllKnownEntries() {
       const map = new Map();
       getCourseEntries().forEach(function (item) { map.set(item.id, item); });
@@ -655,8 +1049,36 @@
       return dedupeEntries(Array.from(map.values()));
     }
 
+    function parseSearchPattern(query) {
+      const value = String(query || '').trim().toLowerCase();
+      if (value.length > 2 && value[0] === '>' && value[value.length - 1] === '<') {
+        return { mode: 'contains', value: value.slice(1, -1) };
+      }
+      if (value.length > 1 && value[value.length - 1] === '<') {
+        return { mode: 'prefix', value: value.slice(0, -1) };
+      }
+      if (value.length > 1 && value[0] === '>') {
+        return { mode: 'suffix', value: value.slice(1) };
+      }
+      return { mode: 'plain', value: value };
+    }
+
+    function matchesSearchValues(values, pattern) {
+      const normalizedValues = values.map(function (value) {
+        return String(value || '').toLowerCase();
+      });
+      if (pattern.mode === 'plain') {
+        return normalizedValues.join(' ').includes(pattern.value);
+      }
+      return normalizedValues.some(function (value) {
+        if (pattern.mode === 'prefix') return value.startsWith(pattern.value);
+        if (pattern.mode === 'suffix') return value.endsWith(pattern.value);
+        return value.includes(pattern.value);
+      });
+    }
+
     function getFilteredEntries() {
-      const q = state.searchQuery.trim().toLowerCase();
+      const searchPattern = parseSearchPattern(state.searchQuery);
       let list = getCourseEntries();
 
       if (state.dictSubTab === 'likes') {
@@ -677,13 +1099,12 @@
         if (state.dictSubTab === 'all' && state.posFilter !== 'all' && item.pos !== state.posFilter) {
           return false;
         }
-        if (!q) return true;
+        if (!searchPattern.value) return true;
         if (state.searchDir === 'target_to_ui') {
-          const hay = [item.latin, item.cyrillic, item.ipa].join(' ').toLowerCase();
-          return hay.includes(q);
+          return matchesSearchValues([item.latin, item.cyrillic, item.ipa], searchPattern);
         }
         const uiText = (item.trMap && (item.trMap[state.uiLang] || item.trMap.ru || item.trMap.en)) || item.meaning || '';
-        return uiText.toLowerCase().includes(q);
+        return matchesSearchValues([uiText], searchPattern);
       });
     }
 
@@ -883,16 +1304,27 @@
         renderList();
         renderDictionary(document.getElementById('main-stage'));
       });
-      backdrop.querySelector('#pk-new').addEventListener('click', function () { backdrop.remove(); openAddWordModal(d.id); });
+      backdrop.querySelector('#pk-new').addEventListener('click', function () { backdrop.remove(); openAddWordModal(); });
       backdrop.addEventListener('click', function (e) {
         if (e.target === backdrop || e.target.closest('[data-close-modal]')) backdrop.remove();
       });
     }
 
     function renderDictionary(mainStage) {
+      const dictionaryScreen = document.documentElement.dataset.dictionaryScreen;
+      if (dictionaryScreen === 'review') {
+        renderWordReviewScreen(mainStage);
+        return;
+      }
+
       const course = getCourse(state.activeCourseIso);
       const courseName = course.name[state.uiLang];
-      const courseCode = course.iso.toUpperCase();
+      const courseCode = getLanguageDisplayCode(course.iso).toUpperCase();
+      const courseFlagCountryCode = COGNATE_FLAG_COUNTRY_CODES[course.iso];
+      const courseFlagHtml = courseFlagCountryCode
+        ? '<span class="dictionary-language-flag" aria-hidden="true"><svg viewBox="0 0 640 480"><use href="' + escapeHtml(COUNTRY_FLAGS_URL) + '#' + escapeHtml(courseFlagCountryCode) + '"></use></svg><span class="course-iso">' + escapeHtml(courseCode) + '</span></span>'
+        : '<span class="dictionary-language-flag dictionary-language-flag-globe" aria-hidden="true">🌐<span class="course-iso">' + escapeHtml(courseCode) + '</span></span>';
+      const dictionaryLanguageOptions = availableDatabaseCourses;
       const uiLangCode = t('ui_lang_code');
       const dual = isDualScript(course.iso);
       const entries = getFilteredEntries();
@@ -915,7 +1347,7 @@
       const searchInputValue = pendingSearchQuery === null ? state.searchQuery : pendingSearchQuery;
       const isTargetFirst = state.searchDir === 'target_to_ui';
       const searchPlaceholder = isTargetFirst ? (t('search_target_ph') + ': ' + courseName + '…') : t('search_ui_ph');
-      const availableCogLangs = COGNATE_LANG_ISOS.filter(function (iso) { return iso !== course.iso; });
+      const availableCogLangs = getAvailableCognateLangs(course.iso);
       const activeCogCount = state.enabledCognates.filter(function (iso) {
         return iso !== course.iso && availableCogLangs.indexOf(iso) !== -1;
       }).length;
@@ -998,20 +1430,29 @@
           ) : '') +
 
           '<div class="search-controls">' +
-            '<div class="search-box-wrap">' +
+            '<div class="search-box-wrap' + (searchInputValue ? ' has-clear' : '') + '">' +
               '<span class="search-icon">' +
                 '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">' +
                   '<circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/>' +
                 '</svg>' +
               '</span>' +
               '<input type="text" class="dict-search-input" id="dict-search-input" type="search" enterkeyhint="search" autocapitalize="off" spellcheck="false" value="' + escapeHtml(searchInputValue) + '" placeholder="' + escapeHtml(searchPlaceholder) + '" autocomplete="off">' +
+              '<button type="button" class="search-help-btn" id="search-help-toggle" aria-label="' + escapeHtml(t('search_help_button')) + '" aria-expanded="false" aria-controls="search-help-panel">i</button>' +
+              '<div class="search-help-panel" id="search-help-panel" role="dialog" aria-labelledby="search-help-title" hidden>' +
+                '<div class="search-help-title" id="search-help-title">' + escapeHtml(t('search_help_title')) + '</div>' +
+                '<div class="search-help-direction">' + escapeHtml(t('search_help_direction')) + '</div>' +
+                '<div class="search-help-example"><code>A&lt;</code><span>' + escapeHtml(t('search_help_prefix')) + '</span></div>' +
+                '<div class="search-help-example"><code>&gt;A</code><span>' + escapeHtml(t('search_help_suffix')) + '</span></div>' +
+                '<div class="search-help-example"><code>&gt;abe&lt;</code><span>' + escapeHtml(t('search_help_contains')) + '</span></div>' +
+                '<div class="search-help-example"><code>abe</code><span>' + escapeHtml(t('search_help_plain')) + '</span></div>' +
+              '</div>' +
               (searchInputValue ? '<button type="button" class="clear-search-btn" id="clear-search-btn" aria-label="Clear">✕</button>' : '') +
+              '<button type="button" class="dir-switch-btn" id="toggle-search-dir" title="' + escapeHtml(t('active_dir_hint')) + '">' +
+                '<span class="dir-code">' + escapeHtml(isTargetFirst ? courseCode : uiLangCode) + '</span>' +
+                '<span class="dir-swap-badge">⇄</span>' +
+                '<span class="dir-code">' + escapeHtml(isTargetFirst ? uiLangCode : courseCode) + '</span>' +
+              '</button>' +
             '</div>' +
-            '<button type="button" class="dir-switch-btn" id="toggle-search-dir" title="' + escapeHtml(t('active_dir_hint')) + '">' +
-              '<span class="dir-code">' + escapeHtml(isTargetFirst ? courseCode : uiLangCode) + '</span>' +
-              '<span class="dir-swap-badge">⇄</span>' +
-              '<span class="dir-code">' + escapeHtml(isTargetFirst ? uiLangCode : courseCode) + '</span>' +
-            '</button>' +
           '</div>' +
 
           '<div class="filter-toolbar">' +
@@ -1050,14 +1491,15 @@
             '</div>' +
             '<div class="cog-checkbox-grid">' +
               availableCogLangs.map(function (iso) {
-                const lObj = getCourse(iso);
+                const lObj = getCognateLanguage(iso);
                 const checked = state.enabledCognates.indexOf(iso) !== -1;
                 return '<label class="cog-check-item ' + (checked ? 'checked' : '') + '">' +
                   '<input type="checkbox" data-cog-iso="' + escapeHtml(iso) + '" ' + (checked ? 'checked' : '') + '>' +
                   '<span class="cog-check-text">' +
                     '<span class="cog-check-name">' + escapeHtml(lObj.name[state.uiLang]) + '</span>' +
-                    '<span class="cog-check-iso">' + escapeHtml(iso + ' · ' + lObj.native) + '</span>' +
+                    '<span class="cog-check-iso">' + escapeHtml(getLanguageDisplayCode(iso) + ' · ' + lObj.native) + '</span>' +
                   '</span>' +
+                  (COGNATE_FLAG_COUNTRY_CODES[iso] ? '<span class="cog-check-flag" aria-hidden="true"><svg viewBox="0 0 640 480"><use href="' + escapeHtml(COUNTRY_FLAGS_URL) + '#' + COGNATE_FLAG_COUNTRY_CODES[iso] + '"></use></svg></span>' : '') +
                 '</label>';
               }).join('') +
             '</div>' +
@@ -1089,11 +1531,40 @@
       mainStage.classList.remove('centered-view');
       mainStage.innerHTML =
         '<div class="dict-header">' +
-          '<div>' +
+          '<div class="dict-heading-copy">' +
             '<h1 class="dict-title">' + escapeHtml(t('dict_heading')) + '</h1>' +
             '<p class="dict-subtitle">' + escapeHtml(t('dict_subheading')) + '</p>' +
+            '<div class="dictionary-language-switcher">' +
+              '<button type="button" class="course-pill dictionary-language-toggle" id="dictionary-language-toggle" aria-label="' + escapeHtml(t('dict_language_label') + ': ' + courseName) + '" aria-expanded="' + state.dictionaryLanguagePickerOpen + '" aria-controls="dictionary-language-picker">' +
+              courseFlagHtml +
+                '<span class="course-label">' + escapeHtml(courseName) + '</span>' +
+                '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
+              '</button>' +
+              '<div class="dictionary-language-picker" id="dictionary-language-picker" ' + (state.dictionaryLanguagePickerOpen ? '' : 'hidden') + '>' +
+                dictionaryLanguageOptions.map(function (language) {
+                  const selected = language.iso === state.activeCourseIso;
+                  const flagCountryCode = COGNATE_FLAG_COUNTRY_CODES[language.iso];
+                  const flagHtml = flagCountryCode
+                    ? '<span class="dictionary-language-flag" aria-hidden="true"><svg viewBox="0 0 640 480"><use href="' + escapeHtml(COUNTRY_FLAGS_URL) + '#' + escapeHtml(flagCountryCode) + '"></use></svg></span>'
+                    : '<span class="dictionary-language-flag dictionary-language-flag-globe" aria-hidden="true">🌐</span>';
+                  return '<button type="button" class="dictionary-language-option' + (selected ? ' active' : '') + '" data-dictionary-course="' + escapeHtml(language.iso) + '" aria-pressed="' + selected + '">' +
+                    flagHtml +
+                    '<span class="dictionary-language-option-name"><strong>' + escapeHtml(language.name[state.uiLang] || language.name.ru) + '</strong><small>' + escapeHtml(language.native) + '</small></span>' +
+                    '<span class="dictionary-language-option-code">' + escapeHtml(getLanguageDisplayCode(language.iso).toUpperCase()) + '</span>' +
+                  '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>' +
           '</div>' +
-          '<button type="button" class="btn-add-word" id="open-add-modal">' + escapeHtml(t('btn_add_word')) + '</button>' +
+          '<div class="dict-header-actions">' +
+            '<a class="btn-review-words" href="' + escapeHtml(DICTIONARY_REVIEW_URL) + '">' +
+              escapeHtml(t('btn_review_words')) +
+              '<span class="review-pending-count" id="review-pending-count" ' + (Number(document.documentElement.dataset.dictionaryPendingCount) ? '' : 'hidden') + '>' +
+                Number(document.documentElement.dataset.dictionaryPendingCount || 0) +
+              '</span>' +
+            '</a>' +
+            '<button type="button" class="btn-add-word" id="open-add-modal">' + escapeHtml(t('btn_add_word')) + '</button>' +
+          '</div>' +
         '</div>' +
 
         bodyHtml;
@@ -1169,8 +1640,17 @@
       const likeCount = (item.likes || 0) + (isLiked ? 1 : 0);
 
       const visibleCognates = state.enabledCognates
-        .filter(function (iso) { return iso !== cardCourse.iso && item.cognates && item.cognates[iso]; })
-        .map(function (iso) { return { iso: iso, lang: getCourse(iso), data: item.cognates[iso] }; });
+        .filter(function (iso) {
+          if (iso === 'en') return Boolean(item.trMap && String(item.trMap.en || '').trim());
+          if (iso === 'ru') return Boolean(item.trMap && String(item.trMap.ru || '').trim());
+          return iso !== cardCourse.iso && item.cognates && item.cognates[iso];
+        })
+        .map(function (iso) {
+          const data = iso === 'en' || iso === 'ru'
+            ? { lat: item.trMap[iso], cyr: '' }
+            : item.cognates[iso];
+          return { iso: iso, lang: getCognateLanguage(iso), data: data };
+        });
 
       const hasSecondary = (cardDual && item.cyrillic) || transcription;
       const scriptHtml =
@@ -1188,7 +1668,7 @@
         '<article class="word-card ' + posCardClass + '">' +
           '<div class="wc-top-bar">' +
             '<div class="wc-badges-left">' +
-              ((cardCourse.iso !== state.activeCourseIso || state.dictSubTab === 'likes') ? '<span class="badge-lang">' + escapeHtml(cardCourse.name[state.uiLang] + ' (' + cardCourse.iso + ')') + '</span>' : '') +
+              ((cardCourse.iso !== state.activeCourseIso || state.dictSubTab === 'likes') ? '<span class="badge-lang">' + escapeHtml(cardCourse.name[state.uiLang] + ' (' + getLanguageDisplayCode(cardCourse.iso) + ')') + '</span>' : '') +
               (item.isNew ? '<span class="badge-new">New</span>' : '') +
             '</div>' +
             '<div class="wc-top-actions">' +
@@ -1221,7 +1701,7 @@
               visibleCognates.map(function (cg) {
                 const cogDual = isDualScript(cg.iso) && cg.data.cyr;
                 return '<div class="wc-cog-item">' +
-                  '<span class="wc-cog-lang">' + escapeHtml(cg.lang.name[state.uiLang] + ' (' + cg.iso + ')') + '</span>' +
+                  '<span class="wc-cog-lang">' + escapeHtml(cg.lang.name[state.uiLang] + ' (' + getLanguageDisplayCode(cg.iso) + ')') + '</span>' +
                   '<div class="wc-cog-val">' +
                     '<span class="wc-cog-lat">' + escapeHtml(cg.data.lat) + '</span>' +
                     (cogDual ? '<span class="wc-cog-cyr">· ' + escapeHtml(cg.data.cyr) + '</span>' : '') +
@@ -1431,118 +1911,72 @@
       });
     }
 
-    // Simplified 3-Field "+ Word" Modal (Required Latin, Optional Cyrillic, Translation in active UI language)
-    function openAddWordModal(targetDictId) {
+    function openAddWordModal() {
       const course = getCourse(state.activeCourseIso);
-      let chosenDictId = targetDictId || null;
       const backdrop = document.createElement('div');
       backdrop.className = 'modal-backdrop';
       backdrop.innerHTML =
-        '<div class="modal-sheet">' +
+        '<div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="add-word-title">' +
           '<div class="sheet-grab"></div>' +
-          '<div class="sheet-head">' +
-            '<h2 class="sheet-title">' + escapeHtml(t('modal_title') + ' · ' + course.name[state.uiLang]) + '</h2>' +
-            '<button type="button" class="close-icon-btn" data-close-modal aria-label="Close">✕</button>' +
-          '</div>' +
+          '<div class="sheet-head"><h2 class="sheet-title" id="add-word-title">' +
+            escapeHtml(t('modal_title') + ' · ' + course.name[state.uiLang]) +
+          '</h2><button type="button" class="close-icon-btn" data-close-modal aria-label="Close">✕</button></div>' +
           '<form class="form-stack" id="new-word-form">' +
-            '<div>' +
-              '<label class="field-label">' + escapeHtml(t('lbl_lat')) + '</label>' +
-              '<input class="field-input" name="latin" required placeholder="' + escapeHtml(t('ph_lat')) + '" autocomplete="off">' +
-            '</div>' +
-            '<div>' +
-              '<label class="field-label">' + escapeHtml(t('lbl_cyr')) + '</label>' +
-              '<input class="field-input" name="cyrillic" placeholder="' + escapeHtml(t('ph_cyr')) + '" autocomplete="off">' +
-            '</div>' +
-            '<div>' +
-              '<label class="field-label">' + escapeHtml(t('lbl_tr')) + '</label>' +
-              '<input class="field-input" name="translation" required placeholder="' + escapeHtml(t('ph_tr')) + '" autocomplete="off">' +
-            '</div>' +
-            (state.customDicts.length ? (
-              '<div><label class="field-label">' + escapeHtml(t('dict_save_to')) + '</label><div class="fp-chips" id="aw-dicts">' +
-                state.customDicts.map(function (d) {
-                  return '<button type="button" class="aw-chip ' + (d.id === chosenDictId ? 'on' : '') + '" data-aw-dict="' + escapeHtml(d.id) + '" style="' + dictStyle(d) + '">' + escapeHtml((d.icon || '📚') + ' ' + d.name) + '</button>';
-                }).join('') +
-              '</div></div>'
-            ) : '') +
-            '<div style="font-size:12px;line-height:1.45;font-weight:600;color:var(--ink-2);background:#f5f3ff;border:1px solid #e4dffc;border-radius:12px;padding:10px 12px;">' +
-              escapeHtml(t('add_word_note')) +
-            '</div>' +
+            '<div><label class="field-label">' + escapeHtml(t('lbl_lat')) + '</label>' +
+              '<input class="field-input" name="latin" required maxlength="200" placeholder="' + escapeHtml(t('ph_lat')) + '" autocomplete="off"></div>' +
+            '<div><label class="field-label">' + escapeHtml(t('lbl_cyr')) + '</label>' +
+              '<input class="field-input" name="cyrillic" maxlength="200" placeholder="' + escapeHtml(t('ph_cyr')) + '" autocomplete="off"></div>' +
+            '<div><label class="field-label">' + escapeHtml(t('lbl_tr')) + '</label>' +
+              '<input class="field-input" name="translation" required maxlength="500" placeholder="' + escapeHtml(t('ph_tr')) + '" autocomplete="off"></div>' +
+            '<div class="dictionary-add-note">' + escapeHtml(t('word_submitted')) + '</div>' +
             '<button type="submit" class="btn-submit-word">' + escapeHtml(t('btn_submit')) + '</button>' +
           '</form>' +
         '</div>';
-
       document.body.appendChild(backdrop);
-      const latInput = backdrop.querySelector('input[name="latin"]');
-      if (latInput) latInput.focus();
 
-      backdrop.addEventListener('click', function (e) {
-        if (e.target === backdrop || e.target.closest('[data-close-modal]')) backdrop.remove();
+      const form = backdrop.querySelector('#new-word-form');
+      const latinInput = form.querySelector('[name="latin"]');
+      latinInput.focus();
+      backdrop.addEventListener('click', function (event) {
+        if (event.target === backdrop || event.target.closest('[data-close-modal]')) backdrop.remove();
       });
-
-      backdrop.querySelectorAll('[data-aw-dict]').forEach(function (chipEl) {
-        chipEl.addEventListener('click', function () {
-          chosenDictId = chosenDictId === chipEl.dataset.awDict ? null : chipEl.dataset.awDict;
-          backdrop.querySelectorAll('[data-aw-dict]').forEach(function (x) { x.classList.toggle('on', x.dataset.awDict === chosenDictId); });
-        });
-      });
-
-      backdrop.querySelector('#new-word-form').addEventListener('submit', function (e) {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        const latinVal = String(fd.get('latin') || '').trim();
-        const cyrillicVal = String(fd.get('cyrillic') || '').trim();
-        const trVal = String(fd.get('translation') || '').trim();
-
-        if (!latinVal || !trVal) {
-          showToast(t('toast_req'));
-          return;
-        }
-
-        const dup = findDuplicateWord(latinVal, trVal, state.activeCourseIso);
-        if (dup) {
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        const values = new FormData(form);
+        const word = String(values.get('latin') || '').trim();
+        const translation = String(values.get('translation') || '').trim();
+        const duplicate = findDuplicateWord(word, translation, state.activeCourseIso);
+        if (duplicate) {
           backdrop.remove();
-          const dupDict = chosenDictId && state.customDicts.find(function (x) { return x.id === chosenDictId; });
-          if (dupDict) {
-            if (dupDict.wordIds.indexOf(dup.id) === -1) dupDict.wordIds.unshift(dup.id);
-            persist();
-            renderAll();
-            showToast(t('toast_dup') + ' · «' + dupDict.name + '» ✓');
-            return;
-          }
           state.dictSubTab = 'all';
           state.catFilter = 'all';
           state.searchDir = 'target_to_ui';
-          state.searchQuery = dup.latin;
+          state.searchQuery = duplicate.latin;
           renderAll();
           showToast(t('toast_dup'));
           return;
         }
 
-        const trMap = { ru: trVal, tg: trVal, en: trVal, fa: trVal };
-        trMap[state.uiLang] = trVal;
-
-        const newId = 'usr-' + Date.now();
-        state.userWords.unshift({
-          id: newId,
-          course: state.activeCourseIso,
-          cat: 'basic',
-          pos: '',
-          isNew: true,
-          latin: latinVal,
-          cyrillic: cyrillicVal,
-          ipa: '',
-          trMap: trMap,
-          likes: 0,
-          cognates: {}
-        });
-        const targetDict = chosenDictId && state.customDicts.find(function (x) { return x.id === chosenDictId; });
-        if (targetDict) targetDict.wordIds.unshift(newId);
-        else state.dictSubTab = 'all';
-        state.xp += 15;
-        persist();
-        backdrop.remove();
-        renderAll();
-        showToast(targetDict ? (t('saved_to_dict') + ' «' + targetDict.name + '» ✓') : t('toast_added'));
+        const submitButton = form.querySelector('[type="submit"]');
+        submitButton.disabled = true;
+        try {
+          const result = await requestDictionaryJson(DICTIONARY_SUBMISSIONS_URL, {
+            method: 'POST',
+            body: JSON.stringify({
+              language: state.activeCourseIso,
+              word: word,
+              word_alt: String(values.get('cyrillic') || '').trim(),
+              translation: translation,
+              translation_language: state.uiLang
+            })
+          });
+          setPendingSubmissionCount(result.pending_count);
+          backdrop.remove();
+          showToast(t('word_submitted'));
+        } catch (error) {
+          submitButton.disabled = false;
+          showToast(error.message || t('review_error'));
+        }
       });
     }
 
@@ -1585,10 +2019,51 @@
     // 8. GLOBAL EVENT DELEGATION & SAFE BOOTSTRAP
     // =========================================================================
     document.addEventListener('click', function (e) {
+      if (
+        state.dictionaryLanguagePickerOpen
+        && !e.target.closest('.dictionary-language-switcher')
+      ) {
+        state.dictionaryLanguagePickerOpen = false;
+        const languagePicker = document.getElementById('dictionary-language-picker');
+        const languageToggle = document.getElementById('dictionary-language-toggle');
+        if (languagePicker) languagePicker.hidden = true;
+        if (languageToggle) languageToggle.setAttribute('aria-expanded', 'false');
+      }
+
+      if (e.target.closest('#dictionary-language-toggle')) {
+        state.dictionaryLanguagePickerOpen = !state.dictionaryLanguagePickerOpen;
+        renderDictionary(document.getElementById('main-stage'));
+        return;
+      }
+
+      const dictionaryLanguageOption = e.target.closest(
+        '.dictionary-language-option[data-dictionary-course]',
+      );
+      if (dictionaryLanguageOption) {
+        state.activeCourseIso = dictionaryLanguageOption.dataset.dictionaryCourse;
+        state.dictionaryLanguagePickerOpen = false;
+        state.dictSubTab = 'all';
+        state.selectedCustomDictId = null;
+        persist();
+        renderDictionary(document.getElementById('main-stage'));
+        return;
+      }
+
+      const searchHelpToggle = e.target.closest('#search-help-toggle');
+      const searchHelpPanel = document.getElementById('search-help-panel');
+      if (searchHelpToggle && searchHelpPanel) {
+        searchHelpPanel.hidden = !searchHelpPanel.hidden;
+        searchHelpToggle.setAttribute('aria-expanded', String(!searchHelpPanel.hidden));
+        return;
+      }
+      if (searchHelpPanel && !searchHelpPanel.hidden && !e.target.closest('.search-box-wrap')) {
+        searchHelpPanel.hidden = true;
+        const toggle = document.getElementById('search-help-toggle');
+        if (toggle) toggle.setAttribute('aria-expanded', 'false');
+      }
+
       const tabBtn = e.target.closest('.bnav-btn[data-tab]');
       if (tabBtn) { commitPendingSearch(); state.activeTab = tabBtn.dataset.tab; renderAll(); return; }
-
-      if (e.target.closest('#open-add-modal')) { openAddWordModal(state.dictSubTab === 'mydicts' ? state.selectedCustomDictId : null); return; }
 
       const subTabBtn = e.target.closest('[data-subtab]');
       if (subTabBtn) {
@@ -1597,6 +2072,8 @@
         renderDictionary(document.getElementById('main-stage'));
         return;
       }
+
+      if (e.target.closest('#open-add-modal')) { openAddWordModal(); return; }
 
       const editCdictBtn = e.target.closest('[data-edit-cdict]');
       if (editCdictBtn) { openDictEditSheet(editCdictBtn.dataset.editCdict); return; }
@@ -1681,7 +2158,7 @@
       }
 
       if (e.target.closest('#cog-all-btn')) {
-        state.enabledCognates = COGNATE_LANG_ISOS.filter(function (iso) { return iso !== state.activeCourseIso; });
+        state.enabledCognates = getAvailableCognateLangs(state.activeCourseIso);
         persist();
         renderDictionary(document.getElementById('main-stage'));
         return;

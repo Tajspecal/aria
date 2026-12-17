@@ -30,6 +30,7 @@ class Profile(models.Model):
     bio = models.CharField(max_length=160, blank=True)
     theme_idx = models.PositiveSmallIntegerField(default=0)
     public_profile = models.BooleanField(default=True)
+    show_dictionary_author = models.BooleanField(default=False)
     daily_goal = models.PositiveSmallIntegerField(
         choices=[(20, '20 XP'), (50, '50 XP'), (100, '100 XP')],
         default=50,

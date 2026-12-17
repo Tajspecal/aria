@@ -3,7 +3,7 @@ from pathlib import Path
 
 
 COUNTRY_DATA_PATH = (
-    Path(__file__).parent
+    Path(__file__).resolve().parent.parent
     / 'static'
     / 'interface'
     / 'data'
@@ -87,7 +87,7 @@ COUNTRY_FLAG_OVERRIDES = {
 }
 
 COUNTRY_OFFICIAL_LANGUAGES_PATH = (
-    Path(__file__).parent
+    Path(__file__).resolve().parent.parent
     / 'static'
     / 'interface'
     / 'data'

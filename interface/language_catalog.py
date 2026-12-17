@@ -5,7 +5,7 @@ from .country_catalog import COUNTRIES
 
 
 LANGUAGE_DATA_PATH = (
-    Path(__file__).parent
+    Path(__file__).resolve().parent.parent
     / 'static'
     / 'interface'
     / 'data'

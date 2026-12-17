@@ -416,7 +416,7 @@ load().then(async ({ data, atlas }) => {
     labels = [];
     const dist = camera.position.length();
     const near = showAdmin && dist < 1.6 && camera.position.clone().normalize().angleTo(vec(38.8, 71)) < 0.2;
-    if (near !== showDistricts) { showDistricts = near; stale = 1; $('#tj-note').hidden = !near; }
+    if (near !== showDistricts) { showDistricts = near; stale = 1; }
     if (!near && district) { district = null; showCard(); stale = 1; }
     const close = showAdmin && dist < 2.05;
     if (close !== showRegions) { showRegions = close; stale = 1; }

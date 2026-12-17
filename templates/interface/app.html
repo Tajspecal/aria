@@ -1,15 +1,18 @@
 {% load static %}
 <!doctype html>
-<html lang="{{ profile.ui_language }}" dir="{% if profile.ui_language == 'fa' %}rtl{% else %}ltr{% endif %}" data-theme="{{ profile.theme }}">
+<html lang="{{ profile.ui_language }}" dir="{% if profile.ui_language == 'fa' %}rtl{% else %}ltr{% endif %}" data-theme="{{ profile.theme }}" data-ui-language="{{ profile.ui_language }}" data-dictionary-course="{% if active_course_iso == 'tj' %}tgk{% elif active_course_iso == 'pes' %}fas{% elif active_course_iso == 'sgh' or active_course_iso == 'wbl' or active_course_iso == 'yai' %}{{ active_course_iso }}{% else %}sgh{% endif %}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aria — {% if active_tab == 'chats' %}{{ ui.tab_chats }}{% else %}Профиль и Настройки{% endif %}</title>
+  <title>Aria — {% if active_tab == 'chats' %}{{ ui.tab_chats }}{% elif active_tab == 'dictionary' %}{{ ui.tab_dictionary }}{% elif active_tab == 'lessons' %}{{ ui.tab_lessons }}{% elif active_tab == 'games' %}{{ ui.tab_games }}{% else %}Профиль и Настройки{% endif %}</title>
   <link rel="icon" type="image/svg+xml" href="{% static 'interface/img/aria-logo.svg' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'interface/css/profile.css' %}?v=12">
+  {% if active_tab == 'dictionary' %}
+  <link rel="stylesheet" href="{% static 'interface/css/dictionary.css' %}?v=14">
+  {% endif %}
   {% if active_tab == 'lessons' %}
   <link rel="stylesheet" href="{% static 'interface/globe/globe.css' %}?v=18">
   <link rel="stylesheet" href="{% static 'interface/css/app-course-picker.css' %}?v=14">
@@ -114,7 +117,8 @@
       {% endif %}
 
       <!-- Контекст уроков отображается только во вкладке «Уроки». -->
-      <div class="topbar-row" id="lessons-context-row" {% if active_tab != 'lessons' %}hidden{% endif %}>
+      {% if active_tab == 'lessons' %}
+      <div class="topbar-row" id="lessons-context-row">
         <button type="button" class="course-pill" id="course-toggle" aria-expanded="false" aria-controls="course-drawer">
           <span class="course-flag" id="active-course-flag">
             {% if current_course.country_code %}
@@ -139,6 +143,11 @@
           {% endfor %}
         </form>
       </div>
+      {% endif %}
+
+      {% if active_tab == 'dictionary' %}
+      <div class="topbar-subnav" id="topbar-subnav"></div>
+      {% endif %}
     </header>
 
     <!-- ЦЕНТРАЛЬНАЯ ОБЛАСТЬ -->
@@ -159,6 +168,8 @@
         {% else %}
           {% include 'interface/partials/chats.html' %}
         {% endif %}
+      {% elif active_tab == 'dictionary' %}
+        <noscript>Для работы словаря необходимо включить JavaScript.</noscript>
       {% else %}
         {% include 'interface/partials/placeholder.html' %}
       {% endif %}
@@ -287,9 +298,13 @@
   </div>
   {% endif %}
 
+  {% if active_tab == 'dictionary' %}
+  {{ dictionary_entries|json_script:"dictionary-entries-data" }}
+  {% endif %}
   <script defer src="{% static 'interface/js/presence.js' %}"></script>
   <script defer src="{% static 'interface/js/unread.js' %}?v=1"></script>
-  <script defer src="{% static 'interface/js/profile.js' %}?v=20"></script>
+  {% if active_tab != 'dictionary' %}<script defer src="{% static 'interface/js/profile.js' %}?v=20"></script>{% endif %}
+  {% if active_tab == 'dictionary' %}<script defer src="{% static 'interface/js/dictionary.js' %}?v=11"></script>{% endif %}
   {% if active_tab == 'chats' %}<script defer src="{% static 'interface/js/chats.js' %}?v=6"></script>{% endif %}
 </body>
 </html>

@@ -3,7 +3,7 @@ from pathlib import Path
 
 
 TRANSLATIONS_PATH = (
-    Path(__file__).parent
+    Path(__file__).resolve().parent.parent
     / 'static'
     / 'interface'
     / 'data'

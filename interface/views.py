@@ -15,6 +15,7 @@ from django.views.decorators.http import require_POST
 
 from chats.models import MessageRequest
 from chats.page_context import build_chat_page_context
+from .dictionary_data import get_shughni_dictionary_entries
 
 from .app_context import build_app_context
 from users.forms import (
@@ -191,8 +192,9 @@ def app_view(request):
                 return HttpResponseBadRequest('Неизвестный язык интерфейса.')
             profile.ui_language = value
             profile.save()
-            if request.POST.get('return_view') == 'lessons':
-                return _redirect_to_app(tab='lessons')
+            return_view = request.POST.get('return_view')
+            if return_view in {'lessons', 'dictionary'}:
+                return _redirect_to_app(tab=return_view)
             return _redirect_to_app(settings_view=settings_view)
         elif action == 'select_course':
             value = normalize_language_code(
@@ -218,6 +220,8 @@ def app_view(request):
         context['active_tab'],
     )
     context.update(chat_context)
+    if context['active_tab'] == 'dictionary':
+        context['dictionary_entries'] = get_shughni_dictionary_entries()
     return render(request, 'interface/app.html', context)
 
 

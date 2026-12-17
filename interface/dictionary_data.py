@@ -1,4 +1,5 @@
 from collections import defaultdict
+from django.core.cache import cache
 
 from dictionary.models import DictionaryEntry
 
@@ -54,13 +55,34 @@ _PARTS_OF_SPEECH = {
 }
 
 
-def get_dictionary_entries():
+def get_dictionary_entries(course_iso=None, limit=None, offset=0):
+    cache_key = f'dictionary_entries:newest:{course_iso or "all"}:{limit or "all"}:{offset}'
+    cached = cache.get(cache_key)
+    if cached is not None:
+        return cached
+
+    course_database_code = None
+    if course_iso:
+        course_database_code = {
+            'sgh': 'sgh',
+            'tgk': 'tj',
+            'tj': 'tj',
+            'fas': 'fas',
+            'pes': 'fas',
+            'yai': 'yai',
+        }.get(course_iso)
+
     course_codes = set(_COURSE_LANGUAGE_CODES.values())
-    entries = list(
+    if course_database_code:
+        course_codes = {course_database_code}
+    queryset = (
         DictionaryEntry.objects.filter(language__code__in=course_codes)
         .select_related('concept')
-        .order_by('id')
+        .order_by('-created_at', '-id')
     )
+    if limit is not None:
+        queryset = queryset[offset:offset + limit]
+    entries = list(queryset)
     concept_ids = {entry.concept_id for entry in entries if entry.concept_id}
     related_entries = (
         DictionaryEntry.objects.filter(
@@ -143,6 +165,7 @@ def get_dictionary_entries():
             'likes': entry.likes or 0,
             'cognates': cognates,
         })
+    cache.set(cache_key, result, timeout=600)
     return result
 
 

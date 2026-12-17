@@ -1,6 +1,32 @@
 let activePageCleanup = () => {};
 let navigationId = 0;
 const scrollPositions = new Map();
+const moduleCache = new Map();
+const pageCache = new Map();
+
+function loadModule(url) {
+  const normalizedUrl = new URL(url, window.location.origin).href;
+  if (!moduleCache.has(normalizedUrl)) {
+    moduleCache.set(normalizedUrl, import(normalizedUrl));
+  }
+  return moduleCache.get(normalizedUrl);
+}
+
+async function prefetchPage(url) {
+  const normalizedUrl = new URL(url, window.location.origin).href;
+  if (pageCache.has(normalizedUrl)) return pageCache.get(normalizedUrl);
+  const promise = fetch(normalizedUrl, {
+    credentials: 'same-origin',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+  }).then(async response => {
+    if (!response.ok) throw new Error(`Page prefetch failed (${response.status}).`);
+    const text = await response.text();
+    return { responseUrl: response.url, text };
+  });
+  pageCache.set(normalizedUrl, promise);
+  promise.catch(() => pageCache.delete(normalizedUrl));
+  return promise;
+}
 
 function isAppUrl(url) {
   return url.origin === window.location.origin
@@ -11,17 +37,15 @@ async function initializePage(documentNode) {
   const root = documentNode.documentElement;
   const activeTab = root.dataset.activeTab;
   if (activeTab === 'dictionary') {
-    const module = await import(new URL(root.dataset.pageModule, window.location.origin));
+    const module = await loadModule(root.dataset.pageModule);
     return module.initializeDictionaryPage();
   }
 
-  const profileModule = await import(
-    new URL(root.dataset.profileModule, window.location.origin),
-  );
+  const profileModule = await loadModule(root.dataset.profileModule);
   const disposeProfile = profileModule.initializeProfilePage();
   if (activeTab !== 'chats') return disposeProfile;
 
-  const chatModule = await import(new URL(root.dataset.pageModule, window.location.origin));
+  const chatModule = await loadModule(root.dataset.pageModule);
   const disposeChats = chatModule.initializeChatPage();
   return () => {
     disposeChats();
@@ -43,21 +67,28 @@ async function navigate(url, { addHistory = true, restoreScroll = false } = {}) 
   if (mainStage) mainStage.setAttribute('aria-busy', 'true');
 
   try {
-    const response = await fetch(url, {
-      credentials: 'same-origin',
-      headers: { 'X-Requested-With': 'XMLHttpRequest' },
-    });
-    if (!response.ok) throw new Error(`Page load failed (${response.status}).`);
+    const normalizedUrl = new URL(url, window.location.origin).href;
+    const prefetched = pageCache.has(normalizedUrl);
+    const page = prefetched
+      ? await pageCache.get(normalizedUrl)
+      : await (async () => {
+          const response = await fetch(normalizedUrl, {
+            credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          });
+          if (!response.ok) throw new Error(`Page load failed (${response.status}).`);
+          return { responseUrl: response.url, text: await response.text() };
+        })();
     if (currentId !== navigationId) return;
 
-    const responseUrl = new URL(response.url);
+    const responseUrl = new URL(page.responseUrl);
     if (!isAppUrl(responseUrl)) {
       window.location.assign(responseUrl.href);
       return;
     }
 
     const nextDocument = new DOMParser().parseFromString(
-      await response.text(),
+      page.text,
       'text/html',
     );
     if (currentId !== navigationId) return;
@@ -142,4 +173,35 @@ const initialPageReady = initializePage(document).then(cleanup => {
   }
 }).catch(error => {
   console.error('Unable to initialize the current app section.', error);
+});
+
+function prefetchAppResources() {
+  const root = document.documentElement;
+  const profileUrl = root.dataset.profileModule;
+  const pageUrl = root.dataset.pageModule;
+  if (profileUrl) loadModule(profileUrl).catch(() => {});
+  if (pageUrl && pageUrl !== profileUrl) loadModule(pageUrl).catch(() => {});
+  [
+    '/static/interface/js/profile.js?v=21',
+    '/static/interface/js/chats.js?v=7',
+    '/static/interface/js/dictionary.js?v=50',
+  ].forEach(url => loadModule(url).catch(() => {}));
+
+  ['/app/', '/app/?tab=lessons', '/app/?tab=games', '/app/?tab=dictionary', '/app/?tab=chats'].forEach(url => {
+    prefetchPage(url).catch(() => {});
+  });
+
+  const entriesUrl = root.dataset.dictionaryEntriesUrl;
+  const course = root.dataset.dictionaryCourse;
+  if (entriesUrl && course) {
+    fetch(entriesUrl.replace('COURSE', encodeURIComponent(course)) + '?limit=50&offset=0', {
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json' },
+    }).catch(() => {});
+  }
+}
+
+initialPageReady.then(() => {
+  const schedule = window.requestIdleCallback || (callback => window.setTimeout(callback, 300));
+  schedule(prefetchAppResources);
 });

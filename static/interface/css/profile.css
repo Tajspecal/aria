@@ -1425,6 +1425,31 @@
 
     [data-theme="dark"] .toast { background: #5865F2; }
 
+    /* Общая тёмная палитра для карточек и модальных панелей на всех вкладках */
+    [data-theme="dark"] .card,
+    [data-theme="dark"] .modal-sheet,
+    [data-theme="dark"] .settings-group-card,
+    [data-theme="dark"] .course-drawer,
+    [data-theme="dark"] .course-sheet,
+    [data-theme="dark"] .course-language-picker {
+      background: var(--surface);
+      border-color: var(--line);
+      color: var(--ink);
+    }
+
+    [data-theme="dark"] .text-input,
+    [data-theme="dark"] .select-input,
+    [data-theme="dark"] .bio-area,
+    [data-theme="dark"] .course-search,
+    [data-theme="dark"] .chat-search-input,
+    [data-theme="dark"] .chat-composer-input,
+    [data-theme="dark"] .chat-group-member-search,
+    [data-theme="dark"] .member-pick-list {
+      background: var(--surface-alt);
+      border-color: var(--line);
+      color: var(--ink);
+    }
+
     /* 4. НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ (5 ВКЛАДОК) */
     .bottom-nav {
       position: fixed;

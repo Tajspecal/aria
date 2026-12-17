@@ -1,4 +1,7 @@
+from django.core.cache import cache
 from django.db import models
+from django.db.models.signals import post_delete, post_save
+from django.dispatch import receiver
 
 
 class LanguageGroup(models.Model):
@@ -53,6 +56,17 @@ class Concept(models.Model):
         return f"{self.meaning_en} [{self.category_code}]"
 
 
+def clear_dictionary_entries_cache_for_models(**kwargs):
+    for course in ('all', 'sgh', 'tj', 'tgk', 'pes', 'fas', 'yai'):
+        for limit in ('all', '50', '200'):
+            for offset in range(0, 500, 50):
+                cache.delete(f'dictionary_entries:newest:{course}:{limit}:{offset}')
+
+
+post_save.connect(clear_dictionary_entries_cache_for_models, sender=Concept)
+post_delete.connect(clear_dictionary_entries_cache_for_models, sender=Concept)
+
+
 class DictionaryEntry(models.Model):
     language = models.ForeignKey(
         Language,
@@ -82,3 +96,11 @@ class DictionaryEntry(models.Model):
 
     def __str__(self):
         return self.word_native
+
+
+@receiver([post_save, post_delete], sender=DictionaryEntry)
+def clear_dictionary_entries_cache(**kwargs):
+    for course in ('all', 'sgh', 'tj', 'tgk', 'pes', 'fas', 'yai'):
+        for limit in ('all', '50', '200'):
+            for offset in range(0, 500, 50):
+                cache.delete(f'dictionary_entries:newest:{course}:{limit}:{offset}')

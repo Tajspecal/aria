@@ -1,3 +1,5 @@
+import { escapeHtml, dictStyle as makeDictStyle, swatchRow as makeSwatchRow, dictionaryScreenHeader as makeDictionaryScreenHeader } from './dictionary-markup.js?v=1';
+
 export async function initializeDictionaryPage() {
     const controller = new AbortController();
     const translationsElement = document.getElementById('dictionary-translations-data');
@@ -46,15 +48,6 @@ export async function initializeDictionaryPage() {
       });
     }
 
-    function escapeHtml(str) {
-      return String(str == null ? '' : str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
     // =========================================================================
     // 2. INTERFACE LOCALIZATION (RU / TJ / EN / FA)
     // =========================================================================
@@ -63,102 +56,54 @@ export async function initializeDictionaryPage() {
     // =========================================================================
     // 3. 62 IRANIAN LANGUAGES CATALOG + DUAL-SCRIPT (60/40) SET
     // =========================================================================
-    const DUAL_SCRIPT_ISOS = new Set(['sgh', 'wbl', 'rut', 'yah', 'isk', 'srh', 'brt']);
-    const COGNATE_LANG_ISOS = ['sgh', 'tgk', 'wbl', 'rut', 'yah', 'yai', 'fas', 'pus', 'kmr', 'oss'];
-    const ENGLISH_COGNATE = {
-      iso: 'en',
-      native: 'English',
-      name: { ru: 'Английский', tg: 'Англисӣ', en: 'English', fa: 'انگلیسی' }
+    const languageCatalogElement = document.getElementById('dictionary-languages-data');
+    let languageCatalog;
+    if (languageCatalogElement) {
+      languageCatalog = JSON.parse(languageCatalogElement.textContent);
+    } else {
+      const languageCatalogUrl = document.documentElement.dataset.dictionaryLanguagesUrl;
+      if (!languageCatalogUrl) {
+        throw new Error('Dictionary language catalog was not found in the page.');
+      }
+      const languageCatalogResponse = await fetch(languageCatalogUrl);
+      if (!languageCatalogResponse.ok) {
+        throw new Error('Could not load dictionary language catalog.');
+      }
+      languageCatalog = await languageCatalogResponse.json();
+    }
+    if (!languageCatalog || !languageCatalog.cognate_names) {
+      const languageCatalogUrl = document.documentElement.dataset.dictionaryLanguagesUrl;
+      if (languageCatalogUrl) {
+        const response = await fetch(languageCatalogUrl);
+        if (response.ok) languageCatalog = await response.json();
+      }
+    }
+    if (!languageCatalog || !languageCatalog.cognate_names) {
+      throw new Error('Dictionary language catalog is incomplete.');
+    }
+    const DUAL_SCRIPT_ISOS = new Set(languageCatalog.dual_script_isos);
+    const COGNATE_LANG_ISOS = languageCatalog.cognate_language_isos;
+    const ENGLISH_COGNATE = languageCatalog.cognate_names.en;
+    const RUSSIAN_COGNATE = languageCatalog.cognate_names.ru;
+    const COGNATE_LANGUAGE_FALLBACKS = {
+      en: {
+        native: 'English',
+        name: { ru: 'Английский', tg: 'Англисӣ', en: 'English', fa: 'انگلیسی' }
+      },
+      ru: {
+        native: 'Русский',
+        name: { ru: 'Русский', tg: 'Русӣ', en: 'Russian', fa: 'روسی' }
+      }
     };
-    const RUSSIAN_COGNATE = {
-      iso: 'ru',
-      native: 'Русский',
-      name: { ru: 'Русский', tg: 'Русӣ', en: 'Russian', fa: 'روسی' }
-    };
-    const COGNATE_FLAG_COUNTRY_CODES = {
-      sgh: 'tj',
-      en: 'gb',
-      ru: 'ru',
-      tgk: 'tj',
-      wbl: 'tj',
-      rut: 'tj',
-      yah: 'tj',
-      yai: 'tj',
-      fas: 'ir',
-      pus: 'af',
-      kmr: 'tr',
-      oss: 'ru'
-    };
+    const COGNATE_FLAG_COUNTRY_CODES = languageCatalog.flag_country_codes;
     const COUNTRY_FLAGS_URL = document.documentElement.dataset.countryFlagsUrl || '/static/interface/img/country-flags.svg';
     const DICTIONARY_SUBMISSIONS_URL = document.documentElement.dataset.dictionarySubmissionsUrl;
     const DICTIONARY_AUTHOR_VISIBILITY_URL = document.documentElement.dataset.dictionaryAuthorVisibilityUrl;
     const DICTIONARY_REVIEW_URL = document.documentElement.dataset.dictionaryReviewUrl;
     const DICTIONARY_HOME_URL = document.documentElement.dataset.dictionaryHomeUrl || '/app/?tab=dictionary';
+    const DICTIONARY_ENTRIES_URL = document.documentElement.dataset.dictionaryEntriesUrl;
 
-    const IRANIAN_62 = [
-      { iso: 'sgh', native: 'Хуғнӯн зив', name: { ru: 'Шугнанский', tg: 'Шуғнонӣ', en: 'Shughni', fa: 'شغنانی' } },
-      { iso: 'tgk', native: 'Тоҷикӣ', name: { ru: 'Таджикский', tg: 'Тоҷикӣ', en: 'Tajik', fa: 'تاجیکی' } },
-      { iso: 'yai', native: 'Яғнобӣ зивок', name: { ru: 'Ягнобский', tg: 'Яғнобӣ', en: 'Yaghnobi', fa: 'یغنابی' } },
-      { iso: 'fas', native: 'فارسی', name: { ru: 'Персидский', tg: 'Форсӣ', en: 'Persian', fa: 'فارسی' } },
-      { iso: 'wbl', native: 'Х̌иквор', name: { ru: 'Ваханский', tg: 'Вахонӣ', en: 'Wakhi', fa: 'وخی' } },
-      { iso: 'rut', native: 'Рих̌ӯн зив', name: { ru: 'Рушанский', tg: 'Рӯшонӣ', en: 'Rushani', fa: 'روشانی' } },
-      { iso: 'srh', native: 'Сариқули', name: { ru: 'Сарыкольский', tg: 'Сарикӯлӣ', en: 'Sarikoli', fa: 'سریکلی' } },
-      { iso: 'yah', native: 'Йӯздомй', name: { ru: 'Язгулямский', tg: 'Язгуломӣ', en: 'Yazghulami', fa: 'یزغلامی' } },
-      { iso: 'isk', native: 'Шкошми', name: { ru: 'Ишкашимский', tg: 'Ишкошимӣ', en: 'Ishkashimi', fa: 'اشکاشمی' } },
-      { iso: 'mnj', native: 'منجانی', name: { ru: 'Мунджанский', tg: 'Мунҷонӣ', en: 'Munji', fa: 'منجانی' } },
-      { iso: 'pus', native: 'پښتو', name: { ru: 'Пушту', tg: 'Пашту', en: 'Pashto', fa: 'پشتو' } },
-      { iso: 'oss', native: 'Ирон æвзаг', name: { ru: 'Осетинский', tg: 'Осетинӣ', en: 'Ossetian', fa: 'آسی' } },
-      { iso: 'kmr', native: 'Kurmancî', name: { ru: 'Курдский', tg: 'Курдӣ', en: 'Kurdish', fa: 'کردی' } },
-      { iso: 'ckb', native: 'سۆرانی', name: { ru: 'Сорани', tg: 'Соранӣ', en: 'Sorani', fa: 'سورانی' } },
-      { iso: 'bal', native: 'بلوچی', name: { ru: 'Белуджский', tg: 'Балучӣ', en: 'Balochi', fa: 'بلوچی' } },
-      { iso: 'tly', native: 'Tolışi', name: { ru: 'Талышский', tg: 'Толишӣ', en: 'Talysh', fa: 'تالشی' } },
-      { iso: 'glk', native: 'گیلکی', name: { ru: 'Гилянский', tg: 'Гилакӣ', en: 'Gilaki', fa: 'گیلکی' } },
-      { iso: 'mzn', native: 'مازرونی', name: { ru: 'Мазандеранский', tg: 'Мозандаронӣ', en: 'Mazanderani', fa: 'مازندرانی' } },
-      { iso: 'zza', native: 'Zazaki', name: { ru: 'Зазаки', tg: 'Зазакӣ', en: 'Zazaki', fa: 'زازاکی' } },
-      { iso: 'prs', native: 'دری', name: { ru: 'Дари', tg: 'Дарӣ', en: 'Dari', fa: 'دری' } },
-      { iso: 'ydg', native: 'ییدغا', name: { ru: 'Йидга', tg: 'Йидға', en: 'Yidgha', fa: 'یدغه' } },
-      { iso: 'oru', native: 'اورمڑی', name: { ru: 'Ормури', tg: 'Ормурӣ', en: 'Ormuri', fa: 'ارموری' } },
-      { iso: 'prc', native: 'پراچی', name: { ru: 'Парачи', tg: 'Парачӣ', en: 'Parachi', fa: 'پراچی' } },
-      { iso: 'brt', native: 'Бартанги', name: { ru: 'Бартангский', tg: 'Бартангӣ', en: 'Bartangi', fa: 'برتنگی' } },
-      { iso: 'khf', native: 'Хуфи', name: { ru: 'Хуфский', tg: 'Хуфӣ', en: 'Khufi', fa: 'خوفی' } },
-      { iso: 'oro', native: 'Рошорви', name: { ru: 'Орошорский', tg: 'Орошорӣ', en: 'Oroshori', fa: 'روشوروی' } },
-      { iso: 'sgl', native: 'سنگلیچی', name: { ru: 'Сангличский', tg: 'Сангличӣ', en: 'Sanglechi', fa: 'سنگلیچی' } },
-      { iso: 'zeb', native: 'زیباکی', name: { ru: 'Зебакский', tg: 'Зебокӣ', en: 'Zebaki', fa: 'زیباکی' } },
-      { iso: 'bgn', native: 'بلوچی رخشانی', name: { ru: 'Западнобелуджский', tg: 'Балучии ғарбӣ', en: 'Western Balochi', fa: 'بلوچی غربی' } },
-      { iso: 'bcc', native: 'بلوچی مکرانی', name: { ru: 'Южнобелуджский', tg: 'Балучии ҷанубӣ', en: 'Southern Balochi', fa: 'بلوچی مکرانی' } },
-      { iso: 'bgp', native: 'بلوچی سلیمانی', name: { ru: 'Восточнобелуджский', tg: 'Балучии шарқӣ', en: 'Eastern Balochi', fa: 'بلوچی شرقی' } },
-      { iso: 'bsh', native: 'بشکردی', name: { ru: 'Башкарди', tg: 'Башкардӣ', en: 'Bashkardi', fa: 'بشکردی' } },
-      { iso: 'kdz', native: 'کومزاری', name: { ru: 'Кумзари', tg: 'Кумзарӣ', en: 'Kumzari', fa: 'کمزاری' } },
-      { iso: 'lri', native: 'لری', name: { ru: 'Севернолурский', tg: 'Лурии шимолӣ', en: 'Northern Luri', fa: 'لری شمالی' } },
-      { iso: 'bqi', native: 'بختیاری', name: { ru: 'Бахтиарский', tg: 'Бахтиёрӣ', en: 'Bakhtiari', fa: 'بختیاری' } },
-      { iso: 'luz', native: 'لری جنوبی', name: { ru: 'Южнолурский', tg: 'Лурии ҷанубӣ', en: 'Southern Luri', fa: 'لری جنوبی' } },
-      { iso: 'sdh', native: 'کوردی خوارگ', name: { ru: 'Южнокурдский', tg: 'Курдии ҷанубӣ', en: 'Southern Kurdish', fa: 'کردی جنوبی' } },
-      { iso: 'hac', native: 'هەورامی', name: { ru: 'Горани', tg: 'Ҳаврамӣ', en: 'Gorani', fa: 'هورامی' } },
-      { iso: 'lki', native: 'لەکی', name: { ru: 'Лаки', tg: 'Лакӣ', en: 'Laki', fa: 'لکی' } },
-      { iso: 'smy', native: 'سمنانی', name: { ru: 'Семнанский', tg: 'Семнонӣ', en: 'Semnani', fa: 'سمنانی' } },
-      { iso: 'sgr', native: 'سنگسری', name: { ru: 'Сангсарский', tg: 'Сангсарӣ', en: 'Sangisari', fa: 'سنگسری' } },
-      { iso: 'lsa', native: 'لاسگردی', name: { ru: 'Ласгерди', tg: 'Лосгирдӣ', en: 'Lasgerdi', fa: 'لاسگردی' } },
-      { iso: 'soj', native: 'سوهی', name: { ru: 'Сои', tg: 'Соӣ', en: 'Soi', fa: 'سوهی' } },
-      { iso: 'ntj', native: 'نطنزی', name: { ru: 'Натанзи', tg: 'Натанзӣ', en: 'Natanzi', fa: 'نطنزی' } },
-      { iso: 'nyq', native: 'نایینی', name: { ru: 'Найини', tg: 'Ноинӣ', en: 'Nayini', fa: 'نایینی' } },
-      { iso: 'kfm', native: 'خوانساری', name: { ru: 'Хунсари', tg: 'Хонсорӣ', en: 'Khunsari', fa: 'خوانساری' } },
-      { iso: 'gzi', native: 'گزی', name: { ru: 'Гази', tg: 'Газӣ', en: 'Gazi', fa: 'گزی' } },
-      { iso: 'vaf', native: 'وفسی', name: { ru: 'Вафси', tg: 'Вафсӣ', en: 'Vafsi', fa: 'وفسی' } },
-      { iso: 'ats', native: 'آشتیانی', name: { ru: 'Аштиани', tg: 'Оштиёнӣ', en: 'Ashtiani', fa: 'آشتیانی' } },
-      { iso: 'tks', native: 'تاکستانی', name: { ru: 'Такестани', tg: 'Токистонӣ', en: 'Takestani', fa: 'تاکستانی' } },
-      { iso: 'rdb', native: 'رودباری', name: { ru: 'Рудбари', tg: 'Рӯдборӣ', en: 'Rudbari', fa: 'رودباری' } },
-      { iso: 'goz', native: 'گوزرخانی', name: { ru: 'Гозархани', tg: 'Гузархонӣ', en: 'Gozarkhani', fa: 'گوزرخانی' } },
-      { iso: 'ttt', native: 'Zuhun Tati', name: { ru: 'Татский', tg: 'Тотӣ', en: 'Tat', fa: 'تاتی' } },
-      { iso: 'jpr', native: 'Бухорӣ', name: { ru: 'Бухори', tg: 'Бухорӣ', en: 'Bukhori', fa: 'بخاری' } },
-      { iso: 'haz', native: 'هزارگی', name: { ru: 'Хазараги', tg: 'Ҳазорагӣ', en: 'Hazaragi', fa: 'هزارگی' } },
-      { iso: 'aiq', native: 'ایماقی', name: { ru: 'Аймакский', tg: 'Аймоқӣ', en: 'Aimaq', fa: 'ایماقی' } },
-      { iso: 'phv', native: 'پهلوانی', name: { ru: 'Пехлеванийский', tg: 'Паҳлавонӣ', en: 'Pahlavani', fa: 'پهلوانی' } },
-      { iso: 'deh', native: 'دهواری', name: { ru: 'Дехвари', tg: 'Деҳворӣ', en: 'Dehwari', fa: 'دهواری' } },
-      { iso: 'lrl', native: 'اچمی', name: { ru: 'Ачоми', tg: 'Лористонӣ', en: 'Achomi', fa: 'اچمی' } },
-      { iso: 'fay', native: 'فارسی محلی', name: { ru: 'Юго-западный фарс', tg: 'Форсии ҷанубӣ', en: 'Southwestern Fars', fa: 'فارسی محلی' } },
-      { iso: 'pbt', native: 'کندهاری پښتو', name: { ru: 'Южный пушту', tg: 'Паштуи ҷанубӣ', en: 'Southern Pashto', fa: 'پشتو جنوبی' } },
-      { iso: 'wne', native: 'ونيڅي', name: { ru: 'Ванеци', tg: 'Ванетсӣ', en: 'Waneci', fa: 'ونتسی' } }
-    ];
+    const IRANIAN_62 = languageCatalog.languages;
 
     // =========================================================================
     // 4. APPLICATION STATE & LOCALSTORAGE
@@ -176,17 +121,9 @@ export async function initializeDictionaryPage() {
     ];
     const DICT_ICONS = ['📚', '💬', '👨‍👩‍👧', '🏠', '🍲', '🏔️', '✈️', '⭐'];
     const STORE_KEY = 'aria_dict_v10';
-    const databaseEntriesElement = document.getElementById('dictionary-entries-data');
-    const databaseEntries = databaseEntriesElement
-      ? JSON.parse(databaseEntriesElement.textContent)
-      : null;
-    const availableDatabaseCourses = databaseEntriesElement
-      ? IRANIAN_62.filter(function (language) {
-          return databaseEntries.some(function (entry) {
-            return entry.course === language.iso;
-          });
-        })
-      : IRANIAN_62;
+    const availableDatabaseCourses = IRANIAN_62.filter(function (language) {
+      return ['sgh', 'tgk', 'yai', 'fas'].indexOf(language.iso) !== -1;
+    });
     const serverDictionaryCourse = document.documentElement.dataset.dictionaryCourse || 'sgh';
     const initialDictionaryCourse = availableDatabaseCourses.some(function (language) {
       return language.iso === serverDictionaryCourse;
@@ -202,10 +139,13 @@ export async function initializeDictionaryPage() {
     let searchDebounceTimer = null;
     let pendingSearchQuery = null;
     let pendingSearchCursor = 0;
+    let serverEntriesHasMore = false;
+    let serverEntriesOffset = 0;
+    let serverEntriesTotal = 0;
 
     const DEFAULT_CUSTOM_DICTS = [
-      { id: 'cd-1', name: 'Базовые фразы', color: 'blue', icon: '💬', wordIds: ['sgh-14', 'sgh-3', 'sgh-4', 'sgh-1'] },
-      { id: 'cd-2', name: 'Семья и дом', color: 'rose', icon: '🏠', wordIds: ['sgh-2', 'sgh-5', 'sgh-6', 'sgh-7', 'sgh-8'] }
+      { id: 'cd-1', name: 'Базовые фразы', color: 'blue', icon: '💬', wordIds: [] },
+      { id: 'cd-2', name: 'Семья и дом', color: 'rose', icon: '🏠', wordIds: [] }
     ];
 
     const hasServerUiLanguage = document.documentElement.hasAttribute('data-ui-language');
@@ -316,179 +256,57 @@ export async function initializeDictionaryPage() {
     }
     if (migrateEnglishCognate) persist();
 
-    // =========================================================================
-    // 5. Legacy entries for the standalone HTML preview.
-    // =========================================================================
-    const DEMO_ENTRIES = [
-      {
-        id: 'sgh-1', course: 'sgh', cat: 'nature', pos: 'noun', isNew: false,
-        latin: 'x̌ac', cyrillic: 'хац', ipa: '[χaʦ]',
-        trMap: { ru: 'вода', tg: 'об', en: 'water', fa: 'آب' },
-        likes: 18,
-        cognates: {
-          tgk: { lat: 'об', cyr: '' }, wbl: { lat: 'yupk', cyr: 'йупк' }, rut: { lat: 'x̌ac', cyr: 'хац' },
-          yah: { lat: 'x̌ac', cyr: 'хац' }, yai: { lat: 'óp', cyr: 'оп' }, fas: { lat: 'آب', cyr: '' },
-          pus: { lat: 'اوبه (obə)', cyr: '' }, oss: { lat: 'дон', cyr: '' }, kmr: { lat: 'av', cyr: '' }
+    let BASE_ENTRIES = [];
+
+    const entriesCache = {};
+    const entriesCacheMeta = {};
+
+    async function loadDictionaryEntries(courseIso, append) {
+      if (!append && entriesCache[courseIso]) {
+        BASE_ENTRIES = entriesCache[courseIso];
+        const cachedMeta = entriesCacheMeta[courseIso];
+        if (cachedMeta) {
+          serverEntriesHasMore = cachedMeta.hasMore;
+          serverEntriesOffset = cachedMeta.offset;
+          serverEntriesTotal = cachedMeta.total || 0;
         }
-      },
-      {
-        id: 'sgh-2', course: 'sgh', cat: 'home', pos: 'noun', isNew: false,
-        latin: 'cīd', cyrillic: 'цӣд', ipa: '[t͡sīd]',
-        trMap: { ru: 'дом (памирский дом)', tg: 'хона', en: 'house, Pamiri home', fa: 'خانه' },
-        likes: 24,
-        cognates: {
-          tgk: { lat: 'хона', cyr: '' }, wbl: { lat: 'x̌un', cyr: 'х̌ун' }, rut: { lat: 'cīd', cyr: 'цӣд' },
-          fas: { lat: 'خانه', cyr: '' }, kmr: { lat: 'xanî', cyr: '' }, oss: { lat: 'хæдзар', cyr: '' }
-        }
-      },
-      {
-        id: 'sgh-3', course: 'sgh', cat: 'basic', pos: 'pron', isNew: false,
-        latin: 'wuz', cyrillic: 'вуз', ipa: '[wuz]',
-        trMap: { ru: 'я', tg: 'ман', en: 'I / me', fa: 'من' },
-        likes: 15,
-        cognates: {
-          tgk: { lat: 'ман', cyr: '' }, wbl: { lat: 'wuz', cyr: 'вуз' }, rut: { lat: 'az / wuz', cyr: 'аз / вуз' },
-          yai: { lat: 'man', cyr: 'ман' }, fas: { lat: 'من', cyr: '' }, pus: { lat: 'زه (zə)', cyr: '' },
-          oss: { lat: 'æз', cyr: '' }, kmr: { lat: 'ez', cyr: '' }
-        }
-      },
-      {
-        id: 'sgh-4', course: 'sgh', cat: 'basic', pos: 'pron', isNew: false,
-        latin: 'tu', cyrillic: 'ту', ipa: '[tu]',
-        trMap: { ru: 'ты', tg: 'ту', en: 'you (singular)', fa: 'تو' },
-        likes: 12,
-        cognates: {
-          tgk: { lat: 'ту', cyr: '' }, wbl: { lat: 'tu', cyr: 'ту' }, rut: { lat: 'tu', cyr: 'ту' },
-          yai: { lat: 'tu', cyr: 'ту' }, fas: { lat: 'تو', cyr: '' }, kmr: { lat: 'tu', cyr: '' },
-          oss: { lat: 'ды', cyr: '' }, pus: { lat: 'ته (tə)', cyr: '' }
-        }
-      },
-      {
-        id: 'sgh-5', course: 'sgh', cat: 'family', pos: 'noun', isNew: false,
-        latin: 'nan', cyrillic: 'нан', ipa: '[nān]',
-        trMap: { ru: 'мать, мама', tg: 'модар, нан', en: 'mother, mom', fa: 'مادر' },
-        likes: 21,
-        cognates: {
-          tgk: { lat: 'модар / нан', cyr: '' }, wbl: { lat: 'nan', cyr: 'нан' }, rut: { lat: 'nan', cyr: 'нан' },
-          fas: { lat: 'مادر', cyr: '' }, pus: { lat: 'مور (mor)', cyr: '' }, oss: { lat: 'мад', cyr: '' },
-          kmr: { lat: 'dayik', cyr: '' }
-        }
-      },
-      {
-        id: 'sgh-6', course: 'sgh', cat: 'family', pos: 'noun', isNew: false,
-        latin: 'tat', cyrillic: 'тат', ipa: '[tāt]',
-        trMap: { ru: 'отец, папа', tg: 'падар, дада', en: 'father, dad', fa: 'پدر' },
-        likes: 19,
-        cognates: {
-          tgk: { lat: 'падар / дада', cyr: '' }, wbl: { lat: 'tat', cyr: 'тат' }, rut: { lat: 'tat', cyr: 'тат' },
-          fas: { lat: 'پدر', cyr: '' }, pus: { lat: 'پلار (plār)', cyr: '' }, oss: { lat: 'фыд', cyr: '' },
-          kmr: { lat: 'bav', cyr: '' }
-        }
-      },
-      {
-        id: 'sgh-7', course: 'sgh', cat: 'family', pos: 'noun', isNew: false,
-        latin: 'virōd', cyrillic: 'вирод', ipa: '[wīˈrōd]',
-        trMap: { ru: 'брат', tg: 'бародар', en: 'brother', fa: 'برادر' },
-        likes: 11,
-        cognates: {
-          tgk: { lat: 'бародар', cyr: '' }, wbl: { lat: 'vrūt', cyr: 'врӯт' }, rut: { lat: 'virōd', cyr: 'вирод' },
-          yai: { lat: 'virōt', cyr: 'вирот' }, fas: { lat: 'برادر', cyr: '' }, kmr: { lat: 'bira', cyr: '' },
-          oss: { lat: 'æфсымæр', cyr: '' }
-        }
-      },
-      {
-        id: 'sgh-8', course: 'sgh', cat: 'family', pos: 'noun', isNew: false,
-        latin: 'yāx̌', cyrillic: 'ях̌', ipa: '[yāx̌]',
-        trMap: { ru: 'сестра', tg: 'хоҳар', en: 'sister', fa: 'خواهر' },
-        likes: 14,
-        cognates: {
-          tgk: { lat: 'хоҳар', cyr: '' }, wbl: { lat: 'x̌ūy', cyr: 'х̌ӯй' }, rut: { lat: 'yāx̌', cyr: 'ях̌' },
-          fas: { lat: 'خواهر', cyr: '' }, kmr: { lat: 'xwişk', cyr: '' }
-        }
-      },
-      {
-        id: 'sgh-9', course: 'sgh', cat: 'nature', pos: 'noun', isNew: false,
-        latin: 'kūh', cyrillic: 'кӯҳ', ipa: '[kū]',
-        trMap: { ru: 'гора', tg: 'кӯҳ', en: 'mountain', fa: 'کوه' },
-        likes: 16,
-        cognates: {
-          tgk: { lat: 'кӯҳ', cyr: '' }, wbl: { lat: 'kūh / koh', cyr: 'кӯҳ' }, yai: { lat: 'ɣar', cyr: 'ғар' },
-          fas: { lat: 'کوه', cyr: '' }, pus: { lat: 'غر (ğar)', cyr: '' }, oss: { lat: 'хох', cyr: '' }
-        }
-      },
-      {
-        id: 'sgh-10', course: 'sgh', cat: 'nature', pos: 'noun', isNew: false,
-        latin: 'daryō', cyrillic: 'дарё', ipa: '[darˈyō]',
-        trMap: { ru: 'река', tg: 'дарё', en: 'river', fa: 'رودخانه' },
-        likes: 17,
-        cognates: {
-          tgk: { lat: 'дарё', cyr: '' }, wbl: { lat: 'daryō', cyr: 'дарё' }, rut: { lat: 'daryō', cyr: 'дарё' },
-          fas: { lat: 'دریا / رود', cyr: '' }, pus: { lat: 'سیند (sīnd)', cyr: '' }
-        }
-      },
-      {
-        id: 'sgh-11', course: 'sgh', cat: 'food', pos: 'noun', isNew: false,
-        latin: 'gārδa', cyrillic: 'гарδа', ipa: '[ˈgārδa]',
-        trMap: { ru: 'лепёшка, хлеб', tg: 'нон', en: 'flatbread, bread', fa: 'نان' },
-        likes: 26,
-        cognates: {
-          tgk: { lat: 'нон', cyr: '' }, wbl: { lat: 'x̌ec', cyr: 'х̌ец' }, rut: { lat: 'gārδa', cyr: 'гарδа' },
-          fas: { lat: 'نان', cyr: '' }, kmr: { lat: 'nan', cyr: '' }
-        }
-      },
-      {
-        id: 'sgh-12', course: 'sgh', cat: 'food', pos: 'noun', isNew: false,
-        latin: 'čōy', cyrillic: 'чой', ipa: '[čōy]',
-        trMap: { ru: 'чай', tg: 'чой', en: 'tea', fa: 'چای' },
-        likes: 22,
-        cognates: {
-          tgk: { lat: 'чой', cyr: '' }, wbl: { lat: 'čōy', cyr: 'чой' }, rut: { lat: 'čōy', cyr: 'чой' },
-          fas: { lat: 'چای', cyr: '' }, pus: { lat: 'چای (čāy)', cyr: '' }, kmr: { lat: 'çay', cyr: '' }
-        }
-      },
-      {
-        id: 'sgh-13', course: 'sgh', cat: 'food', pos: 'noun', isNew: false,
-        latin: 'šir', cyrillic: 'шир', ipa: '[šīr]',
-        trMap: { ru: 'молоко', tg: 'шир', en: 'milk', fa: 'شیر' },
-        likes: 20,
-        cognates: {
-          tgk: { lat: 'шир', cyr: '' }, wbl: { lat: 'žarž', cyr: 'жарж' }, rut: { lat: 'šir', cyr: 'шир' },
-          fas: { lat: 'شیر', cyr: '' }, pus: { lat: 'شیدې (šīde)', cyr: '' }, kmr: { lat: 'şîr', cyr: '' },
-          oss: { lat: 'æхсыр', cyr: '' }
-        }
-      },
-      {
-        id: 'sgh-14', course: 'sgh', cat: 'basic', pos: 'phrase', isNew: true,
-        latin: 'assalōm alaykum', cyrillic: 'ассалом алайкум', ipa: '[asˈsalōm aˈlaykum]',
-        trMap: { ru: 'здравствуйте, мир вам', tg: 'ассалому алайкум', en: 'hello, peace be upon you', fa: 'سلام علیکم' },
-        likes: 28,
-        cognates: {
-          tgk: { lat: 'ассалому алайкум', cyr: '' }, wbl: { lat: 'assalōm alaykum', cyr: 'ассалом алайкум' },
-          fas: { lat: 'سلام علیکم', cyr: '' }
-        }
-      },
-      {
-        id: 'sgh-15', course: 'sgh', cat: 'verbs', pos: 'verb', isNew: false,
-        latin: 'tīdōw', cyrillic: 'тӣдов', ipa: '[tīˈdōw]',
-        trMap: { ru: 'идти, уходить', tg: 'рафтан', en: 'to go, to leave', fa: 'رفتن' },
-        likes: 15,
-        cognates: {
-          tgk: { lat: 'рафтан', cyr: '' }, wbl: { lat: 'rəčən', cyr: 'рәчән' }, rut: { lat: 'tīdōw', cyr: 'тӣдов' },
-          fas: { lat: 'رفتن', cyr: '' }, kmr: { lat: 'çûn', cyr: '' }, oss: { lat: 'цæуын', cyr: '' }
-        }
-      },
-      {
-        id: 'sgh-16', course: 'sgh', cat: 'verbs', pos: 'verb', isNew: false,
-        latin: 'x̌īdōw', cyrillic: 'х̌ӣдов', ipa: '[χīˈdōw]',
-        trMap: { ru: 'есть, кушать', tg: 'хӯрдан', en: 'to eat', fa: 'خوردن' },
-        likes: 13,
-        cognates: {
-          tgk: { lat: 'хӯрдан', cyr: '' }, wbl: { lat: 'x̌ak-', cyr: 'х̌ак-' }, rut: { lat: 'x̌īdōw', cyr: 'х̌ӣдов' },
-          fas: { lat: 'خوردن', cyr: '' }, kmr: { lat: 'xwarin', cyr: '' }, oss: { lat: 'хæрын', cyr: '' }
-        }
+        return;
       }
-    ];
-    const BASE_ENTRIES = databaseEntries || DEMO_ENTRIES;
+      if (!DICTIONARY_ENTRIES_URL) {
+        throw new Error('Dictionary entries URL was not provided by the page.');
+      }
+      if (!append) {
+        serverEntriesHasMore = false;
+        serverEntriesOffset = 0;
+        serverEntriesTotal = 0;
+      }
+      const offset = append
+        ? (entriesCacheMeta[courseIso]?.offset || entriesCacheMeta[courseIso]?.loaded || 50)
+        : 0;
+      const response = await fetch(
+        DICTIONARY_ENTRIES_URL.replace('COURSE', encodeURIComponent(courseIso))
+          + '?limit=50&offset=' + offset,
+        { credentials: 'same-origin', headers: { Accept: 'application/json' } },
+      );
+      if (!response.ok) throw new Error(t('review_error'));
+      const payload = await response.json();
+      const nextEntries = Array.isArray(payload.entries) ? payload.entries : [];
+      BASE_ENTRIES = append
+        ? dedupeEntries(BASE_ENTRIES.concat(nextEntries))
+        : nextEntries;
+      entriesCache[courseIso] = BASE_ENTRIES;
+      serverEntriesHasMore = Boolean(payload.has_more);
+      serverEntriesOffset = offset + nextEntries.length;
+      serverEntriesTotal = Number.isFinite(Number(payload.total))
+        ? Number(payload.total)
+        : serverEntriesTotal;
+      entriesCacheMeta[courseIso] = {
+        hasMore: serverEntriesHasMore,
+        offset: serverEntriesOffset,
+        loaded: BASE_ENTRIES.length,
+        total: serverEntriesTotal,
+      };
+    }
 
     function t(k) {
       return (I18N[state.uiLang] && I18N[state.uiLang][k]) || I18N.ru[k] || k;
@@ -503,9 +321,24 @@ export async function initializeDictionaryPage() {
     }
 
     function getCognateLanguage(iso) {
-      if (iso === 'en') return ENGLISH_COGNATE;
-      if (iso === 'ru') return RUSSIAN_COGNATE;
-      return getCourse(iso);
+      const language = iso === 'en'
+        ? ENGLISH_COGNATE
+        : (iso === 'ru' ? RUSSIAN_COGNATE : getCourse(iso));
+      const fallback = COGNATE_LANGUAGE_FALLBACKS[iso];
+      if (!fallback) return language;
+
+      const name = Object.assign({}, language.name || {});
+      Object.keys(fallback.name).forEach(function (uiLang) {
+        if (typeof name[uiLang] !== 'string' || name[uiLang].indexOf('?') !== -1) {
+          name[uiLang] = fallback.name[uiLang];
+        }
+      });
+      return Object.assign({}, language, {
+        native: typeof language.native === 'string' && language.native.indexOf('?') === -1
+          ? language.native
+          : fallback.native,
+        name: name
+      });
     }
 
     function isDualScript(iso) {
@@ -559,14 +392,7 @@ export async function initializeDictionaryPage() {
     }
 
     function dictionaryScreenHeader(title) {
-      return '<div class="dict-screen-header">' +
-        '<a class="dict-screen-back" href="' + escapeHtml(DICTIONARY_HOME_URL) + '">' + escapeHtml(t('dict_back_to_dictionary')) + '</a>' +
-        '<div class="dict-screen-heading-row"><h1 class="dict-title">' + escapeHtml(title) + '</h1>' +
-          '<button type="button" class="review-settings-btn" id="review-author-toggle" aria-pressed="false" disabled>' +
-            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>' +
-            '<span>' + escapeHtml(t('review_show_my_author')) + '</span>' +
-          '</button></div>' +
-      '</div>';
+      return makeDictionaryScreenHeader(DICTIONARY_HOME_URL, title, t);
     }
 
     function renderWordReviewScreen(mainStage) {
@@ -934,6 +760,15 @@ export async function initializeDictionaryPage() {
 
       const loadNextBatch = function () {
         disconnectWordListLoader();
+        if (serverEntriesHasMore && visibleWordCount >= entriesCacheMeta[state.activeCourseIso]?.loaded) {
+          loadDictionaryEntries(state.activeCourseIso, true).then(function () {
+            visibleWordCount = Math.min(visibleWordCount + WORDS_PER_BATCH, getFilteredEntries().length);
+            renderDictionary(mainStage);
+          }).catch(function (error) {
+            showToast(error.message || t('review_error'));
+          });
+          return;
+        }
         visibleWordCount = Math.min(visibleWordCount + WORDS_PER_BATCH, totalEntries);
         renderDictionary(mainStage);
       };
@@ -965,16 +800,14 @@ export async function initializeDictionaryPage() {
     // =========================================================================
     // ---------- My collections: colors, icons, editing ----------
     function dictColor(d) { return DICT_COLORS.find(function (c) { return c.id === d.color; }) || DICT_COLORS[0]; }
-    function dictStyle(d) { const c = dictColor(d); return '--dc:' + c.c + ';--dbg:' + c.bg; }
+    function dictStyle(d) { return makeDictStyle(DICT_COLORS, d); }
     function nextFreeColor() {
       const used = state.customDicts.map(function (d) { return d.color; });
       const free = DICT_COLORS.find(function (c) { return used.indexOf(c.id) === -1; });
       return (free || DICT_COLORS[state.customDicts.length % DICT_COLORS.length]).id;
     }
     function swatchRow(attr, selected) {
-      return DICT_COLORS.map(function (c) {
-        return '<button type="button" class="swatch ' + (c.id === selected ? 'on' : '') + '" ' + attr + '="' + c.id + '" style="background:' + c.c + '" aria-label="' + c.id + '"></button>';
-      }).join('');
+      return makeSwatchRow(DICT_COLORS, attr, selected);
     }
     function wordsLabel(n) {
       if (state.uiLang !== 'ru') return n + ' ' + t('words_unit');
@@ -1013,14 +846,14 @@ export async function initializeDictionaryPage() {
               '<div><label class="field-label">' + escapeHtml(t('dict_icon')) + '</label><div class="icon-row">' +
                 DICT_ICONS.map(function (ic) { return '<button type="button" class="icon-pick ' + (ic === icon ? 'on' : '') + '" data-edit-icon="' + ic + '">' + ic + '</button>'; }).join('') +
               '</div></div>' +
-              '<button type="submit" class="btn-submit-word" id="cd-save-btn" style="background:' + dictColor({ color: color }).c + '">' + escapeHtml(t('dict_save')) + '</button>' +
+              '<button type="submit" class="btn-submit-word" id="cd-save-btn" style="--dict-save-color:' + dictColor({ color: color }).c + '">' + escapeHtml(t('dict_save')) + '</button>' +
               '<button type="button" class="btn-danger-ghost" id="cd-delete">' + escapeHtml(t('dict_delete')) + '</button>' +
             '</form></div>';
           backdrop.querySelectorAll('[data-edit-color]').forEach(function (b) {
             b.addEventListener('click', function () {
               color = b.dataset.editColor;
               backdrop.querySelectorAll('[data-edit-color]').forEach(function (x) { x.classList.toggle('on', x === b); });
-              backdrop.querySelector('#cd-save-btn').style.background = dictColor({ color: color }).c;
+              backdrop.querySelector('#cd-save-btn').style.setProperty('--dict-save-color', dictColor({ color: color }).c);
             });
           });
           backdrop.querySelectorAll('[data-edit-icon]').forEach(function (b) {
@@ -1046,7 +879,7 @@ export async function initializeDictionaryPage() {
           backdrop.innerHTML = '<div class="modal-sheet">' + head(d.name) +
             '<div class="confirm-text">' + escapeHtml(t('dict_delete_q')) + '</div>' +
             '<button type="button" class="btn-danger-solid" id="cd-confirm-del">' + escapeHtml(t('dict_delete_yes')) + '</button>' +
-            '<button type="button" class="btn-danger-ghost" id="cd-cancel-del" style="color:var(--ink)">' + escapeHtml(t('dict_cancel')) + '</button></div>';
+            '<button type="button" class="btn-danger-ghost" id="cd-cancel-del">' + escapeHtml(t('dict_cancel')) + '</button></div>';
           backdrop.querySelector('#cd-cancel-del').addEventListener('click', function () { view = 'edit'; render(); });
           backdrop.querySelector('#cd-confirm-del').addEventListener('click', function () {
             state.customDicts = state.customDicts.filter(function (x) { return x.id !== d.id; });
@@ -1076,7 +909,7 @@ export async function initializeDictionaryPage() {
         '<input type="search" class="field-input" id="pk-q" placeholder="' + escapeHtml(t('dict_find_ph')) + '" autocomplete="off" enterkeyhint="search">' +
         '<div class="pk-list" id="pk-list"></div>' +
         '<div class="pk-footer"><button type="button" class="pk-new" id="pk-new">' + escapeHtml(t('dict_new_word')) + '</button>' +
-        '<button type="button" class="btn-submit-word" data-close-modal style="background:var(--dc);flex:1">' + escapeHtml(t('dict_done')) + '</button></div></div>';
+        '<button type="button" class="btn-submit-word dict-done-button" data-close-modal>' + escapeHtml(t('dict_done')) + '</button></div></div>';
       document.body.appendChild(backdrop);
       const listEl = backdrop.querySelector('#pk-list');
       function renderList() {
@@ -1143,7 +976,24 @@ export async function initializeDictionaryPage() {
         visibleWordCount = WORDS_PER_BATCH;
       }
       const visibleEntries = entries.slice(0, visibleWordCount);
-      const hasMoreEntries = entries.length > visibleEntries.length;
+      const hasMoreEntries = entries.length > visibleEntries.length
+        || (
+          state.dictSubTab === 'all' &&
+          state.selectedCustomDictId === null &&
+          serverEntriesHasMore
+        );
+      const effectiveSearchQuery = pendingSearchQuery === null
+        ? state.searchQuery
+        : pendingSearchQuery;
+      const isUnfilteredBaseView =
+        state.dictSubTab === 'all' &&
+        state.selectedCustomDictId === null &&
+        state.catFilter === 'all' &&
+        state.posFilter === 'all' &&
+        !effectiveSearchQuery.trim();
+      const resultCount = isUnfilteredBaseView && serverEntriesTotal > 0
+        ? serverEntriesTotal
+        : entries.length;
       const searchInputValue = pendingSearchQuery === null ? state.searchQuery : pendingSearchQuery;
       const isTargetFirst = state.searchDir === 'target_to_ui';
       const searchPlaceholder = isTargetFirst ? (t('search_target_ph') + ': ' + courseName + '…') : t('search_ui_ph');
@@ -1222,7 +1072,7 @@ export async function initializeDictionaryPage() {
             '<div class="cd-hero" style="' + dictStyle(activeCustomDict) + '">' +
               '<button type="button" class="back-dicts-btn" id="back-to-cdicts">' + escapeHtml(t('back_btn')) + '</button>' +
               '<div class="cd-hero-main"><span class="cd-hero-icon">' + escapeHtml(activeCustomDict.icon || '📚') + '</span>' +
-                '<div style="min-width:0"><div class="cd-hero-name">' + escapeHtml(activeCustomDict.name) + '</div>' +
+                '<div class="dict-min-width-0"><div class="cd-hero-name">' + escapeHtml(activeCustomDict.name) + '</div>' +
                 '<div class="cd-hero-count">' + escapeHtml(wordsLabel(activeCustomDict.wordIds.length)) + '</div></div></div>' +
               '<button type="button" class="cd-hero-edit" id="cd-edit-current" aria-label="' + escapeHtml(t('dict_edit')) + '">✎</button>' +
             '</div>' +
@@ -1298,7 +1148,9 @@ export async function initializeDictionaryPage() {
                 return '<label class="cog-check-item ' + (checked ? 'checked' : '') + '">' +
                   '<input type="checkbox" data-cog-iso="' + escapeHtml(iso) + '" ' + (checked ? 'checked' : '') + '>' +
                   '<span class="cog-check-text">' +
-                    '<span class="cog-check-name">' + escapeHtml(lObj.name[state.uiLang]) + '</span>' +
+                    '<span class="cog-check-name">' + escapeHtml(
+                      lObj.name[state.uiLang] || lObj.name.ru || lObj.name.en || lObj.native
+                    ) + '</span>' +
                     '<span class="cog-check-iso">' + escapeHtml(getLanguageDisplayCode(iso) + ' · ' + lObj.native) + '</span>' +
                   '</span>' +
                   (COGNATE_FLAG_COUNTRY_CODES[iso] ? '<span class="cog-check-flag" aria-hidden="true"><svg viewBox="0 0 640 480"><use href="' + escapeHtml(COUNTRY_FLAGS_URL) + '#' + COGNATE_FLAG_COUNTRY_CODES[iso] + '"></use></svg></span>' : '') +
@@ -1308,7 +1160,7 @@ export async function initializeDictionaryPage() {
           '</div>' +
 
           '<div class="results-meta">' +
-            '<span>' + escapeHtml(t('found_words')) + ': <b style="color:var(--ink)">' + entries.length + '</b></span>' +
+            '<span>' + escapeHtml(t('found_words')) + ': <b class="dict-results-count">' + resultCount + '</b></span>' +
           '</div>' +
 
           '<div class="word-list ' + (activeCustomDict ? 'dict-themed' : '') + '" style="' + (activeCustomDict ? dictStyle(activeCustomDict) : '') + '">' +
@@ -1544,7 +1396,7 @@ export async function initializeDictionaryPage() {
               '<div class="sheet-head">' +
                 '<div>' +
                   '<h2 class="sheet-title">' + escapeHtml(entry.latin + (entry.ipa ? ' ' + entry.ipa : '')) + '</h2>' +
-                  '<div style="font-size:12px;font-weight:600;color:var(--muted)">' + escapeHtml((entry.trMap && (entry.trMap[state.uiLang] || entry.trMap.ru)) || '') + '</div>' +
+                  '<div class="dict-muted-small">' + escapeHtml((entry.trMap && (entry.trMap[state.uiLang] || entry.trMap.ru)) || '') + '</div>' +
                 '</div>' +
                 '<button type="button" class="close-icon-btn" data-close-modal aria-label="Close">✕</button>' +
               '</div>' +
@@ -1560,7 +1412,7 @@ export async function initializeDictionaryPage() {
                   '<button type="button" class="sheet-menu-item danger" id="act-remove-from-current">' +
                     '<span class="sheet-menu-ico">🗑️</span>' +
                     '<div>' +
-                      '<div class="sheet-menu-title" style="color:#e11d48">' + escapeHtml(t('act_remove_dict')) + '</div>' +
+                      '<div class="sheet-menu-title dict-danger-title">' + escapeHtml(t('act_remove_dict')) + '</div>' +
                       '<div class="sheet-menu-sub">' + escapeHtml(t('act_remove_dict_sub')) + '</div>' +
                     '</div>' +
                   '</button>'
@@ -1568,7 +1420,7 @@ export async function initializeDictionaryPage() {
                 '<button type="button" class="sheet-menu-item danger" id="act-open-report">' +
                   '<span class="sheet-menu-ico">🚩</span>' +
                   '<div>' +
-                    '<div class="sheet-menu-title" style="color:#e11d48">' + escapeHtml(t('act_report')) + '</div>' +
+                    '<div class="sheet-menu-title dict-danger-title">' + escapeHtml(t('act_report')) + '</div>' +
                     '<div class="sheet-menu-sub">' + escapeHtml(t('act_report_sub')) + '</div>' +
                   '</div>' +
                 '</button>' +
@@ -1599,16 +1451,16 @@ export async function initializeDictionaryPage() {
               '<div class="sheet-menu-list">' +
                 state.customDicts.map(function (d) {
                   const hasWord = d.wordIds.indexOf(entryId) !== -1;
-                  return '<button type="button" class="sheet-menu-item" data-toggle-save-dict="' + escapeHtml(d.id) + '" style="' + (hasWord ? 'border-color:#7E42F5;background:var(--soft)' : '') + '">' +
+                  return '<button type="button" class="sheet-menu-item' + (hasWord ? ' dict-save-selected' : '') + '" data-toggle-save-dict="' + escapeHtml(d.id) + '">' +
                     '<span class="sheet-menu-ico">' + (hasWord ? '✓' : '📖') + '</span>' +
-                    '<div style="flex:1;min-width:0">' +
+                    '<div class="dict-flex-1-min-0">' +
                       '<div class="sheet-menu-title">' + escapeHtml(d.name) + '</div>' +
                       '<div class="sheet-menu-sub">' + escapeHtml(wordsLabel(d.wordIds.length)) + '</div>' +
                     '</div>' +
                   '</button>';
                 }).join('') +
               '</div>' +
-              '<form class="create-dict-row" id="modal-new-dict-form" style="box-shadow:none;padding:4px 0 0;border:0">' +
+              '<form class="create-dict-row dict-create-row-flat" id="modal-new-dict-form">' +
                 '<input type="text" name="name" placeholder="' + escapeHtml(t('new_dict_ph')) + '" required autocomplete="off">' +
                 '<button type="submit" class="create-dict-btn">+ ' + escapeHtml(t('create_btn')) + '</button>' +
               '</form>' +
@@ -1662,11 +1514,11 @@ export async function initializeDictionaryPage() {
               '<div class="sheet-head">' +
                 '<div>' +
                   '<h2 class="sheet-title">' + escapeHtml(t('report_title')) + '</h2>' +
-                  '<div style="font-size:12px;font-weight:700;color:var(--muted)">' + escapeHtml(entry.latin + (entry.ipa ? ' ' + entry.ipa : '')) + '</div>' +
+                  '<div class="dict-muted-small">' + escapeHtml(entry.latin + (entry.ipa ? ' ' + entry.ipa : '')) + '</div>' +
                 '</div>' +
                 '<button type="button" class="close-icon-btn" data-close-modal aria-label="Close">✕</button>' +
               '</div>' +
-              '<div style="font-size:12px;font-weight:600;color:var(--ink-2)">' + escapeHtml(t('report_sub')) + '</div>' +
+              '<div class="dict-muted-secondary-small">' + escapeHtml(t('report_sub')) + '</div>' +
               '<div class="reason-chips">' +
                 reasons.map(function (r) {
                   return '<button type="button" class="reason-chip ' + (selectedReason === r ? 'selected' : '') + '" data-pick-reason="' + escapeHtml(r) + '">' + escapeHtml(r) + '</button>';
@@ -1755,6 +1607,11 @@ export async function initializeDictionaryPage() {
           state.searchDir = 'target_to_ui';
           state.searchQuery = duplicate.latin;
           renderAll();
+          loadDictionaryEntries(state.activeCourseIso).then(function () {
+            renderDictionary(document.getElementById('main-stage'));
+          }).catch(function (error) {
+            showToast(error.message || t('review_error'));
+          });
           showToast(t('toast_dup'));
           return;
         }
@@ -1809,9 +1666,9 @@ export async function initializeDictionaryPage() {
         mainStage.innerHTML =
           '<section class="placeholder-card">' +
             '<img class="placeholder-emblem aria-logo-img" alt="Aria">' +
-            '<span class="badge-new" style="font-size:12px;padding:5px 12px;border-radius:99px">' + escapeHtml(t('placeholder_badge')) + '</span>' +
-            '<h1 class="dict-title" style="font-size:23px">' + escapeHtml(t('tab_' + state.activeTab)) + '</h1>' +
-            '<p class="dict-subtitle" style="max-width:290px;font-size:13px">' + escapeHtml(t('placeholder_hint')) + '</p>' +
+            '<span class="badge-new dict-placeholder-badge">' + escapeHtml(t('placeholder_badge')) + '</span>' +
+            '<h1 class="dict-title dict-placeholder-title">' + escapeHtml(t('tab_' + state.activeTab)) + '</h1>' +
+            '<p class="dict-subtitle dict-placeholder-subtitle">' + escapeHtml(t('placeholder_hint')) + '</p>' +
           '</section>';
       }
       applyAriaLogos();
@@ -1842,12 +1699,17 @@ export async function initializeDictionaryPage() {
         '.dictionary-language-option[data-dictionary-course]',
       );
       if (dictionaryLanguageOption) {
-        state.activeCourseIso = dictionaryLanguageOption.dataset.dictionaryCourse;
+        const nextCourseIso = dictionaryLanguageOption.dataset.dictionaryCourse;
+        state.activeCourseIso = nextCourseIso;
         state.dictionaryLanguagePickerOpen = false;
         state.dictSubTab = 'all';
         state.selectedCustomDictId = null;
         persist();
-        renderDictionary(document.getElementById('main-stage'));
+        loadDictionaryEntries(nextCourseIso).then(function () {
+          renderDictionary(document.getElementById('main-stage'));
+        }).catch(function (error) {
+          showToast(error.message || t('review_error'));
+        });
         return;
       }
 
@@ -2011,6 +1873,11 @@ export async function initializeDictionaryPage() {
       renderDictionary(document.getElementById('main-stage'));
     }, { signal: controller.signal });
 
+    try {
+      await loadDictionaryEntries(state.activeCourseIso);
+    } catch (error) {
+      console.error('Unable to load dictionary entries.', error);
+    }
     renderAll();
     return () => {
       controller.abort();

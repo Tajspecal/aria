@@ -15,7 +15,11 @@ from .profile_data import (
     COUNTRIES,
     PROFILE_THEMES,
 )
-from .translations import GLOBE_LANGUAGE_GROUPS, get_ui_text
+from .translations import (
+    DICTIONARY_LANGUAGES,
+    GLOBE_LANGUAGE_GROUPS,
+    get_ui_text,
+)
 
 from .language_catalog import LANGUAGE_CATALOG
 
@@ -408,6 +412,7 @@ def build_app_context(request, profile, profile_form):
         'profile': profile,
         'profile_form': profile_form,
         'profile_themes': PROFILE_THEMES,
+        'dictionary_languages': DICTIONARY_LANGUAGES,
         'unlocked_achievement_count': sum(
             achievement['unlocked'] for achievement in context['achievements']
         ),

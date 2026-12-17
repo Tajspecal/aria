@@ -1093,6 +1093,103 @@ class AuthenticationTests(TestCase):
         self.assertEqual(profile.bio, 'Saved in Django.')
         self.assertEqual(profile.theme_idx, 2)
 
+    def test_profile_edit_can_change_username_and_records_change_time(self):
+        user = User.objects.create_user(username='old_handle', password='simple')
+        profile, _ = Profile.objects.update_or_create(user=user)
+        self.client.force_login(user)
+        page = self.client.get(reverse('app'))
+        self.assertContains(page, 'name="username"')
+        self.assertContains(page, 'value="old_handle"')
+
+        response = self.client.post(reverse('app'), {
+            'action': 'edit_profile',
+            'return_view': 'main',
+            'display_name': '',
+            'username': 'new_handle',
+            'country_code': 'NONE',
+            'bio': '',
+            'theme_idx': '0',
+        })
+
+        user.refresh_from_db()
+        profile.refresh_from_db()
+        self.assertRedirects(response, reverse('app'))
+        self.assertEqual(user.username, 'new_handle')
+        self.assertIsNotNone(profile.last_username_change_at)
+
+    def test_profile_edit_rejects_username_change_within_seven_days(self):
+        user = User.objects.create_user(username='recent_handle', password='simple')
+        profile, _ = Profile.objects.update_or_create(
+            user=user,
+            defaults={'last_username_change_at': timezone.now() - timedelta(days=6)},
+        )
+        self.client.force_login(user)
+
+        response = self.client.post(reverse('app'), {
+            'action': 'edit_profile',
+            'return_view': 'main',
+            'display_name': '',
+            'username': 'too_soon',
+            'country_code': 'NONE',
+            'bio': '',
+            'theme_idx': '0',
+        })
+
+        user.refresh_from_db()
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Имя пользователя можно менять только один раз в 7 дней.')
+        self.assertEqual(user.username, 'recent_handle')
+
+    def test_profile_edit_allows_username_change_after_seven_days(self):
+        user = User.objects.create_user(username='week_old_handle', password='simple')
+        profile, _ = Profile.objects.update_or_create(
+            user=user,
+            defaults={
+                'last_username_change_at': timezone.now() - timedelta(days=7, seconds=1),
+            },
+        )
+        self.client.force_login(user)
+
+        response = self.client.post(reverse('app'), {
+            'action': 'edit_profile',
+            'return_view': 'main',
+            'display_name': '',
+            'username': 'renewed_handle',
+            'country_code': 'NONE',
+            'bio': '',
+            'theme_idx': '0',
+        })
+
+        user.refresh_from_db()
+        profile.refresh_from_db()
+        self.assertRedirects(response, reverse('app'))
+        self.assertEqual(user.username, 'renewed_handle')
+        self.assertGreater(
+            profile.last_username_change_at,
+            timezone.now() - timedelta(seconds=5),
+        )
+
+    def test_profile_edit_rejects_username_already_used_by_another_user(self):
+        user = User.objects.create_user(username='original_handle', password='simple')
+        Profile.objects.update_or_create(user=user)
+        User.objects.create_user(username='taken_handle', password='simple')
+        self.client.force_login(user)
+
+        response = self.client.post(reverse('app'), {
+            'action': 'edit_profile',
+            'return_view': 'main',
+            'display_name': '',
+            'username': 'taken_handle',
+            'country_code': 'NONE',
+            'bio': '',
+            'theme_idx': '0',
+        })
+
+        user.refresh_from_db()
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Это имя пользователя уже занято.')
+        self.assertEqual(user.username, 'original_handle')
+
     def test_profile_export_is_generated_by_server(self):
         user = User.objects.create_user(username='export_user', password='simple')
         Profile.objects.update_or_create(
@@ -1135,14 +1232,14 @@ class AuthenticationTests(TestCase):
         self.assertTrue(user.check_password('new'))
         self.assertEqual(self.client.get(reverse('app')).status_code, 200)
 
-    def test_registration_creates_user_and_opens_language_step(self):
+    def test_registration_creates_user_and_opens_lessons_tab(self):
         response = self.client.post(reverse('register'), {
             'username': 'aria_user',
             'email': 'aria@example.com',
             'password1': 'strong-pass-123',
             'password2': 'strong-pass-123',
         })
-        self.assertRedirects(response, reverse('learn'))
+        self.assertRedirects(response, f"{reverse('app')}?tab=lessons")
         self.assertIsNotNone(self.client.session.get('_auth_user_id'))
 
     def test_login_with_username(self):
@@ -1197,5 +1294,5 @@ class AuthenticationTests(TestCase):
             'password1': '123',
             'password2': '123',
         })
-        self.assertRedirects(response, reverse('learn'))
+        self.assertRedirects(response, f"{reverse('app')}?tab=lessons")
         self.assertTrue(User.objects.filter(username='simple_user').exists())

@@ -1,15 +1,270 @@
-    :root {
+    :root:not([data-theme="dark"]) {
       --grad-diag: linear-gradient(150deg, #35BDF8 0%, #5865F2 55%, #7E42F5 100%);
       --paper: #f5f4fb;
       --surface: #ffffff;
+      --surface-alt: #fbfaff;
       --ink: #16133a;
       --ink-2: #4b4870;
       --muted: #8583a3;
       --line: #e6e4f2;
       --soft: #eeeafd;
+      --streak-bg: #fff8f1;
+      --streak-line: #fce4cc;
+      --xp-line: #dfd9fa;
       --shadow: 0 18px 40px -22px rgba(60, 40, 140, .32);
       --card-shadow: 0 10px 28px -18px rgba(60, 40, 140, .25);
       --nav-shadow: 0 -10px 30px -18px rgba(60, 40, 140, .22);
+    }
+
+    [data-theme="dark"] {
+      --streak-bg: rgba(217, 107, 20, .14);
+      --streak-line: rgba(217, 107, 20, .3);
+      --xp-line: #3a3766;
+    }
+
+    [data-theme="dark"] body,
+    [data-theme="dark"] .app-shell,
+    [data-theme="dark"] .main-stage {
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    [data-theme="dark"] .topbar,
+    [data-theme="dark"] .bottom-nav {
+      background: var(--topbar-bg);
+    }
+
+    [data-theme="dark"] .course-pill,
+    [data-theme="dark"] .course-search,
+    [data-theme="dark"] .course-item,
+    [data-theme="dark"] .dictionary-language-option,
+    [data-theme="dark"] .btn-review-words,
+    [data-theme="dark"] .speak-circle-btn,
+    [data-theme="dark"] .dots-menu-btn,
+    [data-theme="dark"] .search-help-panel,
+    [data-theme="dark"] .search-help-btn {
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    [data-theme="dark"] .word-card,
+    [data-theme="dark"] .wc-cognates-box,
+    [data-theme="dark"] .subnav-pills,
+    [data-theme="dark"] .filter-panel,
+    [data-theme="dark"] .search-help-panel,
+    [data-theme="dark"] .dictionary-language-picker,
+    [data-theme="dark"] .modal-sheet,
+    [data-theme="dark"] .bottom-sheet {
+      background: var(--surface);
+      border-color: var(--line);
+      color: var(--ink);
+    }
+
+    [data-theme="dark"] .subnav-pills {
+      background: var(--surface-alt);
+    }
+
+    [data-theme="dark"] .subnav-pill.active {
+      background: var(--soft) !important;
+      color: var(--ink) !important;
+      box-shadow: none;
+    }
+
+    [data-theme="dark"] .subnav-pill.active .subnav-badge {
+      background: var(--grad-diag);
+      color: #fff;
+    }
+
+    [data-theme="dark"] .course-pill,
+    [data-theme="dark"] .btn-cognates-toggle,
+    [data-theme="dark"] .cat-pill-btn,
+    [data-theme="dark"] .dict-search-input,
+    [data-theme="dark"] .course-search,
+    .search-help-example code {
+      background: var(--surface-alt);
+    }
+
+    [data-theme="dark"] .wc-cognates-box,
+    [data-theme="dark"] .badge-lang,
+    [data-theme="dark"] .script-ipa,
+    [data-theme="dark"] .pos-pill,
+    [data-theme="dark"] .search-help-example code {
+      border-color: var(--line);
+      background: var(--surface-alt);
+    }
+
+    [data-theme="dark"] .btn-review-words,
+    [data-theme="dark"] .search-help-btn,
+    [data-theme="dark"] .dictionary-language-option-code,
+    [data-theme="dark"] .action-btn,
+    [data-theme="dark"] .field-input,
+    [data-theme="dark"] .close-icon-btn,
+    [data-theme="dark"] .sheet-menu-item {
+      color: var(--ink);
+      border-color: var(--line);
+      background: var(--surface-alt);
+    }
+
+    [data-theme="dark"] .field-input:focus {
+      background: var(--surface);
+      border-color: #7E42F5;
+    }
+
+    [data-theme="dark"] .dir-switch-btn,
+    [data-theme="dark"] .dir-switch-btn:hover,
+    [data-theme="dark"] .cognate-picker-panel,
+    [data-theme="dark"] .cog-check-item,
+    [data-theme="dark"] .filter-panel,
+    [data-theme="dark"] .fp-group,
+    [data-theme="dark"] .fp-chips {
+      background: var(--surface);
+      border-color: var(--line);
+    }
+
+    [data-theme="dark"] .cog-check-item.checked {
+      background: var(--soft);
+      border-color: #7E42F5;
+    }
+
+    [data-theme="dark"] .fp-pos-chips .cat-pill-btn:not([data-pos-pill="all"]) {
+      background: var(--surface-alt);
+      border-color: var(--line);
+      color: var(--ink-2);
+    }
+
+    [data-theme="dark"] .fp-pos-chips .cat-pill-btn.active:not([data-pos-pill="all"]) {
+      background: var(--soft);
+      border-color: #7E42F5;
+      color: var(--ink);
+      box-shadow: inset 0 0 0 1px #7E42F5;
+    }
+
+    [data-theme="dark"] .cd-create,
+    [data-theme="dark"] .cd-card,
+    [data-theme="dark"] .cd-chip,
+    [data-theme="dark"] .icon-pick {
+      background: var(--surface);
+      border-color: var(--line);
+    }
+
+    [data-theme="dark"] .cd-create-top input,
+    [data-theme="dark"] .create-dict-row,
+    [data-theme="dark"] .create-dict-row input {
+      background: var(--surface-alt);
+      border-color: var(--line);
+      color: var(--ink);
+    }
+
+    [data-theme="dark"] .cd-card {
+      background: var(--surface-alt);
+    }
+
+    [data-theme="dark"] .cd-chip {
+      color: var(--ink-2);
+    }
+
+    [data-theme="dark"] .cd-more:active,
+    [data-theme="dark"] .cd-more:hover {
+      background: var(--soft);
+    }
+
+    [data-theme="dark"] .swatch {
+      border-color: var(--surface);
+      box-shadow: 0 0 0 1.5px var(--line);
+    }
+
+    [data-theme="dark"] .dictionary-add-note,
+    [data-theme="dark"] .sheet-grab,
+    [data-theme="dark"] .reason-chip,
+    .reason-chip.selected {
+      background: var(--surface-alt);
+      border-color: var(--line);
+    }
+
+    [data-theme="dark"] .action-btn.like-btn.liked {
+      background: rgba(225, 29, 72, .14);
+      border-color: rgba(251, 113, 133, .32);
+      color: #fb7185;
+    }
+
+    [data-theme="dark"] .review-settings-btn,
+    [data-theme="dark"] .review-edit-btn,
+    [data-theme="dark"] .review-translation,
+    [data-theme="dark"] .review-translation span,
+    [data-theme="dark"] .review-vote-counts span,
+    [data-theme="dark"] .review-edit-form,
+    [data-theme="dark"] .review-edit-field input,
+    [data-theme="dark"] .review-edit-cancel {
+      background: var(--surface-alt);
+      border-color: var(--line);
+      color: var(--ink);
+    }
+
+    [data-theme="dark"] .review-submission {
+      background: var(--surface);
+      border-color: var(--line);
+      box-shadow: var(--card-shadow);
+    }
+
+    [data-theme="dark"] .review-word span,
+    [data-theme="dark"] .review-vote-note {
+      background: var(--soft);
+      border-color: var(--line);
+      color: var(--ink-2);
+    }
+
+    [data-theme="dark"] .review-author strong {
+      color: var(--ink);
+    }
+
+    [data-theme="dark"] .review-vote-btn.correct {
+      background: rgba(34, 197, 94, .14);
+      border-color: rgba(74, 222, 128, .28);
+      color: #86efac;
+    }
+
+    [data-theme="dark"] .review-vote-btn.incorrect {
+      background: rgba(225, 29, 72, .14);
+      border-color: rgba(251, 113, 133, .28);
+      color: #fda4af;
+    }
+
+    /* Dark overrides must come last: POS variants use light gradients. */
+    [data-theme="dark"] .word-card,
+    [data-theme="dark"] .word-card.pos-noun,
+    [data-theme="dark"] .word-card.pos-verb,
+    [data-theme="dark"] .word-card.pos-pronoun,
+    [data-theme="dark"] .word-card.pos-phrase,
+    [data-theme="dark"] .word-card.pos-adjective,
+    [data-theme="dark"] .word-card.pos-adverb,
+    [data-theme="dark"] .word-card.pos-numeral,
+    [data-theme="dark"] .word-card.pos-conjunction,
+    [data-theme="dark"] .word-card.pos-unclassified {
+      background: var(--surface) !important;
+      border-color: var(--line);
+    }
+
+    [data-theme="dark"] .wc-cognates-box {
+      background: var(--surface-alt) !important;
+      border-color: var(--line);
+    }
+
+    [data-theme="dark"] .word-card .pos-pill,
+    [data-theme="dark"] .script-ipa,
+    [data-theme="dark"] .badge-lang,
+    [data-theme="dark"] .badge-new {
+      background: var(--soft) !important;
+      border-color: var(--line);
+    }
+
+    [data-theme="dark"] .subnav-pills {
+      background: var(--surface-alt) !important;
+      border-color: var(--line);
+    }
+
+    [data-theme="dark"] .subnav-pill.active {
+      background: var(--surface) !important;
+      color: var(--ink) !important;
     }
 
     * { box-sizing: border-box; }
@@ -93,7 +348,8 @@
       color: var(--ink);
     }
 
-    .stats-row {
+    .stats-row,
+    .topbar-right {
       display: flex;
       align-items: center;
       gap: 6px;
@@ -104,7 +360,7 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      height: 30px;
+      height: 32px;
       padding: 0 9px;
       border-radius: 10px;
       font-size: 12px;
@@ -113,8 +369,8 @@
       background: var(--surface);
     }
 
-    .stat-badge.streak { color: #d96b14; background: #fff8f1; border-color: #fce4cc; }
-    .stat-badge.xp { color: #5865F2; background: var(--soft); border-color: #dfd9fa; }
+    .stat-badge.streak { color: #e67e22; background: var(--streak-bg); border-color: var(--streak-line); }
+    .stat-badge.xp { color: #6c78ff; background: var(--soft); border-color: var(--xp-line); }
 
     /* Active Iranian language selector pill */
     .course-pill {
@@ -2054,7 +2310,7 @@
     .cd-create-top input { flex: 1; min-width: 0; border: 1.5px solid var(--line); border-radius: 13px; padding: 0 12px; background: var(--paper); font-size: 16px; min-height: 44px; }
     .cd-create-top .create-dict-btn { min-height: 44px; flex: none; }
     .swatch-row, .icon-row { display: flex; flex-wrap: wrap; gap: 8px; }
-    .swatch { width: 28px; height: 28px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--line); padding: 0; transition: transform .12s; }
+    .swatch { width: 28px; height: 28px; border-radius: 50%; border: 3px solid #fff; background: var(--swatch-color); box-shadow: 0 0 0 1.5px var(--line); padding: 0; transition: transform .12s; }
     .swatch.on { box-shadow: 0 0 0 2.5px var(--ink); transform: scale(1.08); }
     .icon-pick { width: 44px; height: 44px; border-radius: 13px; border: 1.5px solid var(--line); background: var(--paper); font-size: 21px; padding: 0; }
     .icon-pick.on { border-color: #5865F2; background: var(--soft); box-shadow: 0 0 0 2px rgba(88, 101, 242, .25); }
@@ -2102,4 +2358,22 @@
     .pk-tr { font-size: 13px; font-weight: 700; color: var(--ink-2); max-width: 38%; text-align: end; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .pk-footer { display: flex; gap: 8px; }
     .pk-new { min-height: 48px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--dc); background: var(--dbg); color: var(--dc); font-weight: 800; }
+
+    /* Dynamic interface utility classes kept out of JavaScript templates. */
+    .dict-flex-none { flex: none; }
+    .dict-chevon { opacity: .7; }
+    .dict-course-chevron { flex: none; opacity: .7; }
+    .dict-min-width-0 { min-width: 0; }
+    .dict-flex-1-min-0 { flex: 1; min-width: 0; }
+    .dict-muted-small { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .dict-muted-secondary-small { font-size: 12px; font-weight: 700; color: var(--ink-2); }
+    .dict-danger-title { color: #e11d48; }
+    .dict-create-row-flat { box-shadow: none; padding: 4px 0 0; border: 0; }
+    .dict-results-count { color: var(--ink); }
+    .dict-placeholder-badge { font-size: 12px; padding: 5px 12px; border-radius: 99px; }
+    .dict-placeholder-title { font-size: 23px; }
+    .dict-placeholder-subtitle { max-width: 290px; font-size: 13px; }
+    #cd-save-btn { background: var(--dict-save-color); }
+    .dict-done-button { background: var(--dc); flex: 1; }
+    .dict-save-selected { border-color: #7E42F5; background: var(--soft); }
   

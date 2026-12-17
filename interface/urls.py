@@ -20,6 +20,11 @@ urlpatterns = [
     ),
     path('app/dictionary/submissions/', views.dictionary_submissions, name='dictionary_submissions'),
     path(
+        'app/dictionary/entries/<str:course_iso>/',
+        views.dictionary_entries,
+        name='dictionary_entries',
+    ),
+    path(
         'app/dictionary/submissions/author-visibility/',
         views.dictionary_author_visibility,
         name='dictionary_author_visibility',

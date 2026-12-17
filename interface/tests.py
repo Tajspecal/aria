@@ -1,18 +1,37 @@
 import json
+from datetime import timedelta
 
 from django.contrib.auth.models import User
+from django.utils import timezone
 from django.test import RequestFactory, TestCase
 from django.template.loader import render_to_string
 from django.urls import reverse
+from django.core.cache import cache
 
 from dictionary.models import Concept, DictionaryEntry, Language
 from interface.app_context import build_app_context
 from interface.models import DictionarySubmission, DictionarySubmissionVote
-from interface.translations import AUTH_TEXT, DICTIONARY_TEXT
+from interface.translations import (
+    AUTH_TEXT,
+    DICTIONARY_LANGUAGES,
+    DICTIONARY_TEXT,
+)
 from users.models import Profile
 
 
 class InterfaceTranslationTests(TestCase):
+    def test_dictionary_language_catalog_contains_all_62_languages(self):
+        self.assertEqual(len(DICTIONARY_LANGUAGES['languages']), 62)
+        self.assertIn(
+            'ydg',
+            {language['iso'] for language in DICTIONARY_LANGUAGES['languages']},
+        )
+        yidgha = next(
+            language for language in DICTIONARY_LANGUAGES['languages']
+            if language['iso'] == 'ydg'
+        )
+        self.assertEqual(yidgha['name']['ru'], 'Йидга')
+
     def test_auth_page_embeds_shared_translations(self):
         response = self.client.get(reverse('welcome'))
 
@@ -29,11 +48,23 @@ class InterfaceTranslationTests(TestCase):
         profile_response = self.client.get(reverse('app'), {'tab': 'profile'})
 
         self.assertContains(dictionary_response, 'id="dictionary-translations-data"')
+        self.assertContains(dictionary_response, 'id="dictionary-languages-data"')
         self.assertEqual(
             dictionary_response.context['dictionary_translations'],
             DICTIONARY_TEXT,
         )
         self.assertNotContains(profile_response, 'dictionary-translations-data')
+
+    def test_dictionary_cognate_language_names_have_localized_values(self):
+        english = DICTIONARY_LANGUAGES['cognate_names']['en']
+        russian = DICTIONARY_LANGUAGES['cognate_names']['ru']
+
+        self.assertEqual(english['name']['ru'], 'Английский')
+        self.assertEqual(english['name']['en'], 'English')
+        self.assertEqual(russian['name']['ru'], 'Русский')
+        self.assertEqual(russian['name']['en'], 'Russian')
+        self.assertNotIn('?', english['name']['ru'])
+        self.assertNotIn('?', russian['name']['ru'])
 
 
 class AppContextPerformanceTests(TestCase):
@@ -52,6 +83,7 @@ class AppContextPerformanceTests(TestCase):
 
 class DictionaryTabTests(TestCase):
     def setUp(self):
+        cache.clear()
         user = User.objects.create_user(username='dictionary_tab_user', password='simple')
         self.client.force_login(user)
 
@@ -108,26 +140,63 @@ class DictionaryTabTests(TestCase):
 
         response = self.client.get(reverse('app'), {'tab': 'dictionary'})
 
-        words = response.context['dictionary_entries']
-        self.assertEqual(
-            {word['course'] for word in words},
-            {'sgh', 'tgk'},
+        shughni_response = self.client.get(
+            reverse('dictionary_entries', kwargs={'course_iso': 'sgh'}),
         )
-        shughni_word = next(word for word in words if word['course'] == 'sgh')
-        tajik_word = next(word for word in words if word['course'] == 'tgk')
-        self.assertEqual(shughni_word['id'], 'db-sgh-1')
-        self.assertEqual(shughni_word['latin'], 'x̌ac')
-        self.assertEqual(shughni_word['cyrillic'], 'хац')
-        self.assertEqual(shughni_word['ipa'], '[χaʦ]')
-        self.assertEqual(shughni_word['trMap']['ru'], 'вода')
-        self.assertEqual(shughni_word['trMap']['tg'], 'об')
-        self.assertEqual(shughni_word['trMap']['en'], 'water')
+        self.assertEqual(shughni_response.status_code, 200)
+        shughni_payload = shughni_response.json()
+        shughni_words = shughni_payload['entries']
+        self.assertLessEqual(len(shughni_words), 50)
+        self.assertEqual(shughni_payload['limit'], 50)
+        self.assertEqual(shughni_payload['offset'], 0)
+        self.assertEqual(
+            shughni_payload['total'],
+            DictionaryEntry.objects.filter(language__code='sgh').count(),
+        )
+        shughni_word = next(
+            word for word in shughni_words
+            if word['course'] == 'sgh' and word['id'] == 'db-sgh-1'
+        )
+
+        tajik_response = self.client.get(
+            reverse('dictionary_entries', kwargs={'course_iso': 'tgk'}),
+        )
+        self.assertEqual(tajik_response.status_code, 200)
+        tajik_words = tajik_response.json()['entries']
+        tajik_word = next(word for word in tajik_words if word['course'] == 'tgk')
         self.assertEqual(tajik_word['latin'], 'об')
         self.assertEqual(tajik_word['trMap']['ru'], 'вода')
         self.assertNotIn('tg', tajik_word['trMap'])
-        self.assertContains(response, 'id="dictionary-entries-data"')
-        self.assertContains(response, 'db-sgh-1')
-        self.assertContains(response, tajik_word['id'])
+
+    def test_dictionary_entries_are_ordered_newest_first(self):
+        language = Language.objects.create(
+            code='sgh',
+            name_ru='Шугнанский',
+            name_en='Shughni',
+        )
+        older = DictionaryEntry.objects.create(
+            language=language,
+            word_native='older',
+        )
+        newer = DictionaryEntry.objects.create(
+            language=language,
+            word_native='newer',
+        )
+        now = timezone.now()
+        DictionaryEntry.objects.filter(pk=older.pk).update(
+            created_at=now - timedelta(days=1),
+        )
+        DictionaryEntry.objects.filter(pk=newer.pk).update(created_at=now)
+
+        response = self.client.get(
+            reverse('dictionary_entries', kwargs={'course_iso': 'sgh'}),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [entry['latin'] for entry in response.json()['entries']],
+            ['newer', 'older'],
+        )
 
     def test_dictionary_review_has_a_separate_screen_path(self):
         review_response = self.client.get(reverse('dictionary_review'))

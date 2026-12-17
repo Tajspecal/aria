@@ -1,6 +1,6 @@
 {% load static %}
 <!doctype html>
-<html lang="ru" dir="ltr" data-country-flags-url="{% static 'interface/img/country-flags.svg' %}" data-interface-translations-url="{% static 'interface/data/interface-translations.json' %}?v=2" data-dictionary-submissions-url="{% url 'dictionary_submissions' %}" data-dictionary-author-visibility-url="{% url 'dictionary_author_visibility' %}" data-dictionary-review-url="{% url 'dictionary_review' %}" data-dictionary-home-url="{% url 'app' %}?tab=dictionary" data-dictionary-pending-count="0">
+<html lang="ru" dir="ltr" data-country-flags-url="{% static 'interface/img/country-flags.svg' %}" data-interface-translations-url="{% static 'interface/data/interface-translations.json' %}?v=2" data-dictionary-languages-url="{% static 'interface/data/dictionary-languages.json' %}?v=3" data-dictionary-submissions-url="{% url 'dictionary_submissions' %}" data-dictionary-entries-url="{% url 'dictionary_entries' course_iso='COURSE' %}" data-dictionary-author-visibility-url="{% url 'dictionary_author_visibility' %}" data-dictionary-review-url="{% url 'dictionary_review' %}" data-dictionary-home-url="{% url 'app' %}?tab=dictionary" data-dictionary-pending-count="0">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'interface/css/dictionary.css' %}?v=37">
+  <link rel="stylesheet" href="{% static 'interface/css/dictionary.css' %}?v=51">
 </head>
 <body>
   <form id="dictionary-csrf-form" hidden>{% csrf_token %}</form>
@@ -32,7 +32,7 @@
         <button type="button" class="course-pill" id="course-toggle" aria-expanded="false">
           <span class="course-iso" id="active-course-iso">sgh</span>
           <span class="course-label" id="active-course-name">Шугнанский</span>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex:none;opacity:.7">
+          <svg class="dict-course-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M6 9l6 6 6-6"/>
           </svg>
         </button>
@@ -48,7 +48,7 @@
       <div class="topbar-subnav" id="topbar-subnav"></div>
 
       <div class="course-drawer" id="course-drawer" hidden>
-        <input type="text" class="course-search" id="course-search" placeholder="Поиск из 62 языков (sgh, yai, tgk, fas...)">
+        <input type="text" class="course-search" id="course-search" data-i-placeholder="search_62_ph" placeholder="Поиск из 62 языков (sgh, yai, tgk, fas...)">
         <div class="course-list" id="course-list"></div>
       </div>
     </header>
@@ -99,7 +99,7 @@
   </div>
 
   <script type="module">
-    import { initializeDictionaryPage } from "{% static 'interface/js/dictionary.js' %}?v=38";
+    import { initializeDictionaryPage } from "{% static 'interface/js/dictionary.js' %}?v=50";
     await initializeDictionaryPage();
   </script>
 </body>

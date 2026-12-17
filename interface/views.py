@@ -62,7 +62,7 @@ def register_view(request):
     if request.method == 'POST' and form.is_valid():
         user = form.save()
         login(request, user, backend='django.contrib.auth.backends.ModelBackend')
-        return redirect('learn')
+        return _redirect_to_app(tab='lessons')
 
     return render(
         request,
@@ -183,11 +183,17 @@ def app_view(request, dictionary_screen=None):
         settings_view = request.POST.get('return_view') == 'settings'
 
         if action == 'edit_profile':
-            profile_form = ProfileEditForm(request.POST, instance=profile)
-            if profile_form.is_valid():
-                profile_form.save()
-                messages.success(request, ui['saved_msg'])
-                return redirect('app')
+            with transaction.atomic():
+                profile = Profile.objects.select_for_update().get(pk=profile.pk)
+                profile_form = ProfileEditForm(
+                    request.POST,
+                    instance=profile,
+                    ui_language=profile.ui_language,
+                )
+                if profile_form.is_valid():
+                    profile_form.save()
+                    messages.success(request, ui['saved_msg'])
+                    return redirect('app')
         elif action == 'toggle_preference':
             preference_fields = {
                 'public_profile',
@@ -231,7 +237,10 @@ def app_view(request, dictionary_screen=None):
             return HttpResponseBadRequest('Неизвестное действие.')
 
     else:
-        profile_form = ProfileEditForm(instance=profile)
+        profile_form = ProfileEditForm(
+            instance=profile,
+            ui_language=profile.ui_language,
+        )
 
     context = build_app_context(request, profile, profile_form)
     ui = context['ui']
@@ -243,13 +252,40 @@ def app_view(request, dictionary_screen=None):
     )
     context.update(chat_context)
     if context['active_tab'] == 'dictionary':
-        context['dictionary_entries'] = get_dictionary_entries()
         context['dictionary_translations'] = DICTIONARY_TEXT
         context['dictionary_pending_count'] = DictionarySubmission.objects.filter(
             status=DictionarySubmission.Status.PENDING,
         ).count()
         context['dictionary_screen'] = dictionary_screen or ''
     return render(request, 'interface/app.html', context)
+
+
+@login_required
+@require_http_methods(['GET'])
+def dictionary_entries(request, course_iso):
+    normalized = normalize_language_code(course_iso)
+    if normalized not in {'sgh', 'tj', 'pes', 'yai'}:
+        return JsonResponse({'error': 'Неизвестный язык словаря.'}, status=400)
+    try:
+        limit = min(max(int(request.GET.get('limit', '50')), 1), 200)
+        offset = max(int(request.GET.get('offset', '0')), 0)
+    except (TypeError, ValueError):
+        return JsonResponse({'error': 'Некорректный диапазон слов.'}, status=400)
+    entries = get_dictionary_entries(normalized, limit=limit, offset=offset)
+    total = DictionaryEntry.objects.filter(
+        language__code=(
+            'tj' if normalized == 'tj' else
+            'fas' if normalized == 'pes' else
+            normalized
+        ),
+    ).count()
+    return JsonResponse({
+        'entries': entries,
+        'total': total,
+        'offset': offset,
+        'limit': limit,
+        'has_more': offset + len(entries) < total,
+    })
 
 
 @login_required

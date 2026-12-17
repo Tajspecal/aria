@@ -48,6 +48,7 @@ class Profile(models.Model):
         choices=LANGUAGE_CHOICES,
         default='ru',
     )
+    last_username_change_at = models.DateTimeField(null=True, blank=True)
     last_seen_at = models.DateTimeField(null=True, blank=True, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
 

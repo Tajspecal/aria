@@ -1,3 +1,7 @@
+export function initializeChatPage() {
+const controller = new AbortController();
+let socketCleanup = () => {};
+const expiryTimers = [];
 const chatFabToggle = document.getElementById('chat-fab-toggle-btn');
 const newMessagePanel = document.getElementById('chat-new-message-panel');
 const chatToast = document.getElementById('toast');
@@ -22,7 +26,7 @@ document.querySelectorAll('.note-slot[data-note-expires-at]').forEach(noteSlot =
     document.querySelector('[data-delete-chat-note]')?.remove();
   };
   const expiryDelay = Date.parse(noteSlot.dataset.noteExpiresAt) - Date.now();
-  window.setTimeout(expireNote, Math.max(0, expiryDelay));
+  expiryTimers.push(window.setTimeout(expireNote, Math.max(0, expiryDelay)));
 });
 
 function showChatNotice(message) {
@@ -272,12 +276,20 @@ function connectConversationSocket(container) {
     shouldReconnect = false;
     clearTimeout(reconnectTimer);
     if (socket) socket.close();
-  }, { once: true });
+  }, { once: true, signal: controller.signal });
+  socketCleanup = () => {
+    shouldReconnect = false;
+    clearTimeout(reconnectTimer);
+    if (socket) socket.close();
+  };
 }
 
 const messageContainer = document.getElementById('chat-messages');
 if (messageContainer) {
-  fetch(messageContainer.dataset.messagesUrl, { credentials: 'same-origin' })
+  fetch(messageContainer.dataset.messagesUrl, {
+    credentials: 'same-origin',
+    signal: controller.signal,
+  })
     .then(response => {
       if (!response.ok) throw new Error(`Unable to load messages (${response.status}).`);
       return response.json();
@@ -481,19 +493,12 @@ document.addEventListener('input', event => {
         results.append(row);
       });
 
-      document.addEventListener('change', event => {
-        if (!event.target.matches('[data-chat-delete-id]')) return;
-        const deleteButton = document.getElementById('chat-delete-selected');
-        if (!deleteButton) return;
-        deleteButton.disabled =
-          document.querySelectorAll('[data-chat-delete-id]:checked').length === 0;
-      });
       results.hidden = data.results.length === 0;
     } catch (error) {
       showChatNotice(error.message);
     }
   }, 250);
-});
+}, { signal: controller.signal });
 
 document.addEventListener('click', async event => {
   const profileLink = event.target.closest('[data-chat-profile-url]');
@@ -866,7 +871,7 @@ document.addEventListener('click', async event => {
   if (globalSearchResults && !event.target.closest('.search-box-wrap')) {
     globalSearchResults.hidden = true;
   }
-});
+}, { signal: controller.signal });
 
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && newMessagePanel && !newMessagePanel.hidden) {
@@ -887,7 +892,7 @@ document.addEventListener('keydown', event => {
     document.querySelector('.chat-profile-menu-toggle')
       ?.setAttribute('aria-expanded', 'false');
   }
-});
+}, { signal: controller.signal });
 
 document.addEventListener('submit', async event => {
   const reportForm = event.target.closest('[data-profile-report-form]');
@@ -910,4 +915,21 @@ document.addEventListener('submit', async event => {
   } finally {
     submitButton.disabled = false;
   }
-});
+}, { signal: controller.signal });
+
+document.addEventListener('change', event => {
+  if (!event.target.matches('[data-chat-delete-id]')) return;
+  const deleteButton = document.getElementById('chat-delete-selected');
+  if (!deleteButton) return;
+  deleteButton.disabled =
+    document.querySelectorAll('[data-chat-delete-id]:checked').length === 0;
+}, { signal: controller.signal });
+
+return () => {
+  controller.abort();
+  socketCleanup();
+  expiryTimers.forEach(timer => clearTimeout(timer));
+  clearTimeout(chatToastTimer);
+  clearTimeout(userSearchTimer);
+};
+}

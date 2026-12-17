@@ -1,7 +1,10 @@
-const toast = document.getElementById('toast');
+export function initializeProfilePage() {
+const controller = new AbortController();
 let toastTimer;
 
 function showToast(message) {
+  const toast = document.getElementById('toast');
+  if (!toast) return;
   toast.textContent = message;
   toast.hidden = false;
   clearTimeout(toastTimer);
@@ -190,7 +193,7 @@ function attachCourseGlobeSearch() {
       const results = document.getElementById('course-globe-results');
       if (results) results.hidden = true;
     }
-  });
+  }, { signal: controller.signal });
 }
 
 function renderCourseGlobeResults(query = '') {
@@ -523,7 +526,7 @@ document.addEventListener('click', async event => {
   if (courseDrawer && !courseDrawer.hidden && !event.target.closest('#course-drawer')) {
     setCourseDrawerOpen(false);
   }
-});
+}, { signal: controller.signal });
 
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
@@ -535,7 +538,7 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Enter' && event.target.id === 'course-language-search') {
     event.preventDefault();
   }
-});
+}, { signal: controller.signal });
 
 function renderCourseLanguageOptions(query) {
   const normalized = query.trim().toLocaleLowerCase();
@@ -555,7 +558,7 @@ document.addEventListener('input', event => {
   if (event.target.id === 'course-language-search') {
     renderCourseLanguageOptions(event.target.value);
   }
-});
+}, { signal: controller.signal });
 
 document.addEventListener('change', event => {
   if (event.target.matches('input[name="theme_idx"]')) {
@@ -563,7 +566,7 @@ document.addEventListener('change', event => {
       swatch.classList.toggle('active', swatch.contains(event.target));
     });
   }
-});
+}, { signal: controller.signal });
 
 document.addEventListener('submit', async event => {
   const form = event.target;
@@ -597,4 +600,11 @@ document.addEventListener('submit', async event => {
     errorBox.textContent = error.message;
     errorBox.hidden = false;
   }
-});
+}, { signal: controller.signal });
+
+return () => {
+  controller.abort();
+  clearTimeout(toastTimer);
+  clearTimeout(courseDrawerCloseTimer);
+};
+}

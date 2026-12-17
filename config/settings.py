@@ -29,7 +29,7 @@ SECRET_KEY = 'django-insecure-8y=sj7i$99mk4n6904*sot5dum+a5vrwsbjtrurm0j+h9^)c34
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['aria.pythonanywhere.com', '127.0.0.1', 'localhost']
 
 
 # Application definition
@@ -154,3 +154,4 @@ SOCIALACCOUNT_LOGIN_ON_GET = True
 SOCIALACCOUNT_AUTO_SIGNUP = True
 SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
 
+STATIC_ROOT = BASE_DIR / 'staticfiles'

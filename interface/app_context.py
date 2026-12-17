@@ -192,70 +192,73 @@ def _build_profile_context(request, profile, context):
     learning_languages = context['learning_languages']
     achievements = context['achievements']
     profile_initial = (profile.display_name or request.user.username)[:1].upper()
-    profile_country = next(
-        (
-            country for country in localized_countries
-            if country['code'] == profile.country_code
-        ),
-        next(country for country in localized_countries if country['code'] == 'NONE'),
-    )
     profile_theme = PROFILE_THEMES[
         profile.theme_idx if 0 <= profile.theme_idx < len(PROFILE_THEMES) else 0
     ]
-    followers = (
-        ProfileFollow.objects.filter(followed=request.user)
-        .select_related('follower', 'follower__profile')
-        .order_by('-created_at')
-    )
-    following = (
-        ProfileFollow.objects.filter(follower=request.user)
-        .select_related('followed', 'followed__profile')
-        .order_by('-created_at')
-    )
-    currently_following_ids = set(
-        following.values_list('followed_id', flat=True),
-    )
+    active_tab = context['active_tab']
+    profile_country = None
     followers_list = []
-    for relation in followers:
-        person = _social_profile_row(relation.follower, currently_following_ids)
-        if person is not None:
-            followers_list.append(person)
     following_list = []
-    for relation in following:
-        person = _social_profile_row(relation.followed, currently_following_ids)
-        if person is not None:
-            following_list.append(person)
-    subscribed_channel_ids = set(
-        ChannelSubscription.objects.filter(user=request.user).values_list(
-            'channel_id',
-            flat=True,
-        )
-    )
-    for channel in get_channel_data():
-        if channel['id'] not in subscribed_channel_ids:
-            continue
-        following_list.append({
-            'user_id': channel['id'],
-            'name': channel['name'],
-            'username': channel['handle'],
-            'initial': channel['initial'],
-            'gradient': channel['gradient'],
-            'avatar_style': channel['gradient'],
-            'country_code': channel['country_code'],
-            'country_flag': channel['country_flag'],
-            'language': channel['language'],
-            'show_language_tag': channel['show_language_tag'],
-            'subtitle': (
-                f'{ui["channel_profile_kind"]} · '
-                f'{channel["status"].get(profile.ui_language, channel["status"]["ru"])}'
+    if active_tab == 'profile':
+        profile_country = next(
+            (
+                country for country in localized_countries
+                if country['code'] == profile.country_code
             ),
-            'channel_id': channel['id'],
-            'profile_url': f'{reverse("app")}?{urlencode({"tab": "chats", "folder": "channels", "chat": channel["id"]})}',
-        })
+            next(country for country in localized_countries if country['code'] == 'NONE'),
+        )
+        followers = (
+            ProfileFollow.objects.filter(followed=request.user)
+            .select_related('follower', 'follower__profile')
+            .order_by('-created_at')
+        )
+        following = (
+            ProfileFollow.objects.filter(follower=request.user)
+            .select_related('followed', 'followed__profile')
+            .order_by('-created_at')
+        )
+        currently_following_ids = set(
+            following.values_list('followed_id', flat=True),
+        )
+        for relation in followers:
+            person = _social_profile_row(relation.follower, currently_following_ids)
+            if person is not None:
+                followers_list.append(person)
+        for relation in following:
+            person = _social_profile_row(relation.followed, currently_following_ids)
+            if person is not None:
+                following_list.append(person)
+        subscribed_channel_ids = set(
+            ChannelSubscription.objects.filter(user=request.user).values_list(
+                'channel_id',
+                flat=True,
+            )
+        )
+        for channel in get_channel_data():
+            if channel['id'] not in subscribed_channel_ids:
+                continue
+            following_list.append({
+                'user_id': channel['id'],
+                'name': channel['name'],
+                'username': channel['handle'],
+                'initial': channel['initial'],
+                'gradient': channel['gradient'],
+                'avatar_style': channel['gradient'],
+                'country_code': channel['country_code'],
+                'country_flag': channel['country_flag'],
+                'language': channel['language'],
+                'show_language_tag': channel['show_language_tag'],
+                'subtitle': (
+                    f'{ui["channel_profile_kind"]} · '
+                    f'{channel["status"].get(profile.ui_language, channel["status"]["ru"])}'
+                ),
+                'channel_id': channel['id'],
+                'profile_url': f'{reverse("app")}?{urlencode({"tab": "chats", "folder": "channels", "chat": channel["id"]})}',
+            })
 
     viewed_profile = None
     requested_profile_id = request.GET.get('profile')
-    if context['active_tab'] == 'chats' and requested_profile_id:
+    if active_tab == 'chats' and requested_profile_id:
         try:
             requested_profile_id = int(requested_profile_id)
         except ValueError as exc:
@@ -318,6 +321,12 @@ def _build_profile_context(request, profile, context):
             ProfileFollow.objects.filter(follower=public_profile.user)
             .select_related('followed', 'followed__profile')
             .order_by('-created_at')
+        )
+        currently_following_ids = set(
+            ProfileFollow.objects.filter(follower=request.user).values_list(
+                'followed_id',
+                flat=True,
+            ),
         )
         public_followers_list = []
         for relation in public_followers:

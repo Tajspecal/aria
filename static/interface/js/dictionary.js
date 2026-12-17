@@ -1461,11 +1461,13 @@
                 '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5h18l-7 8v6l-4-2v-4L3 5z"/></svg>' +
                 '<span>' + escapeHtml(t('btn_filters')) + '</span>' +
                 (filterCount > 0 ? '<span class="cog-count-dot">' + filterCount + '</span>' : '') +
+                '<svg class="picker-toggle-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
               '</button>'
             ) : '') +
             '<button type="button" class="btn-cognates-toggle ' + (activeCogCount > 0 ? 'active' : '') + '" id="toggle-cog-panel" aria-expanded="' + state.cogPanelOpen + '">' +
               '<span>' + escapeHtml(t('btn_cognates')) + '</span>' +
               '<span class="cog-count-dot">' + activeCogCount + '</span>' +
+              '<svg class="picker-toggle-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
             '</button>' +
           '</div>' +
 

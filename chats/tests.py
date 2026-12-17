@@ -32,6 +32,7 @@ from .models import (
     MessageRequest,
 )
 from .routing import websocket_urlpatterns
+from .selectors import get_unread_counts
 
 
 class ChatApiTests(TestCase):
@@ -248,11 +249,30 @@ class ChatApiTests(TestCase):
             text='Unread channel post',
         )
 
+        second_channel = Channel.objects.create(
+            name='Second channel',
+            handle='second-channel',
+            language='sgh',
+        )
+        ChannelSubscription.objects.create(
+            user=self.sender,
+            channel_id=second_channel.pk,
+        )
+        ChannelPost.objects.create(
+            channel=second_channel,
+            sender='Admin',
+            text='Another unread channel post',
+        )
+
+        with self.assertNumQueries(6):
+            counts = get_unread_counts(self.sender)
+        self.assertEqual(counts['channels'], 2)
+
         url = reverse('chats:unread-counts')
         counts = self.client.get(url).json()
         self.assertEqual(counts['primary'], 1)
-        self.assertEqual(counts['channels'], 1)
-        self.assertEqual(counts['total'], 2)
+        self.assertEqual(counts['channels'], 2)
+        self.assertEqual(counts['total'], 3)
 
         self.client.get(
             reverse('app'),
@@ -263,8 +283,8 @@ class ChatApiTests(TestCase):
         )
         counts = self.client.get(url).json()
         self.assertEqual(counts['primary'], 0)
-        self.assertEqual(counts['channels'], 0)
-        self.assertEqual(counts['total'], 0)
+        self.assertEqual(counts['channels'], 1)
+        self.assertEqual(counts['total'], 1)
 
     def test_opening_incoming_request_clears_its_unread_badge(self):
         message_request = MessageRequest.objects.create(

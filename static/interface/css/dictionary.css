@@ -853,6 +853,15 @@
       border-radius: 99px;
     }
 
+    .picker-toggle-chevron {
+      flex: none;
+      transition: transform .15s ease;
+    }
+
+    .btn-cognates-toggle[aria-expanded="true"] .picker-toggle-chevron {
+      transform: rotate(180deg);
+    }
+
     /* Cognates language picker panel */
     .cognate-picker-panel {
       background: var(--surface);

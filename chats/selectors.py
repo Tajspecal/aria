@@ -89,22 +89,30 @@ def get_unread_counts(user):
         requests = requests.exclude(sender_id__in=excluded_request_user_ids)
     request_count = requests.count()
 
-    channels = 0
-    subscriptions = ChannelSubscription.objects.filter(
-        user=user,
-        channel_id__in=Channel.objects.filter(is_active=True)
-        .exclude(administrator=user)
-        .values('pk'),
-    ).values('channel_id', 'last_read_at')
+    subscriptions = list(
+        ChannelSubscription.objects.filter(
+            user=user,
+            channel_id__in=Channel.objects.filter(is_active=True)
+            .exclude(administrator=user)
+            .values('pk'),
+        ).values('channel_id', 'last_read_at')
+    )
+    unread_posts = Q()
     for subscription in subscriptions:
-        posts = ChannelPost.objects.filter(
-            channel_id=subscription['channel_id'],
+        channel_posts = Q(channel_id=subscription['channel_id'])
+        if subscription['last_read_at'] is not None:
+            channel_posts &= Q(
+                published_at__gt=subscription['last_read_at'],
+            )
+        unread_posts |= channel_posts
+    channels = (
+        ChannelPost.objects.filter(
+            unread_posts,
             is_published=True,
-        )
-        last_read_at = subscription['last_read_at']
-        if last_read_at is not None:
-            posts = posts.filter(published_at__gt=last_read_at)
-        channels += posts.count()
+        ).count()
+        if subscriptions
+        else 0
+    )
 
     return {
         'primary': primary,

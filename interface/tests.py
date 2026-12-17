@@ -1,13 +1,28 @@
 import json
 
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.test import RequestFactory, TestCase
 from django.template.loader import render_to_string
 from django.urls import reverse
 
 from dictionary.models import Concept, DictionaryEntry, Language
+from interface.app_context import build_app_context
 from interface.models import DictionarySubmission, DictionarySubmissionVote
 from users.models import Profile
+
+
+class AppContextPerformanceTests(TestCase):
+    def test_non_profile_tabs_skip_profile_social_queries(self):
+        user = User.objects.create_user(username='app_context_user')
+        profile = user.profile
+        request = RequestFactory().get('/app/?tab=lessons')
+        request.user = user
+
+        with self.assertNumQueries(0):
+            context = build_app_context(request, profile, None)
+
+        self.assertEqual(context['followers_list'], [])
+        self.assertEqual(context['following_list'], [])
 
 
 class DictionaryTabTests(TestCase):

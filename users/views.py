@@ -1,23 +1,114 @@
 import json
 
+from django.contrib.auth import authenticate, login, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth.models import User
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.http import HttpResponse, JsonResponse
+from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from chats.models import MessageRequest
-from interface.translations import get_ui_text
+from interface.language_catalog import normalize_language_code
+from interface.profile_data import ACTIVE_LANGUAGES, COUNTRIES
+from interface.translations import AUTH_TEXT, get_ui_text
+from users.forms import ProfileUpdateForm, RegistrationForm
 from users.models import (
     Profile,
     ProfileBlock,
     ProfileFollow,
     ProfileReport,
 )
-from users.forms import ProfileUpdateForm
 from users.presence import PRESENCE_WINDOW, is_online
+
+
+def _auth_context(screen, **extra):
+    return {
+        'screen': screen,
+        'auth_translations': AUTH_TEXT,
+        **extra,
+    }
+
+
+def _redirect_to_app(tab='profile'):
+    target = reverse('app')
+    return redirect(f'{target}?tab={tab}' if tab != 'profile' else target)
+
+
+def welcome(request):
+    if request.user.is_authenticated:
+        return redirect('app')
+    return render(request, 'interface/auth.html', _auth_context('welcome'))
+
+
+def register_view(request):
+    if request.user.is_authenticated:
+        return redirect('app')
+
+    form = RegistrationForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        user = form.save()
+        login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+        return _redirect_to_app(tab='lessons')
+
+    return render(
+        request,
+        'interface/auth.html',
+        _auth_context('register', form=form),
+    )
+
+
+def login_view(request):
+    if request.user.is_authenticated:
+        return redirect('app')
+
+    if request.method == 'GET':
+        return render(
+            request,
+            'interface/auth.html',
+            _auth_context('welcome'),
+        )
+
+    error = None
+    if request.method == 'POST':
+        login_id = request.POST.get('login_id', '').strip()
+        password = request.POST.get('password', '')
+        username = login_id
+        if '@' in login_id:
+            username = User.objects.filter(email__iexact=login_id).values_list(
+                'username', flat=True
+            ).first()
+
+        user = authenticate(request, username=username, password=password)
+        if user is not None:
+            login(request, user)
+            next_url = request.POST.get('next') or request.GET.get('next')
+            if next_url and url_has_allowed_host_and_scheme(
+                next_url,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                return redirect(next_url)
+            return redirect('app')
+        error = 'Логин/Email или пароль указаны неверно.'
+
+    return render(
+        request,
+        'interface/auth.html',
+        _auth_context('login', error=error),
+    )
+
+
+def forgot_view(request):
+    return render(
+        request,
+        'interface/auth.html',
+        _auth_context('forgot', sent=request.method == 'POST'),
+    )
 
 
 @login_required

@@ -41,6 +41,12 @@ class AuthenticationTests(TestCase):
         self.assertNotContains(response, 'TikTok')
         self.assertNotContains(response, 'Facebook')
 
+    def test_login_url_opens_welcome_screen_first(self):
+        response = self.client.get(f"{reverse('login')}?next={reverse('app')}")
+
+        self.assertContains(response, 'data-screen="welcome"')
+        self.assertNotContains(response, 'data-screen="login" active')
+
     def test_internal_app_requires_authentication(self):
         response = self.client.get(reverse('app'))
         self.assertRedirects(response, f"{reverse('login')}?next={reverse('app')}")

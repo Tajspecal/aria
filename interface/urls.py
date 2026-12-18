@@ -10,10 +10,10 @@ from . import views
 
 
 urlpatterns = [
-    path('', views.welcome, name='welcome'),
-    path('login/', views.login_view, name='login'),
-    path('register/', views.register_view, name='register'),
-    path('forgot/', views.forgot_view, name='forgot'),
+    path('', users_views.welcome, name='welcome'),
+    path('login/', users_views.login_view, name='login'),
+    path('register/', users_views.register_view, name='register'),
+    path('forgot/', users_views.forgot_view, name='forgot'),
     path('logout/', LogoutView.as_view(), name='logout'),
     path('learn/', lessons_views.learn_view, name='learn'),
     path('app/', views.app_view, name='app'),

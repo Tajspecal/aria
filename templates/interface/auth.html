@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'interface/css/auth.css' %}?v=11">
+  <link rel="stylesheet" href="{% static 'interface/css/auth.css' %}?v=12">
   <link rel="stylesheet" href="{% static 'interface/globe/globe.css' %}?v=18">
   <link rel="stylesheet" href="{% static 'interface/css/auth-globe.css' %}?v=18">
 </head>
@@ -196,13 +196,21 @@
 
   <!-- 6. LOADING & HANDOFF TO EXTERNAL APP (Step 3) -->
   <section class="screen loading" data-screen="loading">
-    <img class="aria-logo-img" src="{% static 'interface/img/aria-logo.svg' %}" alt="Aria">
-    <h2 id="load-title"></h2>
-    <p class="msg" id="load-msg" aria-live="polite"></p>
-    <div class="loadbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-      <i id="load-fill"></i>
+    <div class="loading-orbit" aria-hidden="true">
+      <span class="loading-orbit-ring"></span>
+      <span class="loading-orbit-dot"></span>
+      <img class="aria-logo-img" src="{% static 'interface/img/aria-logo.svg' %}" alt="">
     </div>
-    <span class="loadpct" id="load-pct">0%</span>
+    <div class="loading-copy">
+      <h2 id="load-title"></h2>
+      <p class="msg" id="load-msg" aria-live="polite"></p>
+    </div>
+    <div class="loading-progress">
+      <div class="loadbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <i id="load-fill"></i>
+      </div>
+      <span class="loadpct" id="load-pct">0%</span>
+    </div>
 
     <!-- Финальная карточка передачи в отдельное приложение -->
     <div class="handoff-card" id="handoff-card" hidden>
@@ -217,6 +225,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 {{ auth_translations|json_script:"auth-translations-data" }}
-<script src="{% static 'interface/js/auth.js' %}?v=19"></script>
+<script src="{% static 'interface/js/auth.js' %}?v=20"></script>
 </body>
 </html>

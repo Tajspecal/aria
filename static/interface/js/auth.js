@@ -620,7 +620,15 @@
       fill.style.width = p + '%';
       pct.textContent = p + '%';
       bar.setAttribute('aria-valuenow', p);
-      $('#load-msg').textContent = msgs[Math.min(msgs.length - 1, Math.floor(p / (100 / msgs.length)))];
+      const nextMessage = msgs[Math.min(msgs.length - 1, Math.floor(p / (100 / msgs.length)))];
+      const messageElement = $('#load-msg');
+      if (messageElement.textContent !== nextMessage) {
+        messageElement.style.opacity = '0';
+        window.setTimeout(() => {
+          messageElement.textContent = nextMessage;
+          messageElement.style.opacity = '1';
+        }, 100);
+      }
 
       if (p >= 100) {
         clearInterval(loadTimer);

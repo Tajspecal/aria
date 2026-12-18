@@ -60,6 +60,14 @@ function replaceAttributes(element, source) {
   });
 }
 
+function waitForStylesheet(link) {
+  if (link.sheet) return Promise.resolve();
+  return new Promise(resolve => {
+    link.addEventListener('load', resolve, { once: true });
+    link.addEventListener('error', resolve, { once: true });
+  });
+}
+
 function ensureStylesheets(documentNode) {
   const links = [...documentNode.querySelectorAll('head link[rel~="stylesheet"][href]')];
 
@@ -72,14 +80,11 @@ function ensureStylesheets(documentNode) {
     const href = new URL(link.getAttribute('href'), window.location.origin).href;
     const existing = [...document.head.querySelectorAll('link[rel~="stylesheet"][href]')]
       .find(item => new URL(item.getAttribute('href'), window.location.origin).href === href);
-    if (existing) return Promise.resolve();
+    if (existing) return waitForStylesheet(existing);
 
-    return new Promise(resolve => {
-      const loadedLink = link.cloneNode();
-      loadedLink.onload = resolve;
-      loadedLink.onerror = resolve;
-      document.head.appendChild(loadedLink);
-    });
+    const loadedLink = link.cloneNode();
+    document.head.appendChild(loadedLink);
+    return waitForStylesheet(loadedLink);
   }));
 }
 
@@ -129,13 +134,21 @@ async function navigate(url, { addHistory = true, restoreScroll = false } = {}) 
     }
 
     nextDocument.body.querySelectorAll('script[src]').forEach(script => script.remove());
-    document.title = nextDocument.title;
-    replaceAttributes(document.documentElement, nextDocument.documentElement);
-    replaceAttributes(document.body, nextDocument.body);
-    document.head.innerHTML = nextDocument.head.innerHTML;
-    document.body.innerHTML = nextDocument.body.innerHTML;
 
-    activePageCleanup = await initializePage(document);
+    const commitPage = async () => {
+      document.title = nextDocument.title;
+      replaceAttributes(document.documentElement, nextDocument.documentElement);
+      replaceAttributes(document.body, nextDocument.body);
+      document.body.innerHTML = nextDocument.body.innerHTML;
+      activePageCleanup = await initializePage(document);
+    };
+
+    if (document.startViewTransition) {
+      const transition = document.startViewTransition(commitPage);
+      await transition.finished;
+    } else {
+      await commitPage();
+    }
     if (restoreScroll) {
       window.scrollTo(0, scrollPositions.get(window.location.href) || 0);
     } else {

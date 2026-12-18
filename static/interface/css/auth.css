@@ -299,13 +299,101 @@
     .roundrow { display: flex; justify-content: center; }
 
     /* Экран загрузки и передачи в основное приложение (Шаг 3) */
-    .loading { align-items: center; justify-content: center; text-align: center; gap: 18px; padding-top: 28px; }
-    .loading img { width: 104px; height: 104px; border-radius: 28px; box-shadow: 0 20px 40px -18px rgba(60, 40, 140, .6); }
-    .loading h2 { margin: 4px 0 0; font-size: 25px; font-weight: 800; letter-spacing: -.01em; }
-    .loading .msg { margin: 0; color: var(--ink-2); min-height: 24px; font-weight: 600; }
-    .loadbar { width: 100%; max-width: 300px; height: 10px; border-radius: 10px; background: var(--line); overflow: hidden; }
+    .loading {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 20px;
+      padding: 28px 24px;
+      isolation: isolate;
+    }
+    .loading::before {
+      content: "";
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(122, 69, 240, .12) 0, rgba(91, 99, 236, .06) 46%, transparent 70%);
+      z-index: -1;
+      animation: loadingGlow 2.4s ease-in-out infinite;
+    }
+    .loading-orbit {
+      width: 148px;
+      height: 148px;
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+    .loading-orbit-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(from 20deg, transparent 0 18%, #8a62ef 34%, #42b1f5 54%, transparent 72%);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+      animation: loadingSpin 1.25s linear infinite;
+    }
+    .loading-orbit::after {
+      content: "";
+      position: absolute;
+      inset: 11px;
+      border: 1px solid rgba(122, 69, 240, .12);
+      border-radius: 50%;
+      animation: loadingPulse 1.8s ease-out infinite;
+    }
+    .loading-orbit-dot {
+      position: absolute;
+      left: 50%;
+      top: 1px;
+      width: 10px;
+      height: 10px;
+      margin-left: -5px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 16px #7a45f0;
+      transform-origin: 5px 73px;
+      animation: loadingDot 1.25s linear infinite;
+      z-index: 2;
+    }
+    .loading img {
+      width: 104px;
+      height: 104px;
+      border-radius: 28px;
+      box-shadow: 0 18px 38px -14px rgba(60, 40, 140, .55);
+      animation: loadingLogo 1.8s ease-in-out infinite;
+    }
+    .loading-copy { min-height: 64px; }
+    .loading h2 { margin: 4px 0 4px; font-size: 25px; font-weight: 800; letter-spacing: -.01em; }
+    .loading .msg { margin: 0; color: var(--ink-2); min-height: 24px; font-weight: 600; transition: opacity .18s ease; }
+    .loading-progress { width: 100%; max-width: 300px; display: grid; grid-template-columns: 1fr 46px; align-items: center; gap: 12px; }
+    .loadbar { width: 100%; height: 8px; border-radius: 10px; background: var(--line); overflow: hidden; }
     .loadbar i { display: block; height: 100%; width: 0; background: var(--grad); border-radius: 10px; transition: width .08s linear; }
-    .loadpct { font-weight: 800; color: #5b3fd6; font-size: 15px; }
+    .loadpct { font-weight: 800; color: #5b3fd6; font-size: 15px; text-align: end; font-variant-numeric: tabular-nums; }
+
+    @keyframes loadingSpin { to { transform: rotate(360deg); } }
+    @keyframes loadingDot { to { transform: rotate(360deg); } }
+    @keyframes loadingPulse {
+      0% { transform: scale(.86); opacity: .12; }
+      70%, 100% { transform: scale(1.12); opacity: .5; }
+    }
+    @keyframes loadingGlow {
+      0%, 100% { transform: scale(.84); opacity: .55; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+    @keyframes loadingLogo {
+      0%, 100% { transform: scale(.96); }
+      50% { transform: scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .loading::before,
+      .loading-orbit-ring,
+      .loading-orbit-dot,
+      .loading-orbit::after,
+      .loading img {
+        animation: none;
+      }
+    }
 
     /* Карточка передачи данных во внешнее приложение */
     .handoff-card {

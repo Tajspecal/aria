@@ -13,9 +13,9 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from chats.models import MessageRequest
-from interface.language_catalog import normalize_language_code
-from interface.profile_data import ACTIVE_LANGUAGES, COUNTRIES
-from interface.translations import AUTH_TEXT, get_ui_text
+from lessons.language_catalog import normalize_language_code
+from users.profile_data import ACTIVE_LANGUAGES, COUNTRIES
+from users.translations import AUTH_TEXT, get_ui_text
 from users.forms import ProfileUpdateForm, RegistrationForm
 from users.models import (
     Profile,

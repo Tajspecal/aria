@@ -6,13 +6,16 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 
 from chats.page_context import build_chat_page_context
+from dictionary.models import DictionarySubmission
+from dictionary.translations import DICTIONARY_TEXT
+from lessons.language_catalog import (
+    SUPPORTED_LANGUAGE_CODES,
+    normalize_language_code,
+)
 from users.forms import ProfileEditForm
 from users.models import Profile
-
-from .app_context import build_app_context
-from .language_catalog import SUPPORTED_LANGUAGE_CODES, normalize_language_code
-from .models import DictionarySubmission
-from .translations import DICTIONARY_TEXT, UI_TEXT, get_ui_text
+from users.dashboard_context import build_app_context
+from users.translations import UI_TEXT, get_ui_text
 
 
 def _redirect_to_app(settings_view=False, tab='profile'):

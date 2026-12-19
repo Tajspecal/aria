@@ -137,6 +137,14 @@ def create_message_request(request):
         second_user=second_user,
     ).first()
     if conversation:
+        if MessageRequest.objects.filter(
+            conversation=conversation,
+            status=MessageRequest.Status.DECLINED,
+        ).exists():
+            return JsonResponse(
+                {'error': _text(request.user, 'chat_api_error_request')},
+                status=409,
+            )
         ConversationMember.objects.filter(
             conversation=conversation,
             user=request.user,
@@ -246,6 +254,11 @@ def request_action(request, request_id):
         if action == 'decline':
             message_request.status = MessageRequest.Status.DECLINED
             message_request.save(update_fields=['status', 'updated_at'])
+            if message_request.conversation_id:
+                ConversationMember.objects.filter(
+                    conversation_id=message_request.conversation_id,
+                    deleted_at__isnull=True,
+                ).update(deleted_at=timezone.now())
             return JsonResponse({'status': 'declined'})
 
         if ProfileBlock.objects.filter(

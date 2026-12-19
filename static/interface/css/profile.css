@@ -1420,7 +1420,15 @@
       box-shadow: var(--shadow);
       z-index: 50;
       animation: dropIn .2s ease;
-      white-space: nowrap;
+      width: max-content;
+      height: auto;
+      min-height: 0;
+      max-width: min(88vw, 360px);
+      max-height: 24vh;
+      overflow: auto;
+      overflow-wrap: anywhere;
+      text-align: center;
+      line-height: 1.4;
     }
 
     [data-theme="dark"] .toast { background: #5865F2; }

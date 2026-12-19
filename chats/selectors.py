@@ -1,13 +1,15 @@
 """Data selection and presentation for chat screens."""
 
-from django.db.models import Count, F, Q
+from django.db.models import Count, F, OuterRef, Q, Subquery
 from django.utils import timezone
 
 from chats.models import (
     Channel,
     ChannelPost,
+    ChatMessage,
     ConversationMember,
     DirectConversation,
+    GroupChatMessage,
     GroupConversation,
     GroupMember,
     MessageRequest,
@@ -27,7 +29,7 @@ from .presenters import (
     _user_name,
 )
 
-CHAT_FOLDERS = ('primary', 'channels', 'requests')
+CHAT_FOLDERS = ('primary', 'channels')
 
 
 def get_unread_counts(user):
@@ -88,6 +90,7 @@ def get_unread_counts(user):
     if excluded_request_user_ids:
         requests = requests.exclude(sender_id__in=excluded_request_user_ids)
     request_count = requests.count()
+    primary += request_count
 
     subscriptions = list(
         ChannelSubscription.objects.filter(
@@ -117,8 +120,8 @@ def get_unread_counts(user):
     return {
         'primary': primary,
         'channels': channels,
-        'requests': request_count,
-        'total': primary + channels + request_count,
+        'requests': 0,
+        'total': primary + channels,
     }
 
 
@@ -152,39 +155,112 @@ def get_chat_page_data(user, language, folder, search, chat_filter, chat_id):
         ).select_related(
             'first_user',
             'second_user',
+            'first_user__profile',
+            'second_user__profile',
+        ).annotate(
+            latest_content=Subquery(
+                ChatMessage.objects.filter(
+                    conversation=OuterRef('pk'),
+                ).order_by('-created_at', '-pk').values('content')[:1]
+            ),
+            latest_created_at=Subquery(
+                ChatMessage.objects.filter(
+                    conversation=OuterRef('pk'),
+                ).order_by('-created_at', '-pk').values('created_at')[:1]
+            ),
+            unread_count=Count(
+                'messages',
+                filter=(
+                    ~Q(messages__sender_id=user.pk)
+                    & (
+                        Q(members__last_read_at__isnull=True)
+                        | Q(
+                            messages__created_at__gt=F(
+                                'members__last_read_at',
+                            ),
+                        )
+                    )
+                ),
+                distinct=True,
+            ),
         ).distinct()
+        unaccepted_request_conversation_ids = set(
+            MessageRequest.objects.filter(
+                conversation__isnull=False,
+            ).filter(
+                Q(sender=user) | Q(recipient=user),
+            ).filter(
+                status__in=(
+                    MessageRequest.Status.PENDING,
+                    MessageRequest.Status.DECLINED,
+                ),
+            ).values_list('conversation_id', flat=True)
+        )
         chats = [
             _direct_chat_data(user, conversation)
             for conversation in conversations
-            if not MessageRequest.objects.filter(
-                conversation=conversation,
-                recipient=user,
-                status=MessageRequest.Status.PENDING,
-            ).exists()
+            if conversation.pk not in unaccepted_request_conversation_ids
         ]
         groups = GroupConversation.objects.filter(
             members__user=user,
             members__deleted_at__isnull=True,
-        ).prefetch_related(
-            'members',
+        ).annotate(
+            latest_content=Subquery(
+                GroupChatMessage.objects.filter(
+                    group=OuterRef('pk'),
+                ).order_by('-created_at', '-pk').values('content')[:1]
+            ),
+            latest_created_at=Subquery(
+                GroupChatMessage.objects.filter(
+                    group=OuterRef('pk'),
+                ).order_by('-created_at', '-pk').values('created_at')[:1]
+            ),
+            unread_count=Count(
+                'messages',
+                filter=(
+                    ~Q(messages__sender_id=user.pk)
+                    & (
+                        Q(members__last_read_at__isnull=True)
+                        | Q(
+                            messages__created_at__gt=F(
+                                'members__last_read_at',
+                            ),
+                        )
+                    )
+                ),
+                distinct=True,
+            ),
+            member_count=Subquery(
+                GroupMember.objects.filter(
+                    group=OuterRef('pk'),
+                    deleted_at__isnull=True,
+                ).order_by().values(
+                    'group_id',
+                ).annotate(
+                    active_member_count=Count('pk'),
+                ).values(
+                    'active_member_count',
+                )[:1],
+            ),
         ).distinct()
         chats.extend(_group_chat_data(user, group) for group in groups)
-        chats.sort(key=lambda chat: chat['_updated_at'], reverse=True)
-    elif folder == 'requests':
         requests = MessageRequest.objects.filter(
-            recipient=user,
             status=MessageRequest.Status.PENDING,
-            hidden_for_recipient=False,
+        ).filter(
+            Q(recipient=user, hidden_for_recipient=False)
+            | Q(sender=user, hidden_for_sender=False),
+        ).exclude(
+            sender_id__in=blocked_user_ids,
+        ).exclude(
+            recipient_id__in=blocked_user_ids,
         ).select_related(
             'sender',
+            'sender__profile',
             'recipient',
+            'recipient__profile',
         )
-        if blocked_user_ids:
-            requests = requests.exclude(
-                Q(sender_id__in=blocked_user_ids)
-                | Q(recipient_id__in=blocked_user_ids),
-            )
-        chats = [_request_chat_data(user, item) for item in requests]
+        chats.extend(_request_chat_data(user, item) for item in requests)
+        chats.sort(key=lambda chat: chat['_updated_at'], reverse=True)
     else:
         chats = []
         subscribed_channel_ids = set(
@@ -230,13 +306,6 @@ def get_chat_page_data(user, language, folder, search, chat_filter, chat_id):
         channel_rows,
     )
 
-    incoming_request_count = MessageRequest.objects.filter(
-        recipient=user,
-        status=MessageRequest.Status.PENDING,
-        hidden_for_recipient=False,
-    ).exclude(
-        sender_id__in=blocked_user_ids,
-    ).count()
     now = timezone.now()
     my_note = ProfileNote.objects.filter(
         user=user,
@@ -283,6 +352,5 @@ def get_chat_page_data(user, language, folder, search, chat_filter, chat_id):
             my_note.expires_at.isoformat() if my_note else ''
         ),
         'my_online': is_online(my_last_seen, now),
-        'request_count': incoming_request_count,
         'chat_people': people,
     }

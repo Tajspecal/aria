@@ -47,7 +47,7 @@ async function updatePresence() {
 }
 
 updatePresence();
-window.setInterval(updatePresence, 45000);
+window.setInterval(updatePresence, 60000);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') updatePresence();
 });

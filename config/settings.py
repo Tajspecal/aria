@@ -50,7 +50,6 @@ INSTALLED_APPS = [
     'channels',
     'dictionary',
     'users',
-    'interface',
     'lessons',
     'games',
     'chats',

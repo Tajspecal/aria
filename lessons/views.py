@@ -1,9 +1,9 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 
-from interface.language_catalog import normalize_language_code
-from interface.profile_data import ACTIVE_LANGUAGES, COUNTRIES
-from interface.translations import AUTH_TEXT
+from lessons.language_catalog import normalize_language_code
+from users.profile_data import ACTIVE_LANGUAGES, COUNTRIES
+from users.translations import AUTH_TEXT
 from users.models import Profile
 
 

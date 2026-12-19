@@ -549,6 +549,18 @@
       border-radius: 14px;
     }
 
+    .chat-request-row {
+      color: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+
+    .chat-request-row:hover,
+    .chat-request-row:focus-visible {
+      background: var(--surface-alt);
+    }
+
     .suggest-left {
       display: flex;
       align-items: center;
@@ -804,8 +816,27 @@
     }
 
     .msg-bubble-row.incoming { align-self: flex-start; }
-    .msg-bubble-row.outgoing { align-self: flex-end; }
+    .msg-bubble-row.outgoing {
+      align-self: flex-end;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      grid-template-areas:
+        "status bubble"
+        ". time";
+      column-gap: 4px;
+      row-gap: 0;
+      width: fit-content;
+      max-width: 82%;
+      direction: ltr;
+    }
     .msg-bubble-row.system { align-self: center; max-width: 92%; }
+    .msg-bubble-row.is-pending { opacity: .7; }
+    .msg-bubble-row.is-pending .msg-delivery-status { animation: msg-status-pulse 1s ease-in-out infinite alternate; }
+
+    @keyframes msg-status-pulse {
+      to { opacity: .45; }
+    }
 
     .msg-system-pill {
       font-size: 11px;
@@ -843,6 +874,7 @@
     }
 
     .msg-bubble {
+      min-width: 0;
       padding: 10px 14px;
       border-radius: 18px;
       font-size: 13.5px;
@@ -859,17 +891,51 @@
     }
 
     .msg-bubble-row.outgoing .msg-bubble {
+      grid-area: bubble;
       background: var(--grad-diag);
       color: #FFF;
       border-end-end-radius: 6px;
     }
 
+    html[dir="rtl"] .msg-bubble { direction: rtl; }
+
     .msg-time {
       font-size: 10px;
       font-weight: 700;
       color: var(--muted);
-      margin-top: 3px;
+      margin: 2px 0 0;
+      white-space: nowrap;
+    }
+
+    .grouped-message-times .msg-bubble-row:not(.system) .msg-time:not(.is-visible) {
+      display: none;
+    }
+
+    .msg-bubble-row.incoming .msg-time {
       align-self: flex-end;
+    }
+
+    .msg-bubble-row.outgoing .msg-time {
+      grid-area: time;
+      justify-self: end;
+      color: var(--muted);
+    }
+
+    .msg-delivery-status {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .msg-bubble-row.outgoing .msg-delivery-status {
+      grid-area: status;
+      align-self: center;
+    }
+
+    .msg-delivery-status[data-message-status="delivered"] {
+      color: #35BDF8;
     }
 
     /* Карточки постов в Каналах (только чтение + комментарии к посту) */
@@ -2137,5 +2203,5 @@
     #chat-messages {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 4px;
     }

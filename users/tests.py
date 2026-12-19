@@ -24,7 +24,7 @@ from .models import (
     ProfileNote,
     ProfileReport,
 )
-from interface.language_catalog import LANGUAGE_CATALOG
+from lessons.language_catalog import LANGUAGE_CATALOG
 
 
 class AuthenticationTests(TestCase):

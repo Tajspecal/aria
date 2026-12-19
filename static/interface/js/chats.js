@@ -9,6 +9,10 @@ let chatToastTimer;
 let userSearchTimer;
 const selectedGroupUsers = new Map();
 let selectedGroupTheme = 0;
+const pendingPostRequests = new Map();
+const deliveryUpdates = new Map();
+const messageTimeDelay = 30_000;
+let messageTimeTimer;
 
 document.querySelectorAll('.note-slot[data-note-expires-at]').forEach(noteSlot => {
   const expireNote = () => {
@@ -178,19 +182,31 @@ async function loadGroupInviteUsers(query = '') {
   }
 }
 
-async function postJson(url, payload) {
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-CSRFToken': csrfToken(),
-    },
-    body: JSON.stringify(payload),
-    credentials: 'same-origin',
-  });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || response.statusText);
-  return data;
+function postJson(url, payload) {
+  const body = JSON.stringify(payload);
+  const key = `${url}\n${body}`;
+  if (pendingPostRequests.has(key)) return pendingPostRequests.get(key);
+
+  const request = (async () => {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': csrfToken(),
+      },
+      body,
+      credentials: 'same-origin',
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || response.statusText);
+    return data;
+  })();
+  pendingPostRequests.set(key, request);
+  request.then(
+    () => pendingPostRequests.delete(key),
+    () => pendingPostRequests.delete(key),
+  );
+  return request;
 }
 
 function formatMessageTime(value) {
@@ -205,26 +221,192 @@ function scrollToLatestMessage(container) {
   requestAnimationFrame(() => latestMessage.scrollIntoView({ block: 'end' }));
 }
 
-function appendMessage(container, message, shouldScroll = true) {
-  if (container.querySelector(`[data-message-id="${message.id}"]`)) return;
+function insertMessageInOrder(container, row) {
+  const createdAt = Date.parse(row.dataset.createdAt);
+  if (!Number.isFinite(createdAt)) {
+    container.append(row);
+    return;
+  }
+
+  const messageId = Number(row.dataset.messageId);
+  const nextRow = Array.from(container.children).find(candidate => {
+    const candidateTime = Date.parse(candidate.dataset.createdAt);
+    if (!Number.isFinite(candidateTime)) return false;
+    if (candidateTime !== createdAt) return candidateTime > createdAt;
+    const candidateId = Number(candidate.dataset.messageId);
+    return Number.isFinite(messageId)
+      && Number.isFinite(candidateId)
+      && candidateId > messageId;
+  });
+  container.insertBefore(row, nextRow || null);
+}
+
+function refreshMessageTimes(container) {
+  clearTimeout(messageTimeTimer);
+  const rows = Array.from(container.children);
+  const now = Date.now();
+  let nextUpdateDelay = Infinity;
+
+  rows.forEach((row, index) => {
+    const side = row.classList.contains('outgoing')
+      ? 'outgoing'
+      : row.classList.contains('incoming')
+        ? 'incoming'
+        : null;
+    if (!side) return;
+    const time = row.querySelector('.msg-time');
+    const createdAt = Date.parse(row.dataset.createdAt);
+    if (!time || !Number.isFinite(createdAt)) return;
+
+    const nextRow = rows[index + 1];
+    const nextCreatedAt = Date.parse(nextRow?.dataset.createdAt || '');
+    const nextSide = nextRow?.classList.contains('outgoing')
+      ? 'outgoing'
+      : nextRow?.classList.contains('incoming')
+        ? 'incoming'
+        : null;
+    const sameSender = row.dataset.senderId && nextRow?.dataset.senderId
+      ? row.dataset.senderId === nextRow.dataset.senderId
+      : true;
+    const groupedWithNext = nextSide === side
+      && sameSender
+      && Number.isFinite(nextCreatedAt)
+      && nextCreatedAt >= createdAt
+      && nextCreatedAt - createdAt <= messageTimeDelay;
+    const showAt = createdAt + messageTimeDelay;
+    const showTime = !groupedWithNext && now >= showAt;
+
+    time.classList.toggle('is-visible', showTime);
+    if (!groupedWithNext && !showTime) {
+      nextUpdateDelay = Math.min(nextUpdateDelay, showAt - now);
+    }
+  });
+
+  if (Number.isFinite(nextUpdateDelay)) {
+    messageTimeTimer = window.setTimeout(
+      () => refreshMessageTimes(container),
+      Math.max(0, nextUpdateDelay),
+    );
+  }
+}
+
+function setDeliveryStatus(container, row, status) {
+  if (!row.classList.contains('outgoing')) return;
+  const marker = row.querySelector('[data-message-status]');
+  if (!marker) return;
+  const delivered = status === 'delivered';
+  marker.dataset.messageStatus = delivered ? 'delivered' : 'sent';
+  marker.textContent = delivered ? '✓✓' : '✓';
+  marker.setAttribute(
+    'aria-label',
+    delivered
+      ? container.dataset.messageDeliveredLabel
+      : container.dataset.messageSentLabel,
+  );
+  marker.title = marker.getAttribute('aria-label');
+}
+
+function updateDeliveryStatus(container, messageId, status) {
+  const row = Array.from(container.children).find(
+    candidate => candidate.dataset.messageId === String(messageId),
+  );
+  if (!row) {
+    deliveryUpdates.set(String(messageId), status);
+    return;
+  }
+  setDeliveryStatus(container, row, status);
+}
+
+function newClientMessageId() {
+  if (window.crypto.randomUUID) return window.crypto.randomUUID();
+  const bytes = new Uint8Array(16);
+  window.crypto.getRandomValues(bytes);
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  return Array.from(bytes, byte => byte.toString(16).padStart(2, '0'))
+    .join('')
+    .replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
+}
+
+function appendMessage(container, message, shouldScroll = true, refreshTimes = true) {
+  const messageId = String(message.id);
+  const existing = Array.from(container.children).find(
+    row => row.dataset.messageId === messageId,
+  );
+  if (existing) {
+    if (message.created_at) existing.dataset.createdAt = message.created_at;
+    if (
+      existing.classList.contains('outgoing')
+      && message.delivery_status
+    ) {
+      setDeliveryStatus(container, existing, message.delivery_status);
+    } else if (existing.classList.contains('is-pending')) {
+      setDeliveryStatus(container, existing, 'sent');
+    }
+    const deliveryStatus = deliveryUpdates.get(messageId);
+    if (deliveryStatus) {
+      setDeliveryStatus(container, existing, deliveryStatus);
+      deliveryUpdates.delete(messageId);
+    }
+    insertMessageInOrder(container, existing);
+    if (refreshTimes) refreshMessageTimes(container);
+    return existing;
+  }
+
+  const pending = message.client_message_id
+    ? Array.from(container.children).find(
+        row => row.dataset.clientMessageId === message.client_message_id,
+      )
+    : null;
+  if (pending) {
+    pending.dataset.messageId = messageId;
+    pending.dataset.createdAt = message.created_at;
+    pending.classList.remove('is-pending');
+    const time = pending.querySelector('.msg-time');
+    if (time) time.textContent = formatMessageTime(message.created_at);
+    setDeliveryStatus(
+      container,
+      pending,
+      message.delivery_status || 'sent',
+    );
+    const deliveryStatus = deliveryUpdates.get(messageId);
+    if (deliveryStatus) {
+      setDeliveryStatus(container, pending, deliveryStatus);
+      deliveryUpdates.delete(messageId);
+    }
+    insertMessageInOrder(container, pending);
+    if (refreshTimes) refreshMessageTimes(container);
+    if (shouldScroll) scrollToLatestMessage(container);
+    return pending;
+  }
 
   if (message.is_system) {
     const systemRow = document.createElement('div');
     systemRow.className = 'msg-bubble-row system';
-    systemRow.dataset.messageId = message.id;
+    systemRow.dataset.messageId = messageId;
     const systemMessage = document.createElement('div');
     systemMessage.className = 'msg-system-pill';
     systemMessage.textContent = message.content;
+    if (message.created_at) systemRow.dataset.createdAt = message.created_at;
     systemRow.append(systemMessage);
-    container.append(systemRow);
+    insertMessageInOrder(container, systemRow);
+    if (refreshTimes) refreshMessageTimes(container);
     if (shouldScroll) scrollToLatestMessage(container);
-    return;
+    return systemRow;
   }
 
   const ownMessage = String(message.sender_id) === container.dataset.userId;
   const row = document.createElement('div');
   row.className = `msg-bubble-row ${ownMessage ? 'outgoing' : 'incoming'}`;
-  row.dataset.messageId = message.id;
+  row.dataset.messageId = messageId;
+  if (message.created_at) row.dataset.createdAt = message.created_at;
+  if (message.sender_id) row.dataset.senderId = String(message.sender_id);
+  if (message.client_message_id) {
+    row.dataset.clientMessageId = message.client_message_id;
+  }
+  if (messageId.startsWith('pending-')) {
+    row.classList.add('is-pending');
+  }
 
   if (container.dataset.groupChat === 'true' && !ownMessage && message.sender_name) {
     const sender = document.createElement('div');
@@ -235,30 +417,89 @@ function appendMessage(container, message, shouldScroll = true) {
 
   const bubble = document.createElement('div');
   bubble.className = 'msg-bubble';
-  bubble.textContent = message.content;
-  const time = document.createElement('div');
+  const text = document.createElement('span');
+  text.className = 'msg-bubble-text';
+  text.textContent = message.content;
+  const time = document.createElement('span');
   time.className = 'msg-time';
   time.textContent = formatMessageTime(message.created_at);
 
-  row.append(bubble, time);
-  container.append(row);
+  bubble.append(text);
+  if (ownMessage) {
+    const status = document.createElement('span');
+    status.className = 'msg-delivery-status';
+    status.dataset.messageStatus = message.delivery_status || (
+      messageId.startsWith('pending-') ? 'pending' : 'sent'
+    );
+    status.textContent = status.dataset.messageStatus === 'pending'
+      ? '…'
+      : status.dataset.messageStatus === 'delivered'
+        ? '✓✓'
+        : '✓';
+    row.append(status, bubble, time);
+    if (
+      row.classList.contains('outgoing')
+      && status.dataset.messageStatus !== 'pending'
+    ) {
+      setDeliveryStatus(
+        container,
+        row,
+        status.dataset.messageStatus,
+      );
+    }
+  } else {
+    row.append(bubble, time);
+  }
+  insertMessageInOrder(container, row);
+  const deliveryStatus = deliveryUpdates.get(messageId);
+  if (deliveryStatus) {
+    setDeliveryStatus(container, row, deliveryStatus);
+    deliveryUpdates.delete(messageId);
+  }
+  if (refreshTimes) refreshMessageTimes(container);
   if (shouldScroll) scrollToLatestMessage(container);
+  return row;
 }
 
-function connectConversationSocket(container) {
+function connectConversationSocket(container, initialIncomingMessageIds) {
   const scheme = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
   const url = `${scheme}//${window.location.host}${container.dataset.socketUrl}`;
   let retryDelay = 1000;
   let reconnectTimer;
   let socket;
   let shouldReconnect = true;
+  let pendingDeliveryIds = initialIncomingMessageIds;
 
   const connect = () => {
     socket = new WebSocket(url);
-    socket.addEventListener('open', () => { retryDelay = 1000; });
+    socket.addEventListener('open', () => {
+      retryDelay = 1000;
+      pendingDeliveryIds.forEach(messageId => {
+        socket.send(JSON.stringify({
+          type: 'delivered',
+          message_id: messageId,
+        }));
+      });
+      pendingDeliveryIds = [];
+    });
     socket.addEventListener('message', event => {
       try {
-        appendMessage(container, JSON.parse(event.data));
+        const data = JSON.parse(event.data);
+        if (data.type === 'delivery') {
+          updateDeliveryStatus(container, data.message_id, 'delivered');
+          return;
+        }
+        appendMessage(container, data);
+        if (
+          data.sender_id
+          && String(data.sender_id) !== container.dataset.userId
+          && socket.readyState === WebSocket.OPEN
+        ) {
+          socket.send(JSON.stringify({
+            type: 'delivered',
+            message_id: data.id,
+          }));
+        }
       } catch (error) {
         console.error('Unable to read a chat update.', error);
       }
@@ -297,14 +538,30 @@ if (messageContainer) {
     .then(data => {
       messageContainer.replaceChildren();
       data.messages.forEach(
-        message => appendMessage(messageContainer, message, false),
+        message => appendMessage(messageContainer, message, false, false),
       );
+      messageContainer.classList.add('grouped-message-times');
+      refreshMessageTimes(messageContainer);
       scrollToLatestMessage(messageContainer);
-      connectConversationSocket(messageContainer);
+      connectConversationSocket(
+        messageContainer,
+        data.messages
+          .filter(message => (
+            message.sender_id
+            && String(message.sender_id) !== messageContainer.dataset.userId
+          ))
+          .map(message => message.id),
+      );
     })
     .catch(error => {
       if (error.name !== 'AbortError') showChatNotice(error.message);
     });
+}
+
+const requestMessageContainer = document.getElementById('request-chat-messages');
+if (requestMessageContainer) {
+    requestMessageContainer.classList.add('grouped-message-times');
+    refreshMessageTimes(requestMessageContainer);
 }
 
 if (!messageContainer) {
@@ -360,21 +617,44 @@ document.addEventListener('submit', async event => {
   if (event.target.id === 'chat-composer-form') {
     event.preventDefault();
     const form = event.target;
+    if (form.dataset.submitting === 'true') return;
     const input = form.querySelector('#chat-msg-input');
     const content = input.value.trim();
     if (!content) return;
 
     const button = form.querySelector('button[type="submit"]');
+    const clientMessageId = (
+      form.dataset.pendingContent === content
+      && form.dataset.pendingClientId
+    ) || newClientMessageId();
+    form.dataset.submitting = 'true';
+    form.dataset.pendingContent = content;
+    form.dataset.pendingClientId = clientMessageId;
     button.disabled = true;
+    const optimisticRow = appendMessage(messageContainer, {
+      id: `pending-${clientMessageId}`,
+      client_message_id: clientMessageId,
+      sender_id: messageContainer.dataset.userId,
+      content,
+      created_at: new Date().toISOString(),
+    });
     try {
-      const message = await postJson(form.dataset.messagesUrl, { content });
+      const message = await postJson(form.dataset.messagesUrl, {
+        content,
+        client_message_id: clientMessageId,
+      });
       appendMessage(messageContainer, message);
-      input.value = '';
+      if (input.value.trim() === content) input.value = '';
+      delete form.dataset.pendingContent;
+      delete form.dataset.pendingClientId;
     } catch (error) {
+      if (optimisticRow.dataset.messageId.startsWith('pending-')) {
+        optimisticRow.remove();
+      }
       showChatNotice(error.message);
     } finally {
+      form.dataset.submitting = 'false';
       button.disabled = false;
-      input.focus();
     }
     return;
   }
@@ -856,7 +1136,7 @@ document.addEventListener('click', async event => {
       if (data.status === 'accepted') {
         window.location.href = `/app/?tab=chats&chat=${encodeURIComponent(data.conversation_id)}`;
       } else {
-        window.location.href = '/app/?tab=chats&folder=requests';
+        window.location.href = '/app/?tab=chats&folder=primary';
       }
     } catch (error) {
       showChatNotice(error.message);
@@ -933,5 +1213,6 @@ return () => {
   expiryTimers.forEach(timer => clearTimeout(timer));
   clearTimeout(chatToastTimer);
   clearTimeout(userSearchTimer);
+  clearTimeout(messageTimeTimer);
 };
 }

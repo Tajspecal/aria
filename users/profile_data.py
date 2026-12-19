@@ -1,5 +1,5 @@
 from .country_catalog import COUNTRIES
-from .language_catalog import ACTIVE_LANGUAGES
+from lessons.language_catalog import ACTIVE_LANGUAGES
 
 
 PROFILE_THEMES = ['linear-gradient(150deg, #35BDF8 0%, #5865F2 55%, #7E42F5 100%)',

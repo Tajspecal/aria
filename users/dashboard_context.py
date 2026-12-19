@@ -4,24 +4,24 @@ from django.http import Http404
 from django.urls import reverse
 
 from chats.channel_data import get_channel_data, should_show_language_tag
-from .language_catalog import (
+from lessons.language_catalog import (
     LANGUAGE_COUNTRY_CODES,
     normalize_language_code,
 )
 from users.models import ChannelSubscription, Profile, ProfileBlock, ProfileFollow
-from .profile_data import (
+from users.profile_data import (
     ACHIEVEMENTS,
     ACTIVE_LANGUAGES,
     COUNTRIES,
     PROFILE_THEMES,
 )
-from .translations import (
-    DICTIONARY_LANGUAGES,
+from dictionary.translations import DICTIONARY_LANGUAGES
+from users.translations import (
     GLOBE_LANGUAGE_GROUPS,
     get_ui_text,
 )
 
-from .language_catalog import LANGUAGE_CATALOG
+from lessons.language_catalog import LANGUAGE_CATALOG
 
 
 def _social_profile_row(user, following_ids):

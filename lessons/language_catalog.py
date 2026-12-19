@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from .country_catalog import COUNTRIES
+from users.country_catalog import COUNTRIES
 
 
 LANGUAGE_DATA_PATH = (

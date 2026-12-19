@@ -2090,10 +2090,13 @@
     }
 
     .toast {
-      position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%);
+      position: fixed; top: auto; left: 50%; bottom: 84px; transform: translateX(-50%);
       z-index: 100; background: #16133a; color: #fff; padding: 9px 15px;
       border-radius: 12px; font-size: 12.5px; font-weight: 700;
-      box-shadow: 0 12px 26px rgba(22, 19, 58, .35); max-width: 88vw; text-align: center;
+      box-shadow: 0 12px 26px rgba(22, 19, 58, .35);
+      width: max-content; height: auto; min-height: 0; max-width: min(88vw, 360px);
+      max-height: 24vh; overflow: auto; overflow-wrap: anywhere;
+      text-align: center; line-height: 1.4;
     }
 
     /* 5. BOTTOM NAVIGATION (4 TABS) */

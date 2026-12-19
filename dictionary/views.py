@@ -6,12 +6,16 @@ from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods, require_POST
 
-from interface.models import DictionarySubmission, DictionarySubmissionVote
-from interface.language_catalog import normalize_language_code
+from lessons.language_catalog import normalize_language_code
 from users.models import Profile
 
-from interface.dictionary_data import get_dictionary_entries
-from .models import DictionaryEntry, Language
+from .data import get_dictionary_entries
+from .models import (
+    DictionaryEntry,
+    DictionarySubmission,
+    DictionarySubmissionVote,
+    Language,
+)
 
 
 @login_required

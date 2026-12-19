@@ -1,9 +1,29 @@
 (() => {
 const appShell = document.querySelector('.app-shell[data-unread-url]');
 let unreadRefreshInProgress = false;
+const CACHE_TTL_MS = 15000;
+let cachedCounts = null;
+let cachedAt = 0;
+
+function applyUnreadCounts(counts) {
+  document.querySelectorAll('[data-unread-badge]').forEach(badge => {
+    const kind = badge.dataset.unreadBadge;
+    const count = kind === 'total'
+      ? counts.total
+      : kind === 'folder'
+        ? counts[badge.dataset.folder]
+        : 0;
+    badge.textContent = count > 99 ? '99+' : String(count || '');
+    badge.hidden = !count;
+  });
+}
 
 async function refreshUnreadBadges() {
   if (!appShell || document.hidden || unreadRefreshInProgress) return;
+  if (cachedCounts && Date.now() - cachedAt < CACHE_TTL_MS) {
+    applyUnreadCounts(cachedCounts);
+    return;
+  }
   unreadRefreshInProgress = true;
   try {
     const response = await fetch(appShell.dataset.unreadUrl, {
@@ -15,16 +35,9 @@ async function refreshUnreadBadges() {
     }
 
     const counts = await response.json();
-    document.querySelectorAll('[data-unread-badge]').forEach(badge => {
-      const kind = badge.dataset.unreadBadge;
-      const count = kind === 'total'
-        ? counts.total
-        : kind === 'folder'
-          ? counts[badge.dataset.folder]
-          : 0;
-      badge.textContent = count > 99 ? '99+' : String(count || '');
-      badge.hidden = !count;
-    });
+    applyUnreadCounts(counts);
+    cachedCounts = counts;
+    cachedAt = Date.now();
   } catch (error) {
     console.error('Unable to refresh unread badges.', error);
   } finally {
@@ -33,6 +46,6 @@ async function refreshUnreadBadges() {
 }
 
 refreshUnreadBadges();
-window.setInterval(refreshUnreadBadges, 10000);
+window.setInterval(refreshUnreadBadges, 30000);
 document.addEventListener('visibilitychange', refreshUnreadBadges);
 })();

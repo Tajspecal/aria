@@ -7,11 +7,11 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
-from interface.language_catalog import (
+from lessons.language_catalog import (
     SUPPORTED_LANGUAGE_CODES,
     normalize_language_code,
 )
-from interface.translations import get_ui_text
+from users.translations import get_ui_text
 
 from .models import Profile
 

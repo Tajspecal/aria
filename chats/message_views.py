@@ -164,6 +164,56 @@ def conversation_messages(request, conversation_id):
             ],
         })
 
+    body = _json_body(request)
+    if body is None or not isinstance(body.get('content'), str):
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_invalid')},
+            status=400,
+        )
+
+    content = body['content'].strip()
+    if not content:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_empty')},
+            status=400,
+        )
+    if len(content) > MAX_MESSAGE_LENGTH:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_long')},
+            status=400,
+        )
+
+    raw_client_message_id = body.get('client_message_id')
+    try:
+        client_message_id = (
+            uuid.UUID(raw_client_message_id)
+            if isinstance(raw_client_message_id, str)
+            else None
+        )
+    except ValueError:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_invalid')},
+            status=400,
+        )
+    if raw_client_message_id is not None and client_message_id is None:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_invalid')},
+            status=400,
+        )
+    if client_message_id is not None:
+        existing_message = ChatMessage.objects.select_related(
+            'sender',
+            'sender__profile',
+        ).filter(
+            conversation=conversation,
+            sender=request.user,
+            client_message_id=client_message_id,
+        ).first()
+        if existing_message:
+            return JsonResponse(
+                _serialize_message(existing_message, request.user),
+            )
+
     pending_request = MessageRequest.objects.filter(
         conversation=conversation,
         status=MessageRequest.Status.PENDING,
@@ -197,44 +247,36 @@ def conversation_messages(request, conversation_id):
             status=403,
         )
 
-    body = _json_body(request)
-    if body is None or not isinstance(body.get('content'), str):
-        return JsonResponse(
-            {'error': _text(request.user, 'chat_api_error_invalid')},
-            status=400,
-        )
-
-    content = body['content'].strip()
-    if not content:
-        return JsonResponse(
-            {'error': _text(request.user, 'chat_api_error_empty')},
-            status=400,
-        )
-    if len(content) > MAX_MESSAGE_LENGTH:
-        return JsonResponse(
-            {'error': _text(request.user, 'chat_api_error_long')},
-            status=400,
-        )
-
     now = timezone.now()
-    message = ChatMessage.objects.create(
-        conversation=conversation,
-        sender=request.user,
-        content=content,
-    )
+    if client_message_id is None:
+        message = ChatMessage.objects.create(
+            conversation=conversation,
+            sender=request.user,
+            content=content,
+        )
+        created = True
+    else:
+        message, created = ChatMessage.objects.get_or_create(
+            conversation=conversation,
+            sender=request.user,
+            client_message_id=client_message_id,
+            defaults={'content': content},
+        )
     ConversationMember.objects.filter(
         conversation=conversation,
         user=request.user,
     ).update(last_read_at=now)
-    conversation.updated_at = now
-    conversation.save(update_fields=['updated_at'])
+    if created:
+        conversation.updated_at = now
+        conversation.save(update_fields=['updated_at'])
 
     message = ChatMessage.objects.select_related(
         'sender',
         'sender__profile',
     ).get(pk=message.pk)
-    transaction.on_commit(
-        lambda: _broadcast_message(conversation.pk, message),
-    )
+    if created:
+        transaction.on_commit(
+            lambda: _broadcast_message(conversation.pk, message),
+        )
     payload = _serialize_message(message, request.user)
-    return JsonResponse(payload, status=201)
+    return JsonResponse(payload, status=201 if created else 200)

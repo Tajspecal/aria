@@ -3,7 +3,7 @@ from django.db import models
 from django.db.models import F, Q
 
 from .country_catalog import get_country_choices
-from interface.country_catalog import COUNTRY_CHOICES as WORLD_COUNTRY_CHOICES
+from users.country_catalog import COUNTRY_CHOICES as WORLD_COUNTRY_CHOICES
 
 
 class Profile(models.Model):

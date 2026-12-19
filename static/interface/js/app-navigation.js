@@ -1,8 +1,8 @@
 let activePageCleanup = () => {};
 let navigationId = 0;
+let navigationController = null;
 const scrollPositions = new Map();
 const moduleCache = new Map();
-const pageCache = new Map();
 
 function loadModule(url) {
   const normalizedUrl = new URL(url, window.location.origin).href;
@@ -10,22 +10,6 @@ function loadModule(url) {
     moduleCache.set(normalizedUrl, import(normalizedUrl));
   }
   return moduleCache.get(normalizedUrl);
-}
-
-async function prefetchPage(url) {
-  const normalizedUrl = new URL(url, window.location.origin).href;
-  if (pageCache.has(normalizedUrl)) return pageCache.get(normalizedUrl);
-  const promise = fetch(normalizedUrl, {
-    credentials: 'same-origin',
-    headers: { 'X-Requested-With': 'XMLHttpRequest' },
-  }).then(async response => {
-    if (!response.ok) throw new Error(`Page prefetch failed (${response.status}).`);
-    const text = await response.text();
-    return { responseUrl: response.url, text };
-  });
-  pageCache.set(normalizedUrl, promise);
-  promise.catch(() => pageCache.delete(normalizedUrl));
-  return promise;
 }
 
 function isAppUrl(url) {
@@ -90,23 +74,22 @@ function ensureStylesheets(documentNode) {
 
 async function navigate(url, { addHistory = true, restoreScroll = false } = {}) {
   const currentId = ++navigationId;
+  if (navigationController) navigationController.abort();
+  const controller = new AbortController();
+  navigationController = controller;
   const currentUrl = window.location.href;
   const mainStage = document.getElementById('main-stage');
   if (mainStage) mainStage.setAttribute('aria-busy', 'true');
 
   try {
     const normalizedUrl = new URL(url, window.location.origin).href;
-    const prefetched = pageCache.has(normalizedUrl);
-    const page = prefetched
-      ? await pageCache.get(normalizedUrl)
-      : await (async () => {
-          const response = await fetch(normalizedUrl, {
-            credentials: 'same-origin',
-            headers: { 'X-Requested-With': 'XMLHttpRequest' },
-          });
-          if (!response.ok) throw new Error(`Page load failed (${response.status}).`);
-          return { responseUrl: response.url, text: await response.text() };
-        })();
+    const response = await fetch(normalizedUrl, {
+      credentials: 'same-origin',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error(`Page load failed (${response.status}).`);
+    const page = { responseUrl: response.url, text: await response.text() };
     if (currentId !== navigationId) return;
 
     const responseUrl = new URL(page.responseUrl);
@@ -159,8 +142,11 @@ async function navigate(url, { addHistory = true, restoreScroll = false } = {}) 
     console.error('Unable to switch app section without reloading.', error);
     window.location.assign(url);
   } finally {
-    const currentMainStage = document.getElementById('main-stage');
-    if (currentMainStage) currentMainStage.removeAttribute('aria-busy');
+    if (currentId === navigationId) {
+      navigationController = null;
+      const currentMainStage = document.getElementById('main-stage');
+      if (currentMainStage) currentMainStage.removeAttribute('aria-busy');
+    }
   }
 }
 
@@ -211,48 +197,4 @@ const initialPageReady = initializePage(document).then(cleanup => {
   }
 }).catch(error => {
   console.error('Unable to initialize the current app section.', error);
-});
-
-function prefetchAppResources() {
-  const root = document.documentElement;
-  const profileUrl = root.dataset.profileModule;
-  const pageUrl = root.dataset.pageModule;
-  if (profileUrl) loadModule(profileUrl).catch(() => {});
-  if (pageUrl && pageUrl !== profileUrl) loadModule(pageUrl).catch(() => {});
-  [
-    '/static/interface/js/profile.js?v=21',
-    '/static/interface/js/chats.js?v=7',
-    '/static/interface/js/dictionary.js?v=51',
-  ].forEach(url => loadModule(url).catch(() => {}));
-
-  [
-    '/static/interface/css/profile.css?v=14',
-    '/static/interface/css/chats.css?v=11',
-    '/static/interface/css/dictionary.css?v=51',
-    '/static/interface/globe/globe.css?v=18',
-    '/static/interface/css/app-course-picker.css?v=14',
-  ].forEach(url => {
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = url;
-    document.head.appendChild(link);
-  });
-
-  ['/app/', '/app/?tab=lessons', '/app/?tab=games', '/app/?tab=dictionary', '/app/?tab=chats'].forEach(url => {
-    prefetchPage(url).catch(() => {});
-  });
-
-  const entriesUrl = root.dataset.dictionaryEntriesUrl;
-  const course = root.dataset.dictionaryCourse;
-  if (entriesUrl && course) {
-    fetch(entriesUrl.replace('COURSE', encodeURIComponent(course)) + '?limit=50&offset=0', {
-      credentials: 'same-origin',
-      headers: { Accept: 'application/json' },
-    }).catch(() => {});
-  }
-}
-
-initialPageReady.then(() => {
-  const schedule = window.requestIdleCallback || (callback => window.setTimeout(callback, 300));
-  schedule(prefetchAppResources);
 });

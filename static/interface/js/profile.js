@@ -1,6 +1,7 @@
 export function initializeProfilePage() {
 const controller = new AbortController();
 let toastTimer;
+const pendingPostRequests = new Map();
 
 function showToast(message) {
   const toast = document.getElementById('toast');
@@ -18,23 +19,53 @@ if (initialToast && initialToast.textContent.trim()) {
   showToast(initialToast.textContent.trim());
 }
 
-async function postProfileJson(url, payload) {
+document.addEventListener('submit', event => {
+  const form = event.target;
+  if (!form.matches(
+    'form.settings-row[method="post"], #profile-edit-form, '
+    + '.lang-prog-form, .course-sheet, .lang-seg',
+  )) {
+    return;
+  }
+  if (form.dataset.nativeSubmitting === 'true') {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    return;
+  }
+  form.dataset.nativeSubmitting = 'true';
+  const submitter = event.submitter || form.querySelector('[type="submit"]');
+  if (submitter) submitter.disabled = true;
+}, { capture: true, signal: controller.signal });
+
+function postProfileJson(url, payload) {
+  const body = JSON.stringify(payload);
+  const key = `${url}\n${body}`;
+  if (pendingPostRequests.has(key)) return pendingPostRequests.get(key);
+
   const csrf = document.cookie
     .split('; ')
     .find(cookie => cookie.startsWith('csrftoken='))
     ?.slice('csrftoken='.length);
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-CSRFToken': csrf ? decodeURIComponent(csrf) : '',
-    },
-    body: JSON.stringify(payload),
-    credentials: 'same-origin',
-  });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || response.statusText);
-  return data;
+  const request = (async () => {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': csrf ? decodeURIComponent(csrf) : '',
+      },
+      body,
+      credentials: 'same-origin',
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || response.statusText);
+    return data;
+  })();
+  pendingPostRequests.set(key, request);
+  request.then(
+    () => pendingPostRequests.delete(key),
+    () => pendingPostRequests.delete(key),
+  );
+  return request;
 }
 
 function updateSocialCounts() {
@@ -574,6 +605,10 @@ document.addEventListener('submit', async event => {
   if (form.id !== 'password-form') return;
 
   event.preventDefault();
+  if (form.dataset.submitting === 'true') return;
+  form.dataset.submitting = 'true';
+  const submitButton = form.querySelector('[type="submit"]');
+  submitButton.disabled = true;
   const values = new FormData(form);
   const errorBox = document.getElementById('password-error');
   errorBox.hidden = true;
@@ -600,6 +635,9 @@ document.addEventListener('submit', async event => {
   } catch (error) {
     errorBox.textContent = error.message;
     errorBox.hidden = false;
+  } finally {
+    form.dataset.submitting = 'false';
+    submitButton.disabled = false;
   }
 }, { signal: controller.signal });
 

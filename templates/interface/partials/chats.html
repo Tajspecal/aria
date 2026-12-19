@@ -47,15 +47,24 @@
       {% endif %}
     </div>
   {% elif selected_chat.folder == 'requests' %}
-    <div class="messages-feed" id="messages-feed">
+    <div class="messages-feed grouped-message-times" id="request-chat-messages">
       {% for message in selected_chat.messages %}
-      <div class="msg-bubble-row {{ message.side }}">
-        <div class="msg-bubble">{{ message.text }}</div>
-        <div class="msg-time">{{ message.time }}</div>
+      <div class="msg-bubble-row {{ message.side }}"
+           data-created-at="{{ message.created_at }}"
+           data-sender-id="{{ message.sender_id }}">
+        {% if message.side == 'outgoing' %}
+        <span class="msg-delivery-status" data-message-status="sent"
+              aria-label="{{ ui.chat_message_sent }}"
+              title="{{ ui.chat_message_sent }}">✓</span>
+        {% endif %}
+        <div class="msg-bubble">
+          <span class="msg-bubble-text">{{ message.text }}</span>
+        </div>
+        <span class="msg-time">{{ message.time }}</span>
       </div>
       {% empty %}
       <div class="msg-bubble-row system">
-        <div class="msg-system-pill">{{ ui.chat_request_pending }}</div>
+        <div class="msg-system-pill">{{ selected_chat.status_text }}</div>
       </div>
       {% endfor %}
       {% if selected_chat.incoming %}
@@ -75,19 +84,30 @@
            data-messages-url="{% if selected_chat.is_group %}{% url 'chats:group-messages' selected_chat.group_id %}{% else %}{% url 'chats:messages' selected_chat.conversation_id %}{% endif %}"
            data-user-id="{{ request.user.pk }}"
            data-socket-url="{% if selected_chat.is_group %}/ws/chats/groups/{{ selected_chat.group_id }}/{% else %}/ws/chats/{{ selected_chat.conversation_id }}/{% endif %}"
-           data-group-chat="{{ selected_chat.is_group|yesno:'true,false' }}">
+           data-group-chat="{{ selected_chat.is_group|yesno:'true,false' }}"
+           data-message-sent-label="{{ ui.chat_message_sent }}"
+           data-message-delivered-label="{{ ui.chat_message_delivered }}">
       {% for message in selected_chat.messages %}
       {% if message.is_system %}
-      <div class="msg-bubble-row system" data-message-id="{{ message.id }}">
+      <div class="msg-bubble-row system" data-message-id="{{ message.id }}" data-created-at="{{ message.created_at }}">
         <div class="msg-system-pill">{{ message.text }}</div>
       </div>
       {% else %}
-      <div class="msg-bubble-row {{ message.side }}" data-message-id="{{ message.id }}">
+      <div class="msg-bubble-row {{ message.side }}" data-message-id="{{ message.id }}" data-created-at="{{ message.created_at }}">
         {% if selected_chat.is_group and message.side == 'incoming' %}
         <div class="msg-sender">{{ message.sender_name }}</div>
         {% endif %}
-        <div class="msg-bubble">{{ message.text }}</div>
-        <div class="msg-time">{{ message.time }}</div>
+        {% if message.side == 'outgoing' %}
+        <span class="msg-delivery-status" data-message-status="{{ message.delivery_status|default:'sent' }}"
+              aria-label="{% if message.delivery_status == 'delivered' %}{{ ui.chat_message_delivered }}{% else %}{{ ui.chat_message_sent }}{% endif %}"
+              title="{% if message.delivery_status == 'delivered' %}{{ ui.chat_message_delivered }}{% else %}{{ ui.chat_message_sent }}{% endif %}">
+          {% if message.delivery_status == 'delivered' %}✓✓{% else %}✓{% endif %}
+        </span>
+        {% endif %}
+        <div class="msg-bubble">
+          <span class="msg-bubble-text">{{ message.text }}</span>
+        </div>
+        <span class="msg-time">{{ message.time }}</span>
       </div>
       {% endif %}
       {% endfor %}
@@ -191,23 +211,23 @@
       {% endif %}
       {% for chat in chats %}
         {% if chat.folder == 'requests' %}
-        <div class="suggest-row">
+        <a class="suggest-row chat-request-row" href="{{ chat.detail_url }}">
           <div class="suggest-left">
-            <a class="suggest-avatar" href="{{ chat.profile_url }}" style="background:{{ chat.gradient }}">{{ chat.initial }}</a>
+            <span class="suggest-avatar" style="background:{{ chat.gradient }}">{{ chat.initial }}</span>
             <div class="chat-mid">
-              <a class="suggest-handle chat-profile-link" href="{{ chat.profile_url }}">{{ chat.name }}</a>
+              <span class="suggest-handle">{{ chat.name }}</span>
               <div class="suggest-sub">{{ chat.last_message }}</div>
             </div>
           </div>
           <div class="suggest-actions">
             {% if chat.unread %}<span class="unread-badge">{{ chat.unread }}</span>{% endif %}
             {% if chat.incoming %}
-            <a class="follow-blue-btn" href="{{ chat.detail_url }}">{{ ui.chat_reply_request }}</a>
+            <span class="follow-blue-btn">{{ ui.chat_reply_request }}</span>
             {% else %}
             <span class="chat-request-waiting">{{ ui.chat_request_waiting }}</span>
             {% endif %}
           </div>
-        </div>
+        </a>
         {% else %}
         <a class="chat-row" href="{{ chat.detail_url }}">
           <div class="chat-avatar-box{% if chat.folder == 'channels' %} is-channel{% elif chat.is_group %} is-group{% endif %}{% if chat.online %} has-story{% endif %}"{% if chat.info_url %} data-chat-profile-url="{{ chat.info_url }}"{% elif chat.profile_url %} data-chat-profile-url="{{ chat.profile_url }}"{% endif %}>

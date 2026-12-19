@@ -1,3 +1,5 @@
+import uuid
+
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.db.models import Q
@@ -5,14 +7,14 @@ from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
-from interface.language_catalog import (
+from lessons.language_catalog import (
     SUPPORTED_LANGUAGE_CODES,
     normalize_language_code,
 )
 from users.models import ProfileBlock, ProfileFollow
-from interface.profile_data import PROFILE_THEMES
+from users.profile_data import PROFILE_THEMES
 
-from .api_common import MAX_MESSAGE_LENGTH
+from .api_common import MAX_MESSAGE_LENGTH, _with_group_delivery_counts
 from .models import GroupChatMessage, GroupConversation, GroupMember
 from .api_common import (
     _api_login_required,
@@ -328,12 +330,14 @@ def group_messages(request, group_id):
 
     if request.method == 'GET':
         messages = list(
-            group.messages.select_related(
-                'sender',
-                'sender__profile',
-            ).order_by(
-                '-created_at',
-                '-pk',
+            _with_group_delivery_counts(
+                group.messages.select_related(
+                    'sender',
+                    'sender__profile',
+                ).order_by(
+                    '-created_at',
+                    '-pk',
+                ),
             )[:100],
         )
         GroupMember.objects.filter(
@@ -367,25 +371,71 @@ def group_messages(request, group_id):
             status=400,
         )
 
-    message = GroupChatMessage.objects.create(
-        group=group,
-        sender=request.user,
-        content=content,
-    )
+    raw_client_message_id = body.get('client_message_id')
+    try:
+        client_message_id = (
+            uuid.UUID(raw_client_message_id)
+            if isinstance(raw_client_message_id, str)
+            else None
+        )
+    except ValueError:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_invalid')},
+            status=400,
+        )
+    if raw_client_message_id is not None and client_message_id is None:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_invalid')},
+            status=400,
+        )
+    if client_message_id is not None:
+        existing_message = _with_group_delivery_counts(
+            GroupChatMessage.objects.select_related(
+                'sender',
+                'sender__profile',
+            ).filter(
+                group=group,
+                sender=request.user,
+                client_message_id=client_message_id,
+            ),
+        ).first()
+        if existing_message:
+            return JsonResponse(
+                _serialize_group_message(existing_message, request.user),
+            )
+
+    if client_message_id is None:
+        message = GroupChatMessage.objects.create(
+            group=group,
+            sender=request.user,
+            content=content,
+        )
+        created = True
+    else:
+        message, created = GroupChatMessage.objects.get_or_create(
+            group=group,
+            sender=request.user,
+            client_message_id=client_message_id,
+            defaults={'content': content},
+        )
     now = timezone.now()
     GroupMember.objects.filter(group=group, user=request.user).update(
         last_read_at=now,
     )
-    group.updated_at = now
-    group.save(update_fields=['updated_at'])
-    message = GroupChatMessage.objects.select_related(
-        'sender',
-        'sender__profile',
-    ).get(pk=message.pk)
-    transaction.on_commit(
-        lambda: _broadcast_group_message(group.pk, message),
-    )
+    if created:
+        group.updated_at = now
+        group.save(update_fields=['updated_at'])
+    message = _with_group_delivery_counts(
+        GroupChatMessage.objects.select_related(
+            'sender',
+            'sender__profile',
+        ).filter(pk=message.pk),
+    ).get()
+    if created:
+        transaction.on_commit(
+            lambda: _broadcast_group_message(group.pk, message),
+        )
     return JsonResponse(
         _serialize_group_message(message, request.user),
-        status=201,
+        status=201 if created else 200,
     )

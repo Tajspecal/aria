@@ -3,13 +3,13 @@ from functools import wraps
 
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
-from django.db.models import Q
+from django.db.models import Count, IntegerField, OuterRef, Q, Subquery
 from django.http import JsonResponse
 
 from users.models import Profile
-from interface.translations import get_ui_text
+from users.translations import get_ui_text
 
-from .models import DirectConversation
+from .models import DirectConversation, GroupMember
 
 MAX_MESSAGE_LENGTH = 2000
 
@@ -68,13 +68,19 @@ def _serialize_message(message, viewer=None):
         'content': message.content,
         'created_at': message.created_at.isoformat(),
     }
+    if message.client_message_id:
+        data['client_message_id'] = str(message.client_message_id)
     if viewer is not None:
         data['is_mine'] = message.sender_id == viewer.pk
+        if message.sender_id == viewer.pk:
+            data['delivery_status'] = (
+                'delivered' if message.delivered_at else 'sent'
+            )
     return data
 
 
 def _serialize_group_message(message, viewer):
-    return {
+    data = {
         'id': message.pk,
         'sender_id': message.sender_id,
         'sender_name': _display_name(message.sender) if message.sender else '',
@@ -84,6 +90,40 @@ def _serialize_group_message(message, viewer):
         'is_system': message.is_system,
         'is_group': True,
     }
+    if message.client_message_id:
+        data['client_message_id'] = str(message.client_message_id)
+    if message.sender_id == viewer.pk:
+        recipient_count = getattr(message, 'recipient_count', 0) or 0
+        delivered_count = getattr(message, 'delivered_count', 0)
+        data['delivery_status'] = (
+            'delivered'
+            if recipient_count and delivered_count >= recipient_count
+            else 'sent'
+        )
+    return data
+
+
+def _with_group_delivery_counts(queryset):
+    eligible_recipients = GroupMember.objects.filter(
+        group_id=OuterRef('group_id'),
+        joined_at__lte=OuterRef('created_at'),
+        deleted_at__isnull=True,
+    ).exclude(
+        user_id=OuterRef('sender_id'),
+    ).order_by().values(
+        'group_id',
+    ).annotate(
+        recipient_count=Count('pk'),
+    ).values(
+        'recipient_count',
+    )[:1]
+    return queryset.annotate(
+        delivered_count=Count('deliveries__pk', distinct=True),
+        recipient_count=Subquery(
+            eligible_recipients,
+            output_field=IntegerField(),
+        ),
+    )
 
 
 def _broadcast_message(conversation_id, message):
@@ -92,6 +132,28 @@ def _broadcast_message(conversation_id, message):
         {
             'type': 'chat.message',
             'message': _serialize_message(message),
+        },
+    )
+
+
+def _broadcast_direct_delivery(conversation_id, message_id):
+    async_to_sync(get_channel_layer().group_send)(
+        f'chat_{conversation_id.hex}',
+        {
+            'type': 'chat.delivery',
+            'message_id': message_id,
+            'delivered': True,
+        },
+    )
+
+
+def _broadcast_group_delivery(group_id, message_id):
+    async_to_sync(get_channel_layer().group_send)(
+        f'group_{group_id.hex}',
+        {
+            'type': 'chat.delivery',
+            'message_id': message_id,
+            'delivered': True,
         },
     )
 

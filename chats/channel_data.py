@@ -1,8 +1,9 @@
 from django.utils import timezone
+from django.db.models import Prefetch
 
-from chats.models import Channel
-from interface.country_catalog import COUNTRY_OFFICIAL_LANGUAGES
-from interface.language_catalog import normalize_language_code
+from chats.models import Channel, ChannelPost
+from users.country_catalog import COUNTRY_OFFICIAL_LANGUAGES
+from lessons.language_catalog import normalize_language_code
 from users.models import ChannelSubscription
 
 def should_show_language_tag(country_code, language):
@@ -17,7 +18,13 @@ def get_channel_data(user=None):
     channel_rows = Channel.objects.filter(
         is_active=True,
     ).prefetch_related(
-        'posts',
+        Prefetch(
+            'posts',
+            queryset=ChannelPost.objects.filter(
+                is_published=True,
+            ).order_by('published_at', 'pk'),
+            to_attr='published_posts',
+        ),
     )
     subscriptions = {}
     if user:
@@ -52,8 +59,7 @@ def get_channel_data(user=None):
                 'comments': len(post.demo_comments),
                 'demo_comments': post.demo_comments,
             }
-            for post in channel.posts.all()
-            if post.is_published
+            for post in channel.published_posts
         ]
         last_read_at = subscriptions.get(channel.pk)
         unread_count = 0
@@ -63,8 +69,7 @@ def get_channel_data(user=None):
         ) and channel.administrator_id != getattr(user, 'pk', None):
             unread_count = sum(
                 last_read_at is None or post.published_at > last_read_at
-                for post in channel.posts.all()
-                if post.is_published
+                for post in channel.published_posts
             )
         subscriber_count = channel.subscriber_count
         channels.append({

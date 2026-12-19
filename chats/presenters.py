@@ -1,12 +1,12 @@
 from django.db.models import Q
 from django.utils import timezone
 
-from interface.language_catalog import (
+from lessons.language_catalog import (
     LANGUAGE_COUNTRY_CODES,
     normalize_language_code,
 )
 from users.models import Profile
-from interface.profile_data import PROFILE_THEMES
+from users.profile_data import PROFILE_THEMES
 
 CHAT_GRADIENTS = (
     'linear-gradient(150deg, #35BDF8, #5865F2, #7E42F5)',
@@ -44,18 +44,26 @@ def _direct_chat_data(user, conversation):
         if conversation.first_user_id == user.pk
         else conversation.first_user
     )
-    latest = conversation.messages.select_related('sender').order_by(
-        '-created_at',
-        '-pk',
-    ).first()
-    member = conversation.members.filter(user=user).first()
-    unread_count = 0
-    if member and member.last_read_at:
-        unread_count = conversation.messages.filter(
-            created_at__gt=member.last_read_at,
-        ).exclude(sender=user).count()
-    elif member:
-        unread_count = conversation.messages.exclude(sender=user).count()
+    unread_count = getattr(conversation, 'unread_count', None)
+    if unread_count is None:
+        latest = conversation.messages.order_by('-created_at', '-pk').first()
+        member = conversation.members.filter(user=user).first()
+        unread_count = 0
+        if member and member.last_read_at:
+            unread_count = conversation.messages.filter(
+                created_at__gt=member.last_read_at,
+            ).exclude(sender=user).count()
+        elif member:
+            unread_count = conversation.messages.exclude(sender=user).count()
+        latest_created_at = latest.created_at if latest else None
+        latest_content = latest.content if latest else ''
+    else:
+        latest_created_at = getattr(
+            conversation,
+            'latest_created_at',
+            None,
+        )
+        latest_content = getattr(conversation, 'latest_content', '') or ''
 
     return {
         'id': str(conversation.pk),
@@ -70,24 +78,32 @@ def _direct_chat_data(user, conversation):
         'online': False,
         'verified': False,
         'unread': unread_count,
-        'time': _chat_time(latest.created_at) if latest else '',
-        'status_text': _chat_time(latest.created_at) if latest else '',
-        'last_message': latest.content if latest else '',
+        'time': _chat_time(latest_created_at) if latest_created_at else '',
+        'status_text': _chat_time(latest_created_at) if latest_created_at else '',
+        'last_message': latest_content,
         '_updated_at': conversation.updated_at,
     }
 
 
 def _group_chat_data(user, group):
-    member = group.members.filter(user=user).first()
-    latest = group.messages.order_by('-created_at', '-pk').first()
-    unread_count = 0
-    member_count = group.members.filter(deleted_at__isnull=True).count()
-    if member and member.last_read_at:
-        unread_count = group.messages.filter(
-            created_at__gt=member.last_read_at,
-        ).exclude(sender=user).count()
-    elif member:
-        unread_count = group.messages.exclude(sender=user).count()
+    unread_count = getattr(group, 'unread_count', None)
+    member_count = getattr(group, 'member_count', None)
+    if unread_count is None or member_count is None:
+        member = group.members.filter(user=user).first()
+        latest = group.messages.order_by('-created_at', '-pk').first()
+        unread_count = 0
+        member_count = group.members.filter(deleted_at__isnull=True).count()
+        if member and member.last_read_at:
+            unread_count = group.messages.filter(
+                created_at__gt=member.last_read_at,
+            ).exclude(sender=user).count()
+        elif member:
+            unread_count = group.messages.exclude(sender=user).count()
+        latest_created_at = latest.created_at if latest else None
+        latest_content = latest.content if latest else ''
+    else:
+        latest_created_at = getattr(group, 'latest_created_at', None)
+        latest_content = getattr(group, 'latest_content', '') or ''
 
     group_language = normalize_language_code(group.language)
     return {
@@ -102,9 +118,9 @@ def _group_chat_data(user, group):
         'online': False,
         'verified': False,
         'unread': unread_count,
-        'time': _chat_time(latest.created_at) if latest else '',
+        'time': _chat_time(latest_created_at) if latest_created_at else '',
         'status_text': f'{member_count} members',
-        'last_message': latest.content if latest else '',
+        'last_message': latest_content,
         'member_count': member_count,
         'group_language': group_language,
         'group_country_code': LANGUAGE_COUNTRY_CODES.get(
@@ -123,6 +139,7 @@ def _request_chat_data(user, message_request):
         'id': f'req_{message_request.pk}',
         'request_id': message_request.pk,
         'folder': 'requests',
+        '_updated_at': message_request.updated_at,
         'profile_user_id': _public_profile_user_id(other_user),
         'name': _user_name(other_user),
         'handle': other_user.username,

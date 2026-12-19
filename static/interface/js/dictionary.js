@@ -384,23 +384,43 @@ export async function initializeDictionaryPage() {
       return cookie ? decodeURIComponent(cookie.slice('csrftoken='.length)) : '';
     }
 
-    async function requestDictionaryJson(url, options) {
-      const response = await fetch(url, Object.assign({
+    const pendingDictionaryRequests = new Map();
+
+    function requestDictionaryJson(url, options) {
+      const requestOptions = Object.assign({
         credentials: 'same-origin',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
           'X-CSRFToken': getCsrfToken()
         }
-      }, options || {}));
-      let payload;
-      try {
-        payload = await response.json();
-      } catch (error) {
-        throw new Error(t('review_error'));
+      }, options || {});
+      const key = [
+        requestOptions.method || 'GET',
+        url,
+        requestOptions.body || ''
+      ].join('\n');
+      if (pendingDictionaryRequests.has(key)) {
+        return pendingDictionaryRequests.get(key);
       }
-      if (!response.ok) throw new Error(payload.error || t('review_error'));
-      return payload;
+
+      const request = (async function () {
+        const response = await fetch(url, requestOptions);
+        let payload;
+        try {
+          payload = await response.json();
+        } catch (error) {
+          throw new Error(t('review_error'));
+        }
+        if (!response.ok) throw new Error(payload.error || t('review_error'));
+        return payload;
+      })();
+      pendingDictionaryRequests.set(key, request);
+      request.then(
+        function () { pendingDictionaryRequests.delete(key); },
+        function () { pendingDictionaryRequests.delete(key); }
+      );
+      return request;
     }
 
     function setPendingSubmissionCount(count) {

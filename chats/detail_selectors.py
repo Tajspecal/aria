@@ -3,6 +3,7 @@ import uuid
 from django.db.models import Q
 
 from chats.models import (
+    ChatMessage,
     DirectConversation,
     GroupConversation,
     GroupMember,
@@ -10,6 +11,7 @@ from chats.models import (
 )
 from users.models import ChannelSubscription, ProfileBlock
 
+from .api_common import _with_group_delivery_counts
 from .presenters import (
     _chat_time,
     _direct_chat_data,
@@ -64,6 +66,15 @@ def _group_detail(user, chat_id):
             ),
             'role': group_member.role,
         })
+    group_messages = _with_group_delivery_counts(
+        group.messages.select_related(
+            'sender',
+            'sender__profile',
+        ).order_by(
+            '-created_at',
+            '-pk',
+        ),
+    )[:100][::-1]
     selected_chat['messages'] = [
         {
             'side': (
@@ -73,15 +84,22 @@ def _group_detail(user, chat_id):
             ),
             'text': item.content,
             'time': _chat_time(item.created_at),
+            'created_at': item.created_at.isoformat(),
             'id': item.pk,
             'sender_name': _user_name(item.sender) if item.sender else '',
             'sender_id': item.sender_id,
             'is_system': item.is_system,
+            'delivery_status': (
+                'delivered'
+                if (
+                    item.sender_id == user.pk
+                    and item.recipient_count
+                    and item.delivered_count >= item.recipient_count
+                )
+                else 'sent'
+            ) if item.sender_id == user.pk else '',
         }
-        for item in group.messages.select_related(
-            'sender',
-            'sender__profile',
-        ).order_by('-created_at', '-pk')[:100][::-1]
+        for item in group_messages
     ]
     return selected_chat
 
@@ -122,7 +140,28 @@ def _request_detail(user, chat_id, blocked_user_ids):
             'side': 'incoming' if selected_chat['incoming'] else 'outgoing',
             'text': message_request.opening_message,
             'time': _chat_time(message_request.created_at),
+            'created_at': message_request.created_at.isoformat(),
+            'sender_id': message_request.sender_id,
         })
+    if message_request.conversation_id:
+        selected_chat['messages'].extend(
+            {
+                'side': (
+                    'outgoing' if item.sender_id == user.pk else 'incoming'
+                ),
+                'text': item.content,
+                'time': _chat_time(item.created_at),
+                'created_at': item.created_at.isoformat(),
+                'id': item.pk,
+                'sender_id': item.sender_id,
+            }
+            for item in ChatMessage.objects.filter(
+                conversation_id=message_request.conversation_id,
+            ).order_by(
+                'created_at',
+                'pk',
+            )[:100]
+        )
     return selected_chat
 
 
@@ -156,7 +195,11 @@ def _direct_detail(user, chat_id, blocked_user_ids):
             'side': 'outgoing' if item.sender_id == user.pk else 'incoming',
             'text': item.content,
             'time': _chat_time(item.created_at),
+            'created_at': item.created_at.isoformat(),
             'id': item.pk,
+            'delivery_status': (
+                'delivered' if item.delivered_at else 'sent'
+            ) if item.sender_id == user.pk else '',
         }
         for item in conversation.messages.order_by('-created_at', '-pk')[:100][::-1]
     ]

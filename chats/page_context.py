@@ -3,6 +3,7 @@ from urllib.parse import urlencode
 from django.http import Http404
 from django.urls import reverse
 from django.utils import timezone
+from django.db.models import Count
 
 from .models import (
     ChannelComment,
@@ -12,7 +13,7 @@ from .models import (
 )
 from .selectors import CHAT_FOLDERS, get_chat_page_data, get_unread_counts
 from users.models import ChannelSubscription
-from interface.profile_data import ACTIVE_LANGUAGES
+from users.profile_data import ACTIVE_LANGUAGES
 
 
 def _chat_params(request):
@@ -115,13 +116,26 @@ def _decorate_selected_chat(request, user, ui, ui_language, selected_chat):
                         f'{reverse("app")}?{urlencode(member_params)}'
                     )
         else:
+            channel_comment_counts = {
+                row['post_id']: row['comment_count']
+                for row in ChannelComment.objects.filter(
+                    channel_id=selected_chat['id'],
+                    post_id__in=[
+                        post['id'] for post in selected_chat['messages']
+                    ],
+                ).values(
+                    'post_id',
+                ).annotate(
+                    comment_count=Count('pk'),
+                )
+            }
             selected_chat['messages'] = [
                 {
                     **post,
-                    'comment_count': post['comments'] + ChannelComment.objects.filter(
-                        channel_id=selected_chat['id'],
-                        post_id=post['id'],
-                    ).count(),
+                    'comment_count': (
+                        post['comments']
+                        + channel_comment_counts.get(post['id'], 0)
+                    ),
                     'comments_url': (
                         f'{reverse("app")}?{urlencode({
                             **detail_params,
@@ -263,14 +277,17 @@ def build_chat_page_context(request, profile, ui, active_tab):
             'chat_notes': [],
             'my_note': '',
             'my_note_expires_at': '',
-            'request_count': 0,
             'chat_people': [],
         }
     )
     unread_counts = get_unread_counts(request.user)
     selected_chat = chat_data['selected_chat']
     if selected_chat and selected_chat['folder'] == 'requests':
-        selected_chat['status_text'] = ui['chat_folder_requests']
+        selected_chat['status_text'] = (
+            ui['chat_request_accept_first']
+            if selected_chat['incoming']
+            else ui['chat_request_waiting']
+        )
     if selected_chat and selected_chat.get('is_group'):
         selected_chat['status_text'] = (
             f"{selected_chat['member_count']} "
@@ -304,7 +321,6 @@ def build_chat_page_context(request, profile, ui, active_tab):
             'unread_count': unread_counts[folder],
         }
         for folder in CHAT_FOLDERS
-        if folder != 'requests' or chat_data['request_count'] > 0
     ]
 
     return {

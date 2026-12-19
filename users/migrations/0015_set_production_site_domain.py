@@ -15,8 +15,8 @@ def set_production_site_domain(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('interface', '0002_dictionarysubmission_show_author'),
         ('sites', '0002_alter_domain_unique'),
+        ('users', '0013_profile_last_username_change_at'),
     ]
 
     operations = [

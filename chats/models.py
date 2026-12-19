@@ -82,6 +82,12 @@ class ConversationMember(models.Model):
                 name='unique_conversation_member',
             ),
         ]
+        indexes = [
+            models.Index(
+                fields=('conversation', 'user', 'deleted_at'),
+                name='conversation_member_lookup_idx',
+            ),
+        ]
 
 
 class ChatMessage(models.Model):
@@ -96,6 +102,8 @@ class ChatMessage(models.Model):
         related_name='sent_chat_messages',
     )
     content = models.CharField(max_length=2000)
+    client_message_id = models.UUIDField(null=True, blank=True)
+    delivered_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
     class Meta:
@@ -104,6 +112,13 @@ class ChatMessage(models.Model):
             models.Index(
                 fields=('conversation', 'created_at', 'id'),
                 name='chat_message_order_idx',
+            ),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=('conversation', 'sender', 'client_message_id'),
+                condition=Q(client_message_id__isnull=False),
+                name='unique_direct_client_message',
             ),
         ]
 
@@ -148,6 +163,16 @@ class MessageRequest(models.Model):
 
     class Meta:
         ordering = ('-created_at',)
+        indexes = [
+            models.Index(
+                fields=('recipient', 'status', 'hidden_for_recipient', 'recipient_read_at'),
+                name='message_request_inbox_idx',
+            ),
+            models.Index(
+                fields=('sender', 'status', 'hidden_for_sender'),
+                name='message_request_sent_idx',
+            ),
+        ]
         constraints = [
             models.CheckConstraint(
                 condition=~Q(sender=F('recipient')),
@@ -217,6 +242,12 @@ class GroupMember(models.Model):
                 name='unique_chat_group_member',
             ),
         ]
+        indexes = [
+            models.Index(
+                fields=('group', 'user', 'deleted_at'),
+                name='group_member_lookup_idx',
+            ),
+        ]
 
 
 class GroupChatMessage(models.Model):
@@ -233,6 +264,7 @@ class GroupChatMessage(models.Model):
         blank=True,
     )
     content = models.CharField(max_length=2000)
+    client_message_id = models.UUIDField(null=True, blank=True)
     is_system = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
@@ -244,9 +276,38 @@ class GroupChatMessage(models.Model):
                 name='group_message_order_idx',
             ),
         ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=('group', 'sender', 'client_message_id'),
+                condition=Q(client_message_id__isnull=False),
+                name='unique_group_client_message',
+            ),
+        ]
 
     def __str__(self):
         return f'Group message {self.pk} in {self.group_id}'
+
+
+class GroupMessageDelivery(models.Model):
+    message = models.ForeignKey(
+        GroupChatMessage,
+        on_delete=models.CASCADE,
+        related_name='deliveries',
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='delivered_group_messages',
+    )
+    delivered_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=('message', 'user'),
+                name='unique_group_message_delivery',
+            ),
+        ]
 
 
 class Channel(models.Model):
@@ -316,6 +377,12 @@ class ChannelPost(models.Model):
 
     class Meta:
         ordering = ('published_at', 'pk')
+        indexes = [
+            models.Index(
+                fields=('channel', 'is_published', 'published_at'),
+                name='channel_post_feed_idx',
+            ),
+        ]
         constraints = [
             models.UniqueConstraint(
                 fields=('channel', 'post_id'),

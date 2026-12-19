@@ -7,8 +7,8 @@ from chats.selectors import (
     get_chat_page_data,
     get_unread_counts,
 )
-from interface.country_catalog import COUNTRY_OFFICIAL_LANGUAGES
-from interface.language_catalog import LANGUAGE_COUNTRY_CODES
+from users.country_catalog import COUNTRY_OFFICIAL_LANGUAGES
+from lessons.language_catalog import LANGUAGE_COUNTRY_CODES
 
 __all__ = [
     'CHAT_FOLDERS',

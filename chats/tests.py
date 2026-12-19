@@ -6,7 +6,9 @@ from asgiref.sync import async_to_sync, sync_to_async
 from channels.routing import URLRouter
 from channels.testing import WebsocketCommunicator
 from django.contrib.auth.models import User
+from django.db import connection
 from django.test import Client, TestCase, TransactionTestCase
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
@@ -32,7 +34,7 @@ from .models import (
     MessageRequest,
 )
 from .routing import websocket_urlpatterns
-from .selectors import get_unread_counts
+from .selectors import get_chat_page_data, get_unread_counts
 
 
 class ChatApiTests(TestCase):
@@ -85,6 +87,71 @@ class ChatApiTests(TestCase):
             user=self.recipient,
         )
         return conversation
+
+    def test_primary_chat_list_uses_bounded_queries_for_many_chats(self):
+        now = timezone.now()
+        for index in range(3):
+            peer = User.objects.create_user(username=f'peer-{index}')
+            first_user, second_user = sorted(
+                (self.sender, peer),
+                key=lambda user: user.pk,
+            )
+            conversation = DirectConversation.objects.create(
+                first_user=first_user,
+                second_user=second_user,
+            )
+            ConversationMember.objects.create(
+                conversation=conversation,
+                user=self.sender,
+            )
+            ConversationMember.objects.create(
+                conversation=conversation,
+                user=peer,
+            )
+            ChatMessage.objects.create(
+                conversation=conversation,
+                sender=peer,
+                content=f'Direct message {index}',
+            )
+
+            group = GroupConversation.objects.create(
+                creator=self.sender,
+                name=f'Group {index}',
+            )
+            GroupMember.objects.create(
+                group=group,
+                user=self.sender,
+                last_read_at=now - timedelta(hours=1),
+            )
+            GroupMember.objects.create(group=group, user=peer)
+            GroupChatMessage.objects.create(
+                group=group,
+                sender=peer,
+                content=f'Group message {index}',
+            )
+
+        with CaptureQueriesContext(connection) as queries:
+            data = get_chat_page_data(
+                self.sender,
+                'ru',
+                'primary',
+                '',
+                'all',
+                '',
+            )
+
+        self.assertLessEqual(len(queries), 15)
+        direct_chats = [
+            chat for chat in data['chats'] if not chat.get('is_group')
+        ]
+        group_chats = [
+            chat for chat in data['chats'] if chat.get('is_group')
+        ]
+        self.assertEqual(len(direct_chats), 3)
+        self.assertEqual(len(group_chats), 3)
+        self.assertTrue(all(chat['unread'] == 1 for chat in direct_chats))
+        self.assertTrue(all(chat['unread'] == 1 for chat in group_chats))
+        self.assertTrue(all(chat['member_count'] == 2 for chat in group_chats))
 
     def test_request_search_hides_private_users_and_rejects_self(self):
         Profile.objects.filter(user=self.recipient).update(public_profile=False)
@@ -293,22 +360,26 @@ class ChatApiTests(TestCase):
             opening_message='Unread request',
         )
         url = reverse('chats:unread-counts')
-        self.assertEqual(self.client.get(url).json()['requests'], 1)
+        counts = self.client.get(url).json()
+        self.assertEqual(counts['primary'], 1)
+        self.assertEqual(counts['requests'], 0)
 
         page = self.client.get(
             reverse('app'),
             {
                 'tab': 'chats',
-                'folder': 'requests',
+                'folder': 'primary',
                 'chat': f'req_{message_request.pk}',
             },
         )
 
         self.assertEqual(page.status_code, 200)
+        self.assertContains(page, 'Принять')
+        self.assertContains(page, 'Отклонить')
+        self.assertNotContains(page, '>Запросы<')
         message_request.refresh_from_db()
         self.assertIsNotNone(message_request.recipient_read_at)
-        self.assertEqual(self.client.get(url).json()['requests'], 0)
-        self.assertEqual(page.context['request_count'], 1)
+        self.assertEqual(self.client.get(url).json()['primary'], 0)
 
     def test_only_channel_administrator_can_publish_posts(self):
         channel = Channel.objects.get(pk='ch_sgh')
@@ -388,10 +459,25 @@ class ChatApiTests(TestCase):
             {'content': 'Fourth message'},
         )
         self.assertEqual(response.status_code, 403)
+        request_id = MessageRequest.objects.get(
+            sender=self.sender,
+            recipient=self.recipient,
+        ).pk
+        sender_detail = self.client.get(
+            reverse('app'),
+            {
+                'tab': 'chats',
+                'folder': 'primary',
+                'chat': f'req_{request_id}',
+            },
+        )
+        for index in range(1, 4):
+            self.assertContains(sender_detail, f'Message {index}')
 
         sender_page = self.client.get(reverse('app'), {'tab': 'chats'})
         self.assertContains(sender_page, 'Recipient')
         self.assertNotContains(sender_page, '>Запросы<')
+        self.assertContains(sender_page, 'Ожидает ответа')
 
         self.client.force_login(self.recipient)
         response = self.post_json(
@@ -402,7 +488,75 @@ class ChatApiTests(TestCase):
 
         self.client.force_login(self.recipient)
         page = self.client.get(reverse('app'), {'tab': 'chats'})
-        self.assertContains(page, 'Запросы')
+        self.assertContains(page, 'Sender')
+        self.assertContains(page, 'Ответить')
+        self.assertNotContains(page, '>Запросы<')
+        self.assertContains(page, f'chat=req_{request_id}')
+        detail = self.client.get(
+            reverse('app'),
+            {
+                'tab': 'chats',
+                'folder': 'primary',
+                'chat': f'req_{request_id}',
+            },
+        )
+        for index in range(1, 4):
+            self.assertContains(detail, f'Message {index}')
+        self.assertContains(detail, 'Принять')
+        self.assertContains(detail, 'Отклонить')
+
+    def test_chat_message_client_id_makes_direct_and_group_retries_idempotent(self):
+        conversation = self.create_conversation()
+        client_message_id = str(uuid.uuid4())
+        direct_url = reverse('chats:messages', args=[conversation.pk])
+        payload = {
+            'content': 'One message only',
+            'client_message_id': client_message_id,
+        }
+
+        first_response = self.post_json(direct_url, payload)
+        retry_response = self.post_json(direct_url, payload)
+
+        self.assertEqual(first_response.status_code, 201)
+        self.assertEqual(retry_response.status_code, 200)
+        self.assertEqual(
+            retry_response.json()['id'],
+            first_response.json()['id'],
+        )
+        self.assertEqual(
+            ChatMessage.objects.filter(conversation=conversation).count(),
+            1,
+        )
+        self.assertEqual(
+            retry_response.json()['client_message_id'],
+            client_message_id,
+        )
+
+        group = GroupConversation.objects.create(
+            creator=self.sender,
+            name='Idempotent group',
+        )
+        GroupMember.objects.create(group=group, user=self.sender)
+        GroupMember.objects.create(group=group, user=self.recipient)
+        group_url = reverse('chats:group-messages', args=[group.pk])
+        group_payload = {
+            'content': 'One group message only',
+            'client_message_id': str(uuid.uuid4()),
+        }
+
+        first_group_response = self.post_json(group_url, group_payload)
+        group_retry_response = self.post_json(group_url, group_payload)
+
+        self.assertEqual(first_group_response.status_code, 201)
+        self.assertEqual(group_retry_response.status_code, 200)
+        self.assertEqual(
+            group_retry_response.json()['id'],
+            first_group_response.json()['id'],
+        )
+        self.assertEqual(
+            GroupChatMessage.objects.filter(group=group).count(),
+            1,
+        )
 
     def test_incoming_request_can_be_accepted_and_starts_direct_chat(self):
         message_request = MessageRequest.objects.create(
@@ -440,6 +594,58 @@ class ChatApiTests(TestCase):
         response = self.post_json(url, {'action': 'accept'})
         self.assertEqual(response.status_code, 404)
         self.assertFalse(DirectConversation.objects.exists())
+
+    def test_declined_request_disappears_from_primary_and_cannot_reopen(self):
+        created = self.post_json(
+            reverse('chats:create-request'),
+            {'recipient_id': self.recipient.pk, 'opening_message': 'Hello'},
+        )
+        conversation_id = created.json()['conversation_id']
+        message_request = MessageRequest.objects.get(
+            conversation_id=conversation_id,
+        )
+
+        self.client.force_login(self.recipient)
+        declined = self.post_json(
+            reverse('chats:request-action', args=[message_request.pk]),
+            {'action': 'decline'},
+        )
+        self.assertEqual(declined.json()['status'], 'declined')
+        self.assertFalse(
+            ConversationMember.objects.filter(
+                conversation_id=conversation_id,
+                deleted_at__isnull=True,
+            ).exists(),
+        )
+
+        self.client.force_login(self.sender)
+        self.assertEqual(
+            self.post_json(
+                reverse('chats:create-request'),
+                {'recipient_id': self.recipient.pk},
+            ).status_code,
+            409,
+        )
+        chat_data = get_chat_page_data(
+            self.sender,
+            'ru',
+            'primary',
+            '',
+            'all',
+            '',
+        )
+        self.assertFalse(any(
+            chat.get('conversation_id') == conversation_id
+            for chat in chat_data['chats']
+        ))
+
+        self.client.force_login(self.recipient)
+        self.assertEqual(
+            self.client.get(
+                reverse('chats:messages', args=[conversation_id]),
+            ).status_code,
+            404,
+        )
 
     def test_messages_are_limited_to_participants_and_validated(self):
         conversation = self.create_conversation()
@@ -792,6 +998,14 @@ class AuthenticatedChatWebSocketTests(TransactionTestCase):
         communicator.scope['user'] = user
         return communicator
 
+    def _group_communicator(self, user, group):
+        communicator = WebsocketCommunicator(
+            URLRouter(websocket_urlpatterns),
+            f'/ws/chats/groups/{group.pk}/',
+        )
+        communicator.scope['user'] = user
+        return communicator
+
     def test_only_conversation_members_connect_and_receive_events(self):
         async def verify_connections_and_delivery():
             member_socket = self._communicator(self.member)
@@ -848,6 +1062,146 @@ class AuthenticatedChatWebSocketTests(TransactionTestCase):
                 ).created_at.isoformat(),
             },
         )
+
+    def test_recipient_delivery_ack_updates_sender_message_status(self):
+        sender_socket = self._communicator(self.other_member)
+        recipient_socket = self._communicator(self.member)
+
+        async def verify_delivery_ack():
+            sender_connected, _ = await sender_socket.connect()
+            recipient_connected, _ = await recipient_socket.connect()
+            if not sender_connected or not recipient_connected:
+                return sender_connected, recipient_connected, None, None, None
+
+            response = await sync_to_async(
+                self.message_client.post,
+                thread_sensitive=True,
+            )(
+                reverse('chats:messages', args=[self.conversation.pk]),
+                data=json.dumps({'content': 'Delivery receipt'}),
+                content_type='application/json',
+            )
+            sender_message = await sender_socket.receive_json_from()
+            recipient_message = await recipient_socket.receive_json_from()
+            await recipient_socket.send_json_to({
+                'type': 'delivered',
+                'message_id': recipient_message['id'],
+            })
+            delivery = await sender_socket.receive_json_from()
+            history = await sync_to_async(
+                self.message_client.get,
+                thread_sensitive=True,
+            )(reverse('chats:messages', args=[self.conversation.pk]))
+            await sender_socket.disconnect()
+            await recipient_socket.disconnect()
+            return (
+                sender_connected,
+                recipient_connected,
+                response,
+                sender_message,
+                delivery,
+                history,
+            )
+
+        (
+            sender_connected,
+            recipient_connected,
+            response,
+            sender_message,
+            delivery,
+            history,
+        ) = async_to_sync(verify_delivery_ack)()
+
+        self.assertTrue(sender_connected)
+        self.assertTrue(recipient_connected)
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(sender_message['content'], 'Delivery receipt')
+        self.assertEqual(delivery['type'], 'delivery')
+        self.assertTrue(delivery['delivered'])
+        self.assertEqual(
+            history.json()['messages'][0]['delivery_status'],
+            'delivered',
+        )
+        message = ChatMessage.objects.get(content='Delivery receipt')
+        self.assertIsNotNone(message.delivered_at)
+        page = self.message_client.get(
+            reverse('app'),
+            {'tab': 'chats', 'chat': str(self.conversation.pk)},
+        )
+        self.assertContains(page, 'msg-delivery-status')
+        self.assertContains(page, '✓✓')
+
+    def test_group_message_delivery_waits_for_every_active_recipient(self):
+        group = GroupConversation.objects.create(
+            creator=self.other_member,
+            name='Delivery receipts',
+        )
+        GroupMember.objects.create(group=group, user=self.other_member)
+        GroupMember.objects.create(group=group, user=self.member)
+        GroupMember.objects.create(group=group, user=self.outsider)
+        sender_socket = self._group_communicator(self.other_member, group)
+        first_recipient_socket = self._group_communicator(self.member, group)
+        second_recipient_socket = self._group_communicator(self.outsider, group)
+
+        async def verify_group_delivery_acknowledgements():
+            connected = [
+                await sender_socket.connect(),
+                await first_recipient_socket.connect(),
+                await second_recipient_socket.connect(),
+            ]
+            if not all(status for status, _ in connected):
+                return connected, None, None, None
+
+            response = await sync_to_async(
+                self.message_client.post,
+                thread_sensitive=True,
+            )(
+                reverse('chats:group-messages', args=[group.pk]),
+                data=json.dumps({'content': 'Group delivery receipt'}),
+                content_type='application/json',
+            )
+            sender_message = await sender_socket.receive_json_from()
+            first_message = await first_recipient_socket.receive_json_from()
+            second_message = await second_recipient_socket.receive_json_from()
+            await first_recipient_socket.send_json_to({
+                'type': 'delivered',
+                'message_id': first_message['id'],
+            })
+            await second_recipient_socket.send_json_to({
+                'type': 'delivered',
+                'message_id': second_message['id'],
+            })
+            delivery = await sender_socket.receive_json_from()
+            history = await sync_to_async(
+                self.message_client.get,
+                thread_sensitive=True,
+            )(reverse('chats:group-messages', args=[group.pk]))
+            await sender_socket.disconnect()
+            await first_recipient_socket.disconnect()
+            await second_recipient_socket.disconnect()
+            return connected, response, sender_message, delivery, history
+
+        connected, response, sender_message, delivery, history = async_to_sync(
+            verify_group_delivery_acknowledgements,
+        )()
+
+        self.assertTrue(all(status for status, _ in connected))
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(sender_message['content'], 'Group delivery receipt')
+        self.assertEqual(delivery['type'], 'delivery')
+        self.assertTrue(delivery['delivered'])
+        self.assertEqual(
+            history.json()['messages'][0]['delivery_status'],
+            'delivered',
+        )
+        message = GroupChatMessage.objects.get(content='Group delivery receipt')
+        self.assertEqual(message.deliveries.count(), 2)
+        page = self.message_client.get(
+            reverse('app'),
+            {'tab': 'chats', 'chat': f'grp_{group.pk}'},
+        )
+        self.assertContains(page, 'msg-delivery-status')
+        self.assertContains(page, '✓✓')
 
     def test_blocked_users_can_still_connect_to_read_only_direct_chat(self):
         ProfileBlock.objects.create(

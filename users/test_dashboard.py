@@ -8,14 +8,16 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.core.cache import cache
 
-from dictionary.models import Concept, DictionaryEntry, Language
-from interface.app_context import build_app_context
-from interface.models import DictionarySubmission, DictionarySubmissionVote
-from interface.translations import (
-    AUTH_TEXT,
-    DICTIONARY_LANGUAGES,
-    DICTIONARY_TEXT,
+from dictionary.models import (
+    Concept,
+    DictionaryEntry,
+    DictionarySubmission,
+    DictionarySubmissionVote,
+    Language,
 )
+from dictionary.translations import DICTIONARY_LANGUAGES, DICTIONARY_TEXT
+from users.dashboard_context import build_app_context
+from users.translations import AUTH_TEXT
 from users.models import Profile
 
 
@@ -37,7 +39,7 @@ class InterfaceTranslationTests(TestCase):
 
         self.assertContains(response, 'id="auth-translations-data"')
         self.assertEqual(response.context['auth_translations'], AUTH_TEXT)
-        self.assertContains(response, 'interface/js/auth.js?v=19')
+        self.assertContains(response, 'interface/js/auth.js?v=20')
         self.assertNotContains(response, 'auth-translations.js')
 
     def test_dictionary_translations_are_only_embedded_on_dictionary_tab(self):

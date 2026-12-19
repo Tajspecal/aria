@@ -83,6 +83,24 @@ class AppContextPerformanceTests(TestCase):
         self.assertEqual(context['following_list'], [])
 
 
+class LessonsTabTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username='lessons_tab_user',
+            password='simple',
+        )
+        self.client.force_login(self.user)
+
+    def test_lessons_tab_loads_the_pamir_interface_assets(self):
+        response = self.client.get(reverse('app'), {'tab': 'lessons'})
+
+        self.assertContains(response, 'interface/css/lessons.css')
+        self.assertContains(response, 'interface/js/lessons.js')
+        self.assertContains(response, 'class="lesson-embed"')
+        self.assertContains(response, 'lessons-shughni.html')
+        self.assertNotContains(response, 'soon_badge')
+
+
 class DictionaryTabTests(TestCase):
     def setUp(self):
         cache.clear()

@@ -24,6 +24,10 @@ async function initializePage(documentNode) {
     const module = await loadModule(root.dataset.pageModule);
     return module.initializeDictionaryPage();
   }
+  if (activeTab === 'lessons') {
+    const module = await loadModule(root.dataset.pageModule);
+    return module.initializeLessonsPage();
+  }
 
   const profileModule = await loadModule(root.dataset.profileModule);
   const disposeProfile = profileModule.initializeProfilePage();

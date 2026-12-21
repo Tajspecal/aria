@@ -135,7 +135,6 @@ class ChatApiTests(TestCase):
                 self.sender,
                 'ru',
                 'primary',
-                '',
                 'all',
                 '',
             )
@@ -630,7 +629,6 @@ class ChatApiTests(TestCase):
             self.sender,
             'ru',
             'primary',
-            '',
             'all',
             '',
         )

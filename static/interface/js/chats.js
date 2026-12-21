@@ -5,8 +5,18 @@ const expiryTimers = [];
 const chatFabToggle = document.getElementById('chat-fab-toggle-btn');
 const newMessagePanel = document.getElementById('chat-new-message-panel');
 const chatToast = document.getElementById('toast');
+const chatPage = document.querySelector('.chat-page');
+const chatSelectionToolbar = document.querySelector('[data-chat-selection-toolbar]');
 let chatToastTimer;
 let userSearchTimer;
+let chatSearchTimer;
+let chatLongPressTimer;
+let chatClickSuppressTimer;
+let pressedChatRow;
+let pressStartX = 0;
+let pressStartY = 0;
+let suppressChatClickRow;
+let chatSelectionMode = false;
 const selectedGroupUsers = new Map();
 let selectedGroupTheme = 0;
 const pendingPostRequests = new Map();
@@ -43,6 +53,93 @@ function showChatNotice(message) {
     chatToast.classList.remove('show');
     chatToast.hidden = true;
   }, 2300);
+}
+
+function updateChatSelectionCount() {
+  if (!chatPage || !chatSelectionToolbar) return;
+  const selectedRows = chatPage.querySelectorAll(
+    '[data-selectable-chat].is-selected',
+  );
+  chatSelectionToolbar.querySelector('[data-chat-selection-count]').textContent =
+    String(selectedRows.length);
+  chatSelectionToolbar.querySelector('[data-chat-selection-delete]').disabled =
+    selectedRows.length === 0;
+}
+
+function setChatSelectionMode(enabled) {
+  if (!chatPage || !chatSelectionToolbar) return;
+  chatSelectionMode = enabled;
+  chatPage.classList.toggle('is-selecting', enabled);
+  chatSelectionToolbar.hidden = !enabled;
+  if (!enabled) {
+    chatPage.querySelectorAll('[data-selectable-chat].is-selected')
+      .forEach(row => row.classList.remove('is-selected'));
+  }
+  updateChatSelectionCount();
+}
+
+function toggleChatSelection(row) {
+  row.classList.toggle('is-selected');
+  updateChatSelectionCount();
+}
+
+function clearChatLongPress() {
+  clearTimeout(chatLongPressTimer);
+  pressedChatRow = null;
+}
+
+if (chatPage && chatSelectionToolbar) {
+  chatPage.addEventListener('pointerdown', event => {
+    const row = event.target.closest('[data-selectable-chat]');
+    if (!row || chatSelectionMode || event.button !== 0 || !event.isPrimary) return;
+
+    pressedChatRow = row;
+    pressStartX = event.clientX;
+    pressStartY = event.clientY;
+    chatLongPressTimer = window.setTimeout(() => {
+      if (!pressedChatRow) return;
+      setChatSelectionMode(true);
+      pressedChatRow.classList.add('is-selected');
+      updateChatSelectionCount();
+      suppressChatClickRow = pressedChatRow;
+      clearTimeout(chatClickSuppressTimer);
+      chatClickSuppressTimer = window.setTimeout(() => {
+        suppressChatClickRow = null;
+      }, 1000);
+    }, 450);
+  }, { signal: controller.signal });
+
+  document.addEventListener('pointermove', event => {
+    if (!pressedChatRow) return;
+    if (Math.abs(event.clientX - pressStartX) > 10 ||
+        Math.abs(event.clientY - pressStartY) > 10) {
+      clearChatLongPress();
+    }
+  }, { signal: controller.signal });
+
+  document.addEventListener('pointerup', clearChatLongPress, {
+    signal: controller.signal,
+  });
+  document.addEventListener('pointercancel', clearChatLongPress, {
+    signal: controller.signal,
+  });
+
+  window.addEventListener('click', event => {
+    const row = event.target.closest('[data-selectable-chat]');
+    if (!row) return;
+    if (row === suppressChatClickRow) {
+      event.preventDefault();
+      event.stopPropagation();
+      suppressChatClickRow = null;
+      clearTimeout(chatClickSuppressTimer);
+      return;
+    }
+    if (chatSelectionMode) {
+      event.preventDefault();
+      event.stopPropagation();
+      toggleChatSelection(row);
+    }
+  }, { capture: true, signal: controller.signal });
 }
 
 function channelMuteKey(button) {
@@ -707,45 +804,37 @@ document.addEventListener('input', event => {
   const inChatSearch = input.id === 'chat-search-input';
   const inGroupMemberSearch = input.id === 'chat-group-user-search';
   const inGroupInviteSearch = input.id === 'chat-group-invite-search';
-  if (!inChatSearch && !inGroupMemberSearch && !inGroupInviteSearch) return;
 
-  clearTimeout(userSearchTimer);
-  const query = input.value.trim().replace(/^@/, '').trim();
-  if (inGroupInviteSearch) {
-    userSearchTimer = setTimeout(() => loadGroupInviteUsers(query), 250);
-    return;
-  }
-  if (inGroupMemberSearch) {
-    clearTimeout(userSearchTimer);
-    userSearchTimer = setTimeout(() => loadMutualGroupUsers(query), 250);
-    return;
-  }
-  const results = document.getElementById(
-    inGroupMemberSearch ? 'chat-group-user-results' : 'chat-user-search-results',
-  );
-  results.replaceChildren();
-  results.hidden = true;
-  if (query.length < 2) return;
+  if (inChatSearch) {
+    clearTimeout(chatSearchTimer);
+    const results = document.getElementById('chat-user-search-results');
+    const query = input.value.trim().replace(/^@/, '').trim();
+    results.replaceChildren();
+    results.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+    if (query.length < 2) return;
 
-  userSearchTimer = setTimeout(async () => {
-    try {
-      const response = await fetch(
-        `${results.dataset.searchUrl}?q=${encodeURIComponent(query)}`,
-        {
-          credentials: 'same-origin',
-        },
-      );
-      if (!response.ok) throw new Error(`Search failed (${response.status}).`);
-      const data = await response.json();
-      results.replaceChildren();
-      data.results.forEach(user => {
-        if (inChatSearch) {
+    chatSearchTimer = setTimeout(async () => {
+      try {
+        const response = await fetch(
+          `${results.dataset.searchUrl}?q=${encodeURIComponent(query)}`,
+          { credentials: 'same-origin' },
+        );
+        if (!response.ok) throw new Error(`Search failed (${response.status}).`);
+        const data = await response.json();
+        if (input.value.trim().replace(/^@/, '').trim() !== query) return;
+        results.replaceChildren();
+        data.results.forEach(user => {
           const row = document.createElement('a');
-          const profileUrl = new URL(results.dataset.profileUrl, window.location.origin);
+          const profileUrl = new URL(
+            results.dataset.profileUrl,
+            window.location.origin,
+          );
           profileUrl.searchParams.set('tab', 'chats');
           profileUrl.searchParams.set('profile', user.id);
           row.href = profileUrl.toString();
           row.className = 'chat-profile-search-result';
+          row.setAttribute('role', 'option');
           const avatar = document.createElement('span');
           avatar.className = 'chat-search-result-avatar';
           avatar.textContent = user.display_name.slice(0, 1).toUpperCase();
@@ -758,28 +847,28 @@ document.addEventListener('input', event => {
           identity.append(name, username);
           row.append(avatar, identity);
           results.append(row);
-          return;
-        }
+        });
+        results.hidden = data.results.length === 0;
+        input.setAttribute('aria-expanded', String(!results.hidden));
+      } catch (error) {
+        showChatNotice(error.message);
+      }
+    }, 1500);
+    return;
+  }
+  if (!inGroupMemberSearch && !inGroupInviteSearch) return;
 
-        const row = document.createElement('button');
-        row.type = 'button';
-        row.className = 'member-pick-row';
-        if (inGroupMemberSearch) {
-          row.dataset.groupUserId = user.id;
-        } else {
-          row.dataset.userId = user.id;
-          row.dataset.displayName = user.display_name;
-          row.dataset.username = user.username;
-        }
-        row.textContent = `${user.display_name} (@${user.username})`;
-        results.append(row);
-      });
-
-      results.hidden = data.results.length === 0;
-    } catch (error) {
-      showChatNotice(error.message);
-    }
-  }, 250);
+  clearTimeout(userSearchTimer);
+  const query = input.value.trim().replace(/^@/, '').trim();
+  if (inGroupInviteSearch) {
+    userSearchTimer = setTimeout(() => loadGroupInviteUsers(query), 250);
+    return;
+  }
+  if (inGroupMemberSearch) {
+    clearTimeout(userSearchTimer);
+    userSearchTimer = setTimeout(() => loadMutualGroupUsers(query), 250);
+    return;
+  }
 }, { signal: controller.signal });
 
 document.addEventListener('click', async event => {
@@ -921,15 +1010,8 @@ document.addEventListener('click', async event => {
     newMessagePanel.hidden = !newMessagePanel.hidden;
     toggle.setAttribute('aria-expanded', String(!newMessagePanel.hidden));
     if (!newMessagePanel.hidden) {
-      newMessagePanel.querySelector('[data-open-chat-user-search]').focus();
+      newMessagePanel.querySelector('[data-open-chat-group]').focus();
     }
-    return;
-  }
-
-  if (event.target.closest('[data-open-chat-user-search]')) {
-    newMessagePanel.hidden = true;
-    chatFabToggle.setAttribute('aria-expanded', 'false');
-    document.getElementById('chat-search-input').focus();
     return;
   }
 
@@ -952,40 +1034,38 @@ document.addEventListener('click', async event => {
     return;
   }
 
-  if (event.target.closest('[data-open-chat-delete]')) {
-    newMessagePanel.hidden = true;
-    chatFabToggle.setAttribute('aria-expanded', 'false');
-    document.querySelectorAll('[data-chat-delete-id]').forEach(input => {
-      input.checked = false;
-    });
-    const deleteButton = document.getElementById('chat-delete-selected');
-    if (deleteButton) deleteButton.disabled = true;
-    document.getElementById('chat-delete-modal').hidden = false;
+  if (event.target.closest('[data-chat-selection-cancel]')) {
+    setChatSelectionMode(false);
     return;
   }
 
-  if (event.target.closest('[data-close-chat-delete]') ||
-      event.target.id === 'chat-delete-modal') {
-    document.getElementById('chat-delete-modal').hidden = true;
+  if (event.target.closest('[data-chat-select-all]')) {
+    chatPage.querySelectorAll('[data-selectable-chat]')
+      .forEach(row => row.classList.add('is-selected'));
+    updateChatSelectionCount();
     return;
   }
 
-  const deleteChatButton = event.target.closest('#chat-delete-selected');
-  if (deleteChatButton) {
+  const selectionDeleteButton = event.target.closest(
+    '[data-chat-selection-delete]',
+  );
+  if (selectionDeleteButton) {
     const chatIds = Array.from(
-      document.querySelectorAll('[data-chat-delete-id]:checked'),
-      input => input.dataset.chatDeleteId,
+      chatPage.querySelectorAll('[data-selectable-chat].is-selected'),
+      row => row.dataset.chatId,
     );
     if (!chatIds.length) return;
-    if (!window.confirm(deleteChatButton.dataset.confirm)) return;
-    deleteChatButton.disabled = true;
+    if (!window.confirm(selectionDeleteButton.dataset.confirm)) return;
+    selectionDeleteButton.disabled = true;
     try {
-      await postJson(deleteChatButton.dataset.deleteUrl, { chat_ids: chatIds });
-      showChatNotice(deleteChatButton.dataset.success);
+      await postJson(selectionDeleteButton.dataset.deleteUrl, {
+        chat_ids: chatIds,
+      });
+      showChatNotice(selectionDeleteButton.dataset.success);
       window.setTimeout(() => window.location.reload(), 500);
     } catch (error) {
       showChatNotice(error.message);
-      deleteChatButton.disabled = false;
+      selectionDeleteButton.disabled = false;
     }
     return;
   }
@@ -1152,10 +1232,15 @@ document.addEventListener('click', async event => {
   const globalSearchResults = document.getElementById('chat-user-search-results');
   if (globalSearchResults && !event.target.closest('.search-box-wrap')) {
     globalSearchResults.hidden = true;
+    document.getElementById('chat-search-input')
+      .setAttribute('aria-expanded', 'false');
   }
 }, { signal: controller.signal });
 
 document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && chatSelectionMode) {
+    setChatSelectionMode(false);
+  }
   if (event.key === 'Escape' && newMessagePanel && !newMessagePanel.hidden) {
     newMessagePanel.hidden = true;
     chatFabToggle.setAttribute('aria-expanded', 'false');
@@ -1169,8 +1254,6 @@ document.addEventListener('keydown', event => {
     if (reportModal) reportModal.hidden = true;
     const profileMenu = document.getElementById('chat-profile-menu');
     if (profileMenu) profileMenu.hidden = true;
-    const deleteModal = document.getElementById('chat-delete-modal');
-    if (deleteModal) deleteModal.hidden = true;
     document.querySelector('.chat-profile-menu-toggle')
       ?.setAttribute('aria-expanded', 'false');
   }
@@ -1199,20 +1282,15 @@ document.addEventListener('submit', async event => {
   }
 }, { signal: controller.signal });
 
-document.addEventListener('change', event => {
-  if (!event.target.matches('[data-chat-delete-id]')) return;
-  const deleteButton = document.getElementById('chat-delete-selected');
-  if (!deleteButton) return;
-  deleteButton.disabled =
-    document.querySelectorAll('[data-chat-delete-id]:checked').length === 0;
-}, { signal: controller.signal });
-
 return () => {
   controller.abort();
   socketCleanup();
   expiryTimers.forEach(timer => clearTimeout(timer));
   clearTimeout(chatToastTimer);
   clearTimeout(userSearchTimer);
+  clearTimeout(chatSearchTimer);
+  clearTimeout(chatLongPressTimer);
+  clearTimeout(chatClickSuppressTimer);
   clearTimeout(messageTimeTimer);
 };
 }

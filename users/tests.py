@@ -264,15 +264,19 @@ class AuthenticationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'static/interface/css/chats.css')
         self.assertContains(response, 'static/interface/js/chats.js')
-        self.assertContains(response, 'Поиск по диалогам и каналам')
         self.assertContains(response, 'Основные')
         self.assertNotContains(response, '>Запросы<')
-        self.assertNotContains(response, 'id="chat-user-search"')
-        self.assertContains(response, 'data-open-chat-delete')
-        self.assertContains(response, 'chat-delete-modal')
+        self.assertContains(response, 'chat-search-input')
+        self.assertNotContains(response, 'chat-people-heading')
+        self.assertContains(response, 'chat-user-search-results')
+        self.assertNotContains(response, 'chat-profile-search-result')
+        self.assertNotContains(response, 'chat-empty-state')
+        self.assertContains(response, 'data-chat-selection-toolbar')
+        self.assertNotContains(response, 'data-open-chat-delete')
+        self.assertNotContains(response, 'id="chat-delete-modal"')
         self.assertNotContains(response, 'Раздел в разработке')
 
-    def test_chat_folder_search_and_requests_use_persisted_data(self):
+    def test_chat_search_keeps_chats_when_there_are_no_matches(self):
         user = User.objects.create_user(username='chat_search_user', password='simple')
         other = User.objects.create_user(username='bahrom_sgh', password='simple')
         Profile.objects.update_or_create(user=user)
@@ -303,11 +307,11 @@ class AuthenticationTests(TestCase):
 
         response = self.client.get(
             reverse('app'),
-            {'tab': 'chats', 'folder': 'primary', 'q': 'bahrom'},
+            {'tab': 'chats', 'folder': 'primary', 'q': 'no-matching-chat'},
         )
 
         self.assertContains(response, 'Бахром Шоев')
-        self.assertNotContains(response, 'Нилуфар Карими')
+        self.assertNotContains(response, 'chat-empty-state')
 
         unread_response = self.client.get(
             reverse('app'),
@@ -341,7 +345,7 @@ class AuthenticationTests(TestCase):
             'Давайте поговорим.',
         )
 
-    def test_chat_search_finds_public_users_by_username(self):
+    def test_chat_list_has_live_username_suggestions(self):
         user = User.objects.create_user(username='searching_user', password='simple')
         other = User.objects.create_user(username='aria_by_username', password='simple')
         Profile.objects.update_or_create(user=user)
@@ -368,11 +372,12 @@ class AuthenticationTests(TestCase):
             {'tab': 'chats', 'q': '@aria_by_username'},
         )
 
-        self.assertContains(response, '@aria_by_username')
-        self.assertContains(response, 'class="suggest-row chat-profile-result"')
-        self.assertContains(response, f'profile={other.pk}')
+        self.assertContains(response, 'chat-search-input')
+        self.assertNotContains(response, 'chat-people-heading')
+        self.assertNotContains(response, 'class="suggest-row chat-profile-result"')
         self.assertNotContains(response, 'data-chat-start-request')
-        self.assertNotContains(response, 'Ничего не найдено')
+        self.assertContains(response, 'chat-user-search-results')
+        self.assertNotContains(response, 'chat-empty-state')
 
     def test_chat_public_profile_is_only_shown_for_public_users(self):
         viewer = User.objects.create_user(username='profile_viewer')
@@ -808,8 +813,9 @@ class AuthenticationTests(TestCase):
             reverse('app'),
             {'tab': 'chats', 'q': 'blocked_target'},
         )
-        self.assertContains(search_response, 'class="suggest-row chat-profile-result"')
-        self.assertContains(search_response, f'profile={target.pk}')
+        self.assertNotContains(search_response, 'chat-empty-state')
+        self.assertNotContains(search_response, 'chat-people-heading')
+        self.assertNotContains(search_response, f'profile={target.pk}')
         profile_response = self.client.get(
             reverse('app'),
             {'tab': 'chats', 'profile': target.pk},

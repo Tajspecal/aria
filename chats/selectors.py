@@ -24,7 +24,6 @@ from .presenters import (
     _direct_chat_data,
     _group_chat_data,
     _request_chat_data,
-    _search_people,
     _user_initial,
     _user_name,
 )
@@ -125,7 +124,7 @@ def get_unread_counts(user):
     }
 
 
-def get_chat_page_data(user, language, folder, search, chat_filter, chat_id):
+def get_chat_page_data(user, language, folder, chat_filter, chat_id):
     blocked_user_ids = set(
         ProfileBlock.objects.filter(
             blocker=user,
@@ -135,11 +134,6 @@ def get_chat_page_data(user, language, folder, search, chat_filter, chat_id):
         ProfileBlock.objects.filter(
             blocked=user,
         ).values_list('blocker_id', flat=True),
-    )
-    people = (
-        _search_people(user, search)
-        if folder == 'primary' and search
-        else []
     )
     channel_rows = (
         get_channel_data(user)
@@ -285,16 +279,6 @@ def get_chat_page_data(user, language, folder, search, chat_filter, chat_id):
     elif chat_filter == 'online':
         chats = [chat for chat in chats if chat['online']]
 
-    if search:
-        search_term = search.casefold().lstrip('@')
-        chats = [
-            chat for chat in chats
-            if search_term in ' '.join((
-                chat['name'],
-                chat['handle'],
-                chat['last_message'],
-            )).casefold()
-        ]
     for chat in chats:
         chat.pop('_updated_at', None)
 
@@ -352,5 +336,4 @@ def get_chat_page_data(user, language, folder, search, chat_filter, chat_id):
             my_note.expires_at.isoformat() if my_note else ''
         ),
         'my_online': is_online(my_last_seen, now),
-        'chat_people': people,
     }

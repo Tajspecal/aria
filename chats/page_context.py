@@ -23,13 +23,10 @@ def _chat_params(request):
     chat_filter = request.GET.get('filter', 'all')
     if chat_filter not in {'all', 'unread', 'online'}:
         chat_filter = 'all'
-    search = request.GET.get('q', '').strip()[:80]
     params = {'tab': 'chats', 'folder': folder}
     if chat_filter != 'all':
         params['filter'] = chat_filter
-    if search:
-        params['q'] = search
-    return folder, chat_filter, search, params
+    return folder, chat_filter, params
 
 
 def _mark_chat_read(user, selected_chat):
@@ -227,13 +224,6 @@ def _decorate_chat_collections(chat_data, chat_folder, chat_params, ui):
         if chat.get('is_group') or chat.get('folder') == 'channels':
             info_params = {**detail_params, 'info': '1'}
             chat['info_url'] = f'{reverse("app")}?{urlencode(info_params)}'
-    for person in chat_data['chat_people']:
-        person_params = {
-            'tab': 'chats',
-            'folder': chat_folder,
-            'profile': person['id'],
-        }
-        person['profile_url'] = f'{reverse("app")}?{urlencode(person_params)}'
     for note in chat_data['chat_notes']:
         note_params = {'tab': 'chats'}
         if note.get('profile_user_id'):
@@ -247,9 +237,7 @@ def _decorate_chat_collections(chat_data, chat_folder, chat_params, ui):
 
 
 def build_chat_page_context(request, profile, ui, active_tab):
-    chat_folder, chat_filter, chat_search, chat_params = _chat_params(request)
-    chat_clear_params = {**chat_params}
-    chat_clear_params.pop('q', None)
+    chat_folder, chat_filter, chat_params = _chat_params(request)
     next_chat_filter = {
         'all': 'unread',
         'unread': 'online',
@@ -266,7 +254,6 @@ def build_chat_page_context(request, profile, ui, active_tab):
             request.user,
             profile.ui_language,
             chat_folder,
-            chat_search,
             chat_filter,
             request.GET.get('chat', ''),
         )
@@ -277,7 +264,6 @@ def build_chat_page_context(request, profile, ui, active_tab):
             'chat_notes': [],
             'my_note': '',
             'my_note_expires_at': '',
-            'chat_people': [],
         }
     )
     unread_counts = get_unread_counts(request.user)
@@ -326,9 +312,7 @@ def build_chat_page_context(request, profile, ui, active_tab):
     return {
         'chat_folder': chat_folder,
         'chat_filter': chat_filter,
-        'chat_search': chat_search,
         'chat_base_url': f'{reverse("app")}?{urlencode(chat_params)}',
-        'chat_clear_url': f'{reverse("app")}?{urlencode(chat_clear_params)}',
         'chat_back_url': f'{reverse("app")}?{urlencode(chat_params)}',
         'chat_filter_url': f'{reverse("app")}?{urlencode(chat_filter_params)}',
         'chat_filter_label': ui[

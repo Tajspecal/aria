@@ -1,11 +1,9 @@
-from django.db.models import Q
 from django.utils import timezone
 
 from lessons.language_catalog import (
     LANGUAGE_COUNTRY_CODES,
     normalize_language_code,
 )
-from users.models import Profile
 from users.profile_data import PROFILE_THEMES
 
 CHAT_GRADIENTS = (
@@ -156,34 +154,3 @@ def _request_chat_data(user, message_request):
         'opening_message': message_request.opening_message,
         'incoming': incoming,
     }
-
-
-def _search_people(user, query):
-    search_term = query.casefold().lstrip('@').strip()
-    if len(search_term) < 2:
-        return []
-
-    profiles = Profile.objects.filter(
-        public_profile=True,
-    ).exclude(
-        user=user,
-    ).filter(
-        Q(display_name__icontains=search_term)
-        | Q(user__username__icontains=search_term),
-    ).select_related(
-        'user',
-    ).order_by(
-        'display_name',
-        'user__username',
-    )
-
-    return [
-        {
-            'id': profile.user_id,
-            'username': profile.user.username,
-            'name': profile.display_name or profile.user.username,
-            'initial': (profile.display_name or profile.user.username)[:1].upper(),
-            'gradient': CHAT_GRADIENTS[profile.user_id % len(CHAT_GRADIENTS)],
-        }
-        for profile in profiles
-    ]

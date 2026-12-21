@@ -69,6 +69,33 @@ class InterfaceTranslationTests(TestCase):
         self.assertNotIn('?', russian['name']['ru'])
 
 
+class PwaEndpointTests(TestCase):
+    def test_service_worker_is_available_at_root_scope_without_long_term_caching(self):
+        response = self.client.get(reverse('service_worker'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Service-Worker-Allowed'], '/')
+        self.assertEqual(response['Cache-Control'], 'no-cache')
+        self.assertEqual(
+            response['Content-Type'],
+            'application/javascript; charset=utf-8',
+        )
+
+    def test_welcome_and_authenticated_app_load_the_manifest_and_registration_script(self):
+        welcome_response = self.client.get(reverse('welcome'))
+        self.assertContains(
+            welcome_response,
+            'interface/pwa/manifest.webmanifest',
+        )
+        self.assertContains(welcome_response, 'interface/pwa/register.js?v=1')
+
+        user = User.objects.create_user(username='pwa_app_user', password='simple')
+        self.client.force_login(user)
+        app_response = self.client.get(reverse('app'))
+        self.assertContains(app_response, 'interface/pwa/manifest.webmanifest')
+        self.assertContains(app_response, 'interface/pwa/register.js?v=1')
+
+
 class AppContextPerformanceTests(TestCase):
     def test_non_profile_tabs_skip_profile_social_queries(self):
         user = User.objects.create_user(username='app_context_user')

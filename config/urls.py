@@ -17,7 +17,10 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import include, path
 
+from .pwa import service_worker
+
 urlpatterns = [
+    path('service-worker.js', service_worker, name='service_worker'),
     path('admin/', admin.site.urls),
     path('accounts/', include('allauth.urls')),
     path('chats/', include('chats.urls')),

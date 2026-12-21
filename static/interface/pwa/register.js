@@ -1,0 +1,88 @@
+(() => {
+  if (!('serviceWorker' in navigator)) {
+    return;
+  }
+
+  if (location.protocol !== 'https:' && location.hostname !== 'localhost') {
+    return;
+  }
+
+  let hasController = Boolean(navigator.serviceWorker.controller);
+  let refreshing = false;
+
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hasController) {
+      hasController = true;
+      return;
+    }
+    if (!refreshing) {
+      refreshing = true;
+      location.reload();
+    }
+  });
+
+  const showUpdateButton = (registration) => {
+    if (!registration.waiting || document.getElementById('pwa-update-button')) {
+      return;
+    }
+
+    const button = document.createElement('button');
+    button.id = 'pwa-update-button';
+    button.type = 'button';
+    button.textContent = 'Доступно обновление Aria — нажмите, чтобы обновить';
+    button.setAttribute('aria-label', button.textContent);
+    Object.assign(button.style, {
+      position: 'fixed',
+      right: '16px',
+      bottom: '16px',
+      zIndex: '2147483647',
+      maxWidth: 'calc(100vw - 32px)',
+      padding: '12px 16px',
+      border: '0',
+      borderRadius: '12px',
+      background: '#5865F2',
+      color: '#fff',
+      font: '600 14px system-ui, sans-serif',
+      boxShadow: '0 4px 16px #0003',
+      cursor: 'pointer',
+    });
+    button.addEventListener('click', () => {
+      const waitingWorker = registration.waiting;
+      if (!waitingWorker) {
+        return;
+      }
+      waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+      button.disabled = true;
+      button.textContent = 'Обновление…';
+    });
+    document.body.append(button);
+  };
+
+  navigator.serviceWorker
+    .register('/service-worker.js', { scope: '/', updateViaCache: 'none' })
+    .then((registration) => {
+      showUpdateButton(registration);
+      registration.addEventListener('updatefound', () => {
+        const installingWorker = registration.installing;
+        if (!installingWorker) {
+          return;
+        }
+        installingWorker.addEventListener('statechange', () => {
+          if (installingWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            showUpdateButton(registration);
+          }
+        });
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          registration.update().catch((error) => {
+            console.error('Aria could not check for a service worker update:', error);
+          });
+        }
+      });
+    })
+    .catch((error) => {
+      console.error('Aria could not register its service worker:', error);
+    });
+})();

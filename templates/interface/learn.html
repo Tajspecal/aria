@@ -4,7 +4,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#5865F2">
   <title>Aria — выбор языка</title>
+  <link rel="manifest" href="{% static 'interface/pwa/manifest.webmanifest' %}">
   <link rel="stylesheet" href="{% static 'interface/css/auth.css' %}">
 </head>
 <body>
@@ -38,5 +40,6 @@
     </form>
   </section>
 </main>
+<script src="{% static 'interface/pwa/register.js' %}?v=1"></script>
 </body>
 </html>

@@ -4,8 +4,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <meta name="theme-color" content="#5865F2">
   <title>Aria — Изучение памирских и иранских языков</title>
   <link rel="icon" type="image/svg+xml" href="{% static 'interface/img/aria-logo.svg' %}">
+  <link rel="manifest" href="{% static 'interface/pwa/manifest.webmanifest' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
@@ -226,5 +228,6 @@
 
 {{ auth_translations|json_script:"auth-translations-data" }}
 <script src="{% static 'interface/js/auth.js' %}?v=20"></script>
+<script src="{% static 'interface/pwa/register.js' %}?v=1"></script>
 </body>
 </html>

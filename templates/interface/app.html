@@ -4,8 +4,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#5865F2">
   <title>Aria — {% if active_tab == 'chats' %}{{ ui.tab_chats }}{% elif active_tab == 'dictionary' %}{{ ui.tab_dictionary }}{% elif active_tab == 'lessons' %}{{ ui.tab_lessons }}{% elif active_tab == 'games' %}{{ ui.tab_games }}{% else %}Профиль и Настройки{% endif %}</title>
   <link rel="icon" type="image/svg+xml" href="{% static 'interface/img/aria-logo.svg' %}">
+  <link rel="manifest" href="{% static 'interface/pwa/manifest.webmanifest' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
@@ -309,5 +311,6 @@
   <script defer src="{% static 'interface/js/presence.js' %}?v=2"></script>
   <script defer src="{% static 'interface/js/unread.js' %}?v=2"></script>
   <script defer src="{% static 'interface/js/app-navigation.js' %}?v=7"></script>
+  <script defer src="{% static 'interface/pwa/register.js' %}?v=1"></script>
 </body>
 </html>

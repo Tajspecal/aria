@@ -263,6 +263,25 @@ export async function initializeDictionaryPage() {
     const entriesCacheMeta = {};
     const loadAllPromises = {};
 
+    const OFFLINE_ENTRIES_KEY = 'aria_dictionary_entries_v1';
+
+    function readOfflineEntries(courseIso) {
+      try {
+        const store = JSON.parse(localStorage.getItem(OFFLINE_ENTRIES_KEY) || '{}');
+        return Array.isArray(store[courseIso]) ? store[courseIso] : null;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function writeOfflineEntries(courseIso, entries) {
+      try {
+        const store = JSON.parse(localStorage.getItem(OFFLINE_ENTRIES_KEY) || '{}');
+        store[courseIso] = entries;
+        localStorage.setItem(OFFLINE_ENTRIES_KEY, JSON.stringify(store));
+      } catch (error) {}
+    }
+
     async function loadDictionaryEntries(courseIso, append, limit) {
       if (!append && entriesCache[courseIso]) {
         BASE_ENTRIES = entriesCache[courseIso];
@@ -286,18 +305,27 @@ export async function initializeDictionaryPage() {
         ? (entriesCacheMeta[courseIso]?.offset || entriesCacheMeta[courseIso]?.loaded || 50)
         : 0;
       const requestLimit = limit || WORDS_PER_BATCH;
-      const response = await fetch(
-        DICTIONARY_ENTRIES_URL.replace('COURSE', encodeURIComponent(courseIso))
-          + '?limit=' + requestLimit + '&offset=' + offset,
-        { credentials: 'same-origin', headers: { Accept: 'application/json' } },
-      );
-      if (!response.ok) throw new Error(t('review_error'));
-      const payload = await response.json();
+      let payload;
+      try {
+        const response = await fetch(
+          DICTIONARY_ENTRIES_URL.replace('COURSE', encodeURIComponent(courseIso))
+            + '?limit=' + requestLimit + '&offset=' + offset,
+          { credentials: 'same-origin', headers: { Accept: 'application/json' } },
+        );
+        if (!response.ok) throw new Error(t('review_error'));
+        payload = await response.json();
+      } catch (error) {
+        if (append) throw error;
+        const offlineEntries = readOfflineEntries(courseIso);
+        if (!offlineEntries) throw error;
+        payload = { entries: offlineEntries, has_more: false, total: offlineEntries.length };
+      }
       const nextEntries = Array.isArray(payload.entries) ? payload.entries : [];
       BASE_ENTRIES = append
         ? dedupeEntries(BASE_ENTRIES.concat(nextEntries))
         : nextEntries;
       entriesCache[courseIso] = BASE_ENTRIES;
+      if (!append) writeOfflineEntries(courseIso, BASE_ENTRIES);
       serverEntriesHasMore = Boolean(payload.has_more);
       serverEntriesOffset = offset + nextEntries.length;
       serverEntriesTotal = Number.isFinite(Number(payload.total))
@@ -1691,6 +1719,27 @@ export async function initializeDictionaryPage() {
           showToast(t('word_submitted'));
         } catch (error) {
           submitButton.disabled = false;
+          if (!navigator.onLine && window.AriaOfflineQueue) {
+            window.AriaOfflineQueue.enqueue({
+              url: DICTIONARY_SUBMISSIONS_URL,
+              method: 'POST',
+              headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCsrfToken()
+              },
+              body: JSON.stringify({
+                language: state.activeCourseIso,
+                word: word,
+                word_alt: String(values.get('cyrillic') || '').trim(),
+                translation: translation,
+                translation_language: state.uiLang
+              })
+            });
+            backdrop.remove();
+            showToast(t('word_submitted'));
+            return;
+          }
           showToast(error.message || t('review_error'));
         }
       });

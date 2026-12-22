@@ -1,0 +1,195 @@
+:root{
+  --bg:#F4F7FB;
+  --card:#fff;
+  --line:#E2E8F0;
+  --ink:#0F172A;
+  --mute:#64748B;
+  --grad:linear-gradient(135deg,#35BDF8 0%,#5865F2 50%,#7E42F5 100%);
+  --sh:0 8px 24px -10px rgba(30,41,90,.25);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#E8EDF5}
+body{font:14px/1.45 Inter,system-ui,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+h1,h2,h3,.jk{font-family:'Plus Jakarta Sans',Inter,sans-serif}
+
+/* Основной контейнер мобильного приложения */
+.app{max-width:440px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);position:relative;overflow:hidden}
+@media(min-width:640px){.app{height:min(900px,96dvh);margin-top:2dvh;border-radius:28px;box-shadow:var(--sh);border:1px solid var(--line)}}
+
+/* Верхняя панель управления */
+.top{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;background:rgba(255,255,255,.95);border-bottom:1px solid var(--line);z-index:40}
+.lp{display:flex;align-items:center;gap:6px;height:36px;padding:0 10px 0 6px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-weight:600;font-size:13px}
+.lp[aria-expanded=true]{border-color:#7E42F5;background:#F3EEFF}
+.st{display:flex;align-items:center;gap:5px}
+.bd{height:30px;padding:0 8px;border-radius:10px;display:flex;align-items:center;gap:3px;font-weight:700;font-size:12px;border:1px solid var(--line);background:#fff}
+.bd.f{color:#C2410C;background:#FFF7ED;border-color:#FED7AA}
+.bd.x{color:#4F46E5;background:#EEF2FF;border-color:#C7D2FE}
+.sg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:2px}
+.sg button{padding:3px 5px;border-radius:7px;font-size:10px;font-weight:700;color:var(--mute)}
+.sg button[aria-pressed=true]{background:var(--grad);color:#fff}
+
+/* Рабочая область карты и дорожки */
+.mw{flex:1;position:relative;min-height:0;overflow:hidden}
+#vp{position:absolute;inset:0;touch-action:none;cursor:grab;background:#DCE7F3;overflow:hidden}
+#vp.dg{cursor:grabbing}
+#vp.dg .pulse{animation:none}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#stage.fly{transition:transform .55s cubic-bezier(.3,.7,.2,1)}
+svg text{font-family:Inter,sans-serif;pointer-events:none}
+
+/* Маркеры уроков на карте */
+.pin{cursor:pointer}
+.pin text{font-family:'Plus Jakarta Sans';font-weight:800;fill:#64748B;font-size:11px}
+.pin.dn text,.pin.cu text,.pin.op text{fill:#fff}
+.pin.sel .ring{stroke:#5865F2;stroke-width:2.5;opacity:1}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pl 1.8s ease-out infinite}
+@keyframes pl{0%{transform:scale(.8);opacity:.7}100%{transform:scale(2.1);opacity:0}}
+
+/* Кнопки управления картой и переключатель режимов */
+.ctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:20}
+.ctl button{width:38px;height:38px;border-radius:12px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:transform .15s,background .2s,color .2s}
+.ctl button:active{transform:scale(.94)}
+.ctl button.mode-btn{background:var(--grad);color:#fff;border:0;box-shadow:0 10px 20px -8px rgba(88,101,242,.75);font-size:17px}
+.ctl button.mode-btn.in-duo{background:#fff;color:#5865F2;border:1.5px solid #C7D2FE}
+
+.mt{position:absolute;left:10px;top:10px;z-index:20;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:12px;padding:6px 10px;box-shadow:var(--sh)}
+.mt b{display:block;font-family:'Plus Jakarta Sans';font-size:13px}
+.mt span{font-size:11px;color:var(--mute)}
+
+/* ---------- РЕЖИМ DUOLINGO (ВЕРТИКАЛЬНАЯ ДОРОЖКА) ---------- */
+.duo-view{position:absolute;inset:0;z-index:12;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 40px;scroll-behavior:smooth}
+.duo-mod{margin-bottom:26px}
+.duo-banner{background:var(--grad);color:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 10px 22px -12px rgba(88,101,242,.7);margin-bottom:18px;position:relative;overflow:hidden}
+.duo-banner::after{content:'';position:absolute;right:-18px;top:-18px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.12)}
+.duo-banner small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.9}
+.duo-banner h3{margin:2px 0 2px;font-size:17px;font-weight:800}
+.duo-banner span{font-size:12px;opacity:.9}
+.duo-path{display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 0}
+.duo-step{position:relative;display:flex;flex-direction:column;align-items:center;width:100%}
+.duo-node-wrap{position:relative;display:flex;align-items:center;justify-content:center;transition:transform .2s}
+.duo-node{width:64px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Plus Jakarta Sans';font-weight:800;font-size:18px;position:relative;transition:transform .12s,box-shadow .12s}
+.duo-node:active{transform:translateY(4px)}
+.duo-node.dn{background:linear-gradient(180deg,#22C55E,#16A34A);color:#fff;box-shadow:0 6px 0 #15803D,0 10px 18px -6px rgba(22,163,74,.45)}
+.duo-node.cu{background:var(--grad);color:#fff;box-shadow:0 6px 0 #4338CA,0 14px 24px -6px rgba(88,101,242,.65)}
+.duo-node.cu::before{content:'';position:absolute;inset:-8px;border-radius:50%;border:3px solid #7E42F5;opacity:.45;animation:duoPulse 1.8s ease-out infinite}
+.duo-node.op{background:linear-gradient(180deg,#60A5FA,#4F46E5);color:#fff;box-shadow:0 6px 0 #3730A3,0 10px 16px -8px rgba(79,70,229,.45)}
+.duo-node.lk{background:#E2E8F0;color:#94A3B8;box-shadow:0 6px 0 #CBD5E1;cursor:pointer}
+.duo-node.sel{outline:3px solid #0F172A;outline-offset:4px}
+@keyframes duoPulse{0%{transform:scale(.92);opacity:.65}100%{transform:scale(1.25);opacity:0}}
+.duo-start-pill{position:absolute;top:-30px;left:50%;transform:translateX(-50%);background:#fff;color:#4F46E5;border:1.5px solid #C7D2FE;font-family:'Plus Jakarta Sans';font-size:10.5px;font-weight:800;letter-spacing:.05em;padding:3px 10px;border-radius:10px;white-space:nowrap;box-shadow:0 6px 14px -6px rgba(30,41,90,.28);animation:bob 1.5s ease-in-out infinite}
+.duo-start-pill::after{content:'';position:absolute;bottom:-5px;left:50%;transform:translateX(-50%) rotate(45deg);width:8px;height:8px;background:#fff;border-right:1.5px solid #C7D2FE;border-bottom:1.5px solid #C7D2FE}
+.duo-cap{margin-top:9px;font-size:11.5px;font-weight:600;color:var(--mute);max-width:160px;text-align:center;line-height:1.25}
+.duo-node-wrap:has(.cu) + .duo-cap{color:var(--ink);font-weight:700}
+
+/* Карточка урока для режима Duolingo */
+.duo-sheet{position:absolute;left:12px;right:12px;bottom:12px;z-index:25;background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 18px 42px -12px rgba(30,41,90,.42);transform:translateY(140%);transition:transform .3s cubic-bezier(.3,.8,.2,1)}
+.duo-sheet.on{transform:none}
+.duo-sheet .m{font-size:11px;color:var(--mute);font-weight:600}
+.duo-sheet h3{margin:2px 0 0;font-size:16px}
+.duo-sheet p{margin:3px 0 11px;color:var(--mute);font-size:12.5px}
+.duo-sheet-top{display:flex;align-items:center;justify-content:space-between}
+.duo-close{width:28px;height:28px;border-radius:50%;background:var(--bg);color:var(--mute);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* Бабл-карточка на карте Памира */
+#sh{display:none}
+#sb{position:absolute;z-index:6;width:250px;display:flex;flex-direction:column;touch-action:none;transform-origin:50% 100%;transform:translate(-50%,-100%) translateY(-24px)}
+#sb .cc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 14px 30px -10px rgba(30,41,90,.45);text-align:left}
+#sb .m{font-size:11px;color:var(--mute);font-weight:600}
+#sb h3{margin:2px 0 0;font-size:16px}
+#sb p{margin:2px 0 10px;color:var(--mute);font-size:12.5px}
+#sb .cc button{display:block;width:100%;height:42px;padding:9px 16px;border-radius:12px;background:var(--grad);color:#fff;font:800 13px 'Plus Jakarta Sans',sans-serif;letter-spacing:.03em;line-height:1.2;box-shadow:0 10px 18px -6px rgba(88,101,242,.7)}
+#sb .cc button:disabled{background:#CBD5E1;color:#64748B;box-shadow:none}
+#sb i{display:block;width:12px;height:12px;background:#fff;border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg);margin:-7px auto 0;border-radius:2px}
+#sb.fl{flex-direction:column-reverse}
+#sb.fl i{margin:0 auto -7px;transform:rotate(225deg)}
+@keyframes bob{50%{transform:translateX(-50%) translateY(-3px)}}
+
+.gh{position:absolute;left:10px;bottom:10px;z-index:4;font-size:11px;color:var(--mute);background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:10px;padding:5px 9px}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#EEF2FF;color:#4F46E5;margin-bottom:6px}
+.chip.d{background:#DCFCE7;color:#15803D}
+.chip.l{background:#F1F5F9;color:var(--mute)}
+.go{width:100%;height:46px;border-radius:14px;background:var(--grad);color:#fff;font-family:'Plus Jakarta Sans';font-weight:800;letter-spacing:.02em;box-shadow:0 10px 20px -8px rgba(88,101,242,.7)}
+.go:disabled{background:#E2E8F0;color:#94A3B8;box-shadow:none;cursor:not-allowed}
+
+/* Нижняя навигация */
+.nav{display:flex;align-items:flex-end;justify-content:space-around;height:64px;background:#fff;border-top:1px solid var(--line);padding:0 6px 6px;z-index:40}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10.5px;font-weight:600;color:var(--mute);padding-top:6px}
+.nav .i{font-size:20px;line-height:1.2}
+.nav .on{color:#5865F2}
+.nav .c{flex:none;width:56px;height:56px;margin:0 6px 4px;border-radius:50%;background:var(--grad);color:#fff;justify-content:center;box-shadow:0 10px 20px -6px rgba(88,101,242,.7);padding:0}
+
+/* Выпадающая шторка выбора языков + 3D-глобус */
+.dr{position:absolute;left:0;right:0;top:53px;z-index:35;background:#fff;border-bottom:1px solid var(--line);border-radius:0 0 24px 24px;box-shadow:0 20px 40px -16px rgba(30,41,90,.4);padding:12px;transform:translateY(-110%);transition:transform .4s cubic-bezier(.3,.8,.2,1);visibility:hidden}
+.dr.on{transform:none;visibility:visible}
+.dr input{width:100%;height:38px;border:1.5px solid var(--line);border-radius:11px;padding:0 12px;background:var(--bg);outline:none;font:inherit;font-size:16px}
+.car{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.lc{flex:none;width:92px;padding:8px;border:1.5px solid var(--line);border-radius:14px;text-align:left;background:#fff}
+.lc.on{border-color:#5865F2;background:#F3EEFF}
+.lc .fl{font-size:22px}
+.lc b{display:block;font-size:12px}
+.lc span{font-size:10.5px;color:var(--mute)}
+#gl{display:block;margin:0 auto;width:210px;height:210px;touch-action:none}
+.toast{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);background:#0F172A;color:#fff;padding:8px 14px;border-radius:12px;font-size:12.5px;z-index:200;max-width:86%;text-align:center}
+
+@media(max-width:639px){
+  .app{max-width:none;width:100%}
+  .top{padding-top:calc(8px + env(safe-area-inset-top,0px));padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+  .dr{top:calc(53px + env(safe-area-inset-top,0px))}
+  .nav{height:calc(64px + env(safe-area-inset-bottom,0px));padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+  .lp{height:40px}
+  .ctl button{width:44px;height:44px}
+  .sg button{padding:5px 6px}
+  #sb{width:min(250px,calc(100vw - 40px))}
+}
+@media(max-width:390px){
+  .st{gap:3px}
+  .bd{padding:0 5px;font-size:11px}
+  .lp{padding:0 6px 0 4px;gap:3px;font-size:12px}
+  .sg button{padding:5px 4px;font-size:9.5px}
+}
+
+/* Контрольная панель сохраняет оригинальное вертикальное расположение */
+.app:not(.duo-mode) .ctl{
+  display:none!important;
+}
+.app.duo-mode .ctl{
+  display:flex!important;
+  height:52px!important;
+  width:52px!important;
+  padding:3px!important;
+  gap:0!important;
+}
+.ctl{
+  position:absolute!important;
+  right:10px!important;
+  top:10px!important;
+  z-index:300!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:6px;
+  height:auto!important;
+  width:auto!important;
+  padding:4px;
+  border:1px solid rgba(226,232,240,.95);
+  border-radius:16px;
+  background:rgba(255,255,255,.94);
+  box-shadow:0 12px 28px -10px rgba(30,41,90,.38);
+}
+.ctl button{
+  display:flex!important;
+  flex:none!important;
+  width:44px!important;
+  height:44px!important;
+  min-width:44px;
+  min-height:44px;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+}
+
+.ctl button[hidden]{
+  display:none!important;
+}

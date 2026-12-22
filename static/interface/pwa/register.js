@@ -1,4 +1,58 @@
 (() => {
+  const QUEUE_KEY = 'aria_offline_action_queue_v1';
+  const readQueue = () => {
+    try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); }
+    catch (error) { return []; }
+  };
+  const writeQueue = (queue) => {
+    try { localStorage.setItem(QUEUE_KEY, JSON.stringify(queue)); }
+    catch (error) {}
+  };
+  let flushingQueue = false;
+  const flushQueue = async () => {
+    if (flushingQueue || !navigator.onLine) return;
+    flushingQueue = true;
+    const queue = readQueue();
+    const remaining = [];
+    for (const action of queue) {
+      try {
+        const response = await fetch(action.url, {
+          method: action.method || 'POST',
+          headers: action.headers || {},
+          body: action.body,
+          credentials: 'same-origin',
+        });
+        if (!response.ok) remaining.push(action);
+      } catch (error) {
+        remaining.push(action);
+      }
+    }
+    writeQueue(remaining);
+    flushingQueue = false;
+  };
+  window.AriaOfflineQueue = {
+    enqueue(action) {
+      const queue = readQueue();
+      queue.push(action);
+      writeQueue(queue);
+    },
+    flush: flushQueue,
+  };
+
+  const offlineStatus = document.getElementById('offline-status');
+  const updateOfflineStatus = () => {
+    if (offlineStatus) {
+      offlineStatus.hidden = navigator.onLine;
+    }
+  };
+  window.addEventListener('online', () => {
+    updateOfflineStatus();
+    flushQueue();
+  });
+  window.addEventListener('offline', updateOfflineStatus);
+  updateOfflineStatus();
+  if (navigator.onLine) flushQueue();
+
   if (!('serviceWorker' in navigator)) {
     return;
   }
@@ -59,7 +113,7 @@
   };
 
   navigator.serviceWorker
-    .register('/service-worker.js', { scope: '/', updateViaCache: 'none' })
+    .register('/sw.js', { scope: '/', updateViaCache: 'none' })
     .then((registration) => {
       showUpdateButton(registration);
       registration.addEventListener('updatefound', () => {

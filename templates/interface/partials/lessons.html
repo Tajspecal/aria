@@ -1,14 +1,14 @@
 {% load static %}
 <section class="lesson-embed" aria-label="{{ ui.tab_lessons }}">
-  <div class="lesson-control-overlay" aria-label="Управление картой">
-    <button type="button" data-lesson-action="zoom-in" aria-label="Приблизить">+</button>
-    <button type="button" data-lesson-action="zoom-out" aria-label="Отдалить">−</button>
-    <button type="button" data-lesson-action="current" aria-label="К текущему уроку">◎</button>
+  <div class="lesson-control-overlay" aria-label="Управление уроками">
+    <button type="button" data-map-control data-lesson-action="zoom-in" aria-label="Приблизить">+</button>
+    <button type="button" data-map-control data-lesson-action="zoom-out" aria-label="Отдалить">−</button>
+    <button type="button" data-map-control data-lesson-action="current" aria-label="К текущему уроку">◎</button>
     <button type="button" class="lesson-mode-control" data-lesson-action="mode" aria-label="Режим Duolingo">🛤️</button>
   </div>
   <iframe
     class="lesson-embed-frame"
     title="{{ ui.tab_lessons }}: {{ current_course.localized_name }}"
-    src="{% static 'interface/lessons-shughni.html' %}?v=28"
+    src="{% static 'interface/lessons-shughni.html' %}?v=30"
   ></iframe>
 </section>

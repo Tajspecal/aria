@@ -1,5 +1,7 @@
 import json
+from pathlib import Path
 
+from django.contrib.staticfiles import finders
 from django.test import SimpleTestCase
 
 
@@ -25,3 +27,24 @@ class AssetLinksViewTests(SimpleTestCase):
                 }
             ],
         )
+
+
+class OfflineShellTests(SimpleTestCase):
+    def test_service_worker_is_served_for_the_root_scope(self):
+        response = self.client.get('/service-worker.js')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Service-Worker-Allowed'], '/')
+        self.assertEqual(response['Cache-Control'], 'no-cache')
+        self.assertContains(response, "aria-static-v3")
+
+    def test_offline_shell_is_a_static_interface_without_user_forms(self):
+        shell_path = finders.find('interface/pwa/offline.html')
+
+        self.assertIsNotNone(shell_path)
+        shell = Path(shell_path).read_text(encoding='utf-8')
+        self.assertIn('Сохранённый интерфейс', shell)
+        self.assertIn('/app/?tab=chats', shell)
+        self.assertIn('не сохраняются офлайн', shell)
+        self.assertNotIn('<form', shell)
+        self.assertNotIn('csrfmiddlewaretoken', shell)

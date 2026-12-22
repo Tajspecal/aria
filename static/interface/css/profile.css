@@ -1579,3 +1579,23 @@
       color: #fff;
       box-shadow: 0 10px 20px -8px rgba(126, 66, 245, .85);
     }
+
+    .offline-status {
+      position: fixed;
+      inset-inline: 16px;
+      bottom: calc(96px + env(safe-area-inset-bottom));
+      z-index: 20;
+      width: fit-content;
+      max-width: min(620px, calc(100vw - 32px));
+      margin-inline: auto;
+      padding: 12px 16px;
+      border: 1px solid #e5c777;
+      border-radius: 14px;
+      background: #fff7df;
+      color: #604b16;
+      font-size: 13px;
+      line-height: 1.45;
+      box-shadow: 0 8px 24px #20243a1c;
+    }
+
+    .offline-status[hidden] { display: none; }

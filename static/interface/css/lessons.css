@@ -56,6 +56,10 @@ body[data-active-tab="lessons"] .topbar {
   color:#fff;
 }
 
+.lesson-control-overlay.is-duo-mode {
+  display:none;
+}
+
 
 .main-stage:has(.lesson-embed) {
   position: relative;

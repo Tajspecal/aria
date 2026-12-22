@@ -14,3 +14,13 @@ def service_worker(request):
     response['Cache-Control'] = 'no-cache'
     response['X-Content-Type-Options'] = 'nosniff'
     return response
+
+
+def assetlinks(request):
+    assetlinks_path = (
+        settings.BASE_DIR / 'static' / '.well-known' / 'assetlinks.json'
+    )
+    return FileResponse(
+        assetlinks_path.open('rb'),
+        content_type='application/json',
+    )

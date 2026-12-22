@@ -1,3 +1,14 @@
 /.env
 __pycache__/
 *.py[cod]
+
+# Android/Gradle local files and build outputs
+.gradle/
+**/build/
+local.properties
+/app-release-signed.apk
+/app-release-signed.apk.idsig
+/app-release-bundle.aab
+/app-release-unsigned-aligned.apk
+*.keystore
+*.jks

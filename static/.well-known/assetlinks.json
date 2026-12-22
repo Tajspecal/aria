@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.pythonanywhere.aria.twa",
+      "sha256_cert_fingerprints": [
+        "31:83:84:1D:5C:30:38:AC:5C:DB:4C:94:3A:E4:3F:3E:84:99:18:EA:38:EC:F0:D5:85:0F:3A:E2:BE:3A:CA:B8"
+      ]
+    }
+  }
+]

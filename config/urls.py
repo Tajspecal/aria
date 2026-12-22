@@ -17,9 +17,10 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import include, path
 
-from .pwa import service_worker
+from .pwa import assetlinks, service_worker
 
 urlpatterns = [
+    path('.well-known/assetlinks.json', assetlinks, name='assetlinks'),
     path('service-worker.js', service_worker, name='service_worker'),
     path('admin/', admin.site.urls),
     path('accounts/', include('allauth.urls')),

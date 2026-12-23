@@ -238,7 +238,7 @@ function buildDuo(){
    const icon=st_=='dn'?'✓':st_=='lk'?'🔒':n;
    html+=`<div class="duo-step">
     <div class="duo-node-wrap" style="transform:translateX(${off}px)">
-     ${st_=='cu'?`<span class="duo-start-pill">НАЧАТЬ</span>`:''}
+     ${st_=='cu'?`<span class="duo-start-pill" data-start-di="${i}">НАЧАТЬ</span>`:''}
      <button class="duo-node ${st_}" data-di="${i}" aria-label="Урок ${n}">${icon}</button>
     </div>
     <div class="duo-cap" style="transform:translateX(${off}px)">${LESSON_TITLES[i]}</div>
@@ -272,7 +272,7 @@ function openDuoSheet(i){
   <div class="m">Модуль ${m+1} · ${MODS[m][0]}</div>
   <h3>Урок ${n} · ${LESSON_TITLES[i]}</h3>
   <p>${LESSON_DESCRIPTIONS[i]}</p>
-  <button class="go" ${st_=='l'?'disabled':''} onclick="openLesson(${n})">${btnText}</button>`;
+  <button class="go" type="button" data-open-lesson="${n}" ${st_=='l'?'disabled':''}>${btnText}</button>`;
  $('duoSheet').classList.add('on');
  $('duoClose').onclick=()=>{ $('duoSheet').classList.remove('on'); document.querySelectorAll('.duo-node').forEach(b=>b.classList.remove('sel')); };
 }
@@ -280,7 +280,15 @@ function openDuoSheet(i){
 $('duoView').addEventListener('click',e=>{
  const node=e.target.closest('.duo-node');
  if(node){openDuoSheet(+node.dataset.di);}
- else if(!e.target.closest('.duo-sheet')){$('duoSheet').classList.remove('on');document.querySelectorAll('.duo-node').forEach(b=>b.classList.remove('sel'));}
+ else{
+  const start=e.target.closest('[data-start-di]');
+  if(start){openDuoSheet(+start.dataset.startDi);}
+  else if(!e.target.closest('.duo-sheet')){$('duoSheet').classList.remove('on');document.querySelectorAll('.duo-node').forEach(b=>b.classList.remove('sel'));}
+ }
+});
+$('duoSheet').addEventListener('click',e=>{
+ const button=e.target.closest('[data-open-lesson]');
+ if(button&&!button.disabled) openLesson(+button.dataset.openLesson);
 });
 
 // Переключение между Картой Памира и Режимом Duolingo
@@ -374,8 +382,11 @@ function showBub(i,s){
  d.id='sb';
  const info=$('sh').innerHTML.replace(/<div class="gr"><\/div>/,'').replace(/<button[\s\S]*<\/button>/,'');
  d.dataset.y=L[i][1];
- d.innerHTML=`<div class="cc">${info}<button ${ok?'':'disabled'} onclick="openLesson(${i+1})">${ok?(s=='d'?'ПОВТОРИТЬ УРОК':I18[lang][5]):'🔒 СНАЧАЛА ПРОЙДИТЕ ПРЕДЫДУЩИЙ'}</button></div><i></i>`;
+ d.innerHTML=`<div class="cc">${info}<button type="button" data-open-lesson="${i+1}" ${ok?'':'disabled'}>${ok?(s=='d'?'ПОВТОРИТЬ УРОК':I18[lang][5]):'🔒 СНАЧАЛА ПРОЙДИТЕ ПРЕДЫДУЩИЙ'}</button></div><i></i>`;
  d.style.left=L[i][0]+'px';d.style.top=L[i][1]+'px';st.appendChild(d);
+ d.querySelector('[data-open-lesson]').addEventListener('click',e=>{
+  if(!e.currentTarget.disabled) openLesson(+e.currentTarget.dataset.openLesson);
+ });
  let sx=null;
  d.addEventListener('pointerdown',e=>{sx=e.target.closest('button')?null:[e.clientX,e.clientY]});
  d.addEventListener('pointerup',e=>{if(!sx)return;const dx=e.clientX-sx[0],dy=e.clientY-sx[1];sx=null;if(dy>50&&Math.abs(dy)>Math.abs(dx))closeSheet();else if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy))pick(Math.min(24,Math.max(0,i+(dx<0?1:-1))))});

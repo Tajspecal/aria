@@ -34,6 +34,6 @@ class OfflineShellTests(SimpleTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response['Service-Worker-Allowed'], '/')
         self.assertEqual(response['Cache-Control'], 'no-cache')
-        self.assertContains(response, "aria-static-v5")
+        self.assertContains(response, "aria-static-v6")
         self.assertContains(response, "const APP_SHELL_URL = '/app/';")
         self.assertNotContains(response, "offline.html")

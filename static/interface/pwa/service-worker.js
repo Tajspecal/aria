@@ -1,12 +1,14 @@
-const CACHE_NAME = 'aria-static-v5'; // Bump when shipping changes to cached static assets.
+const CACHE_NAME = 'aria-static-v6'; // Bump when shipping changes to cached static assets.
 const APP_SHELL_URL = '/app/';
+const APP_CACHE_PREFIX = '/__aria_app_cache__/';
+const APP_IDENTITY_KEY = '/__aria_app_identity__';
+const APP_TABS = ['profile', 'lessons', 'games', 'dictionary', 'chats'];
 const STATIC_PREFIX = '/static/interface/';
 const FONT_ORIGINS = new Set([
   'https://fonts.googleapis.com',
   'https://fonts.gstatic.com',
 ]);
 const PRECACHE_URLS = [
-  APP_SHELL_URL,
   '/static/interface/css/profile.css',
   '/static/interface/css/chats.css',
   '/static/interface/css/dictionary.css',
@@ -63,7 +65,63 @@ self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
+  if (event.data && event.data.type === 'SET_APP_USER') {
+    event.waitUntil(setAppIdentityAndCacheTabs(String(event.data.userId || '')));
+  }
 });
+
+async function setAppIdentityAndCacheTabs(userId) {
+  if (!userId) return;
+  const cache = await caches.open(CACHE_NAME);
+  await cache.put(
+    new Request(new URL(APP_IDENTITY_KEY, self.location.origin)),
+    new Response(userId, { headers: { 'Content-Type': 'text/plain' } }),
+  );
+  await Promise.all(APP_TABS.map(async (tab) => {
+    try {
+      const url = tab === 'profile'
+        ? `${APP_SHELL_URL}`
+        : `${APP_SHELL_URL}?tab=${tab}`;
+      const response = await fetch(new Request(new URL(url, self.location.origin), {
+        credentials: 'same-origin',
+      }));
+      if (response.ok) {
+        await cacheAppNavigationResponse(cache, userId, tab, response);
+      }
+    } catch (error) {
+      console.warn('Aria could not cache app tab:', tab, error);
+    }
+  }));
+}
+
+function appTabFromUrl(url) {
+  const tab = url.searchParams.get('tab');
+  return APP_TABS.includes(tab) ? tab : 'profile';
+}
+
+function appCacheKey(userId, tab) {
+  return new Request(
+    new URL(`${APP_CACHE_PREFIX}${encodeURIComponent(userId)}/${tab}`, self.location.origin),
+  );
+}
+
+async function currentAppIdentity(cache) {
+  const identity = await cache.match(new Request(new URL(APP_IDENTITY_KEY, self.location.origin)));
+  return identity ? (await identity.text()).trim() : '';
+}
+
+async function cacheAppNavigationResponse(cache, userId, tab, response) {
+  if (!userId || !response.ok) return;
+  await cache.put(appCacheKey(userId, tab), response.clone());
+}
+
+async function appShellResponse(request) {
+  const url = new URL(request.url);
+  const tab = appTabFromUrl(url);
+  const cache = await caches.open(CACHE_NAME);
+  const userId = await currentAppIdentity(cache);
+  return userId ? cache.match(appCacheKey(userId, tab)) : null;
+}
 
 function isAppNavigation(pathname) {
   return pathname === '/app' || pathname.startsWith('/app/');
@@ -112,14 +170,6 @@ async function cacheStaticAsset(request, cache, cacheKey) {
   return response;
 }
 
-async function appShellResponse(request) {
-  const cache = await caches.open(CACHE_NAME);
-  return (
-    await cache.match(APP_SHELL_URL)
-    || await cache.match(request, { ignoreSearch: true })
-  );
-}
-
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
@@ -135,10 +185,12 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate' && isAppNavigation(url.pathname)) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
+      const tab = appTabFromUrl(url);
+      const userId = await currentAppIdentity(cache);
       try {
         const response = await fetch(request);
         if (response.ok) {
-          await cache.put(APP_SHELL_URL, response.clone());
+          await cacheAppNavigationResponse(cache, userId, tab, response);
           return response;
         }
         return (await appShellResponse(request)) || new Response('Интерфейс Aria ещё не сохранён для офлайн-режима.', {

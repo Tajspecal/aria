@@ -114,6 +114,16 @@
     return;
   }
 
+  const appUserId = document.documentElement.dataset.ariaUserId;
+  if (appUserId) {
+    navigator.serviceWorker.ready.then((registration) => {
+      (navigator.serviceWorker.controller || registration.active)?.postMessage({
+        type: 'SET_APP_USER',
+        userId: appUserId,
+      });
+    }).catch(() => {});
+  }
+
   let hasController = Boolean(navigator.serviceWorker.controller);
   let refreshing = false;
 

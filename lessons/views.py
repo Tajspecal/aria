@@ -55,3 +55,8 @@ def learn_view(request):
             'selected_country': request.POST.get('country', 'TJ'),
         },
     )
+
+
+@login_required
+def shughni_lesson_1_view(request):
+    return render(request, 'lessons/shughni_lesson_1.html')

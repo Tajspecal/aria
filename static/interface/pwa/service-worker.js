@@ -1,8 +1,16 @@
-const CACHE_NAME = 'aria-static-v6'; // Bump when shipping changes to cached static assets.
+const CACHE_NAME = 'aria-static-v8'; // Bump when shipping changes to cached static assets.
 const APP_SHELL_URL = '/app/';
 const APP_CACHE_PREFIX = '/__aria_app_cache__/';
 const APP_IDENTITY_KEY = '/__aria_app_identity__';
 const APP_TABS = ['profile', 'lessons', 'games', 'dictionary', 'chats'];
+const APP_PRECACHE_URLS = [
+  '/app/',
+  '/app/?tab=lessons',
+  '/app/?tab=games',
+  '/app/?tab=dictionary',
+  '/app/?tab=chats',
+  '/app/?tab=profile',
+];
 const STATIC_PREFIX = '/static/interface/';
 const FONT_ORIGINS = new Set([
   'https://fonts.googleapis.com',
@@ -36,7 +44,7 @@ const MAX_CACHED_ASSETS = 80;
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      await Promise.all(PRECACHE_URLS.map(async (url) => {
+      await Promise.all([...PRECACHE_URLS, ...APP_PRECACHE_URLS].map(async (url) => {
         try {
           await cache.add(url);
         } catch (error) {
@@ -120,7 +128,66 @@ async function appShellResponse(request) {
   const tab = appTabFromUrl(url);
   const cache = await caches.open(CACHE_NAME);
   const userId = await currentAppIdentity(cache);
-  return userId ? cache.match(appCacheKey(userId, tab)) : null;
+  if (userId) {
+    const exactUserResponse = await cache.match(appCacheKey(userId, tab));
+    if (exactUserResponse) return exactUserResponse;
+
+    const userPrefix = `${APP_CACHE_PREFIX}${encodeURIComponent(userId)}/`;
+    const userAppKeys = (await cache.keys()).filter((key) => {
+      const keyUrl = new URL(key.url);
+      return keyUrl.origin === self.location.origin
+        && keyUrl.pathname.startsWith(userPrefix);
+    });
+    for (const key of userAppKeys) {
+      const cached = await cache.match(key);
+      if (cached) return cached;
+    }
+  }
+
+  const exactAppResponse = await cache.match(request);
+  if (exactAppResponse) return exactAppResponse;
+
+  const appShellResponse = await cache.match(APP_SHELL_URL, { ignoreSearch: true });
+  if (appShellResponse) return appShellResponse;
+
+  const appKeys = (await cache.keys()).filter((key) => {
+    const keyUrl = new URL(key.url);
+    return keyUrl.origin === self.location.origin && keyUrl.pathname === '/app/';
+  });
+  for (const key of appKeys) {
+    const cached = await cache.match(key);
+    if (cached) return cached;
+  }
+  return null;
+}
+
+function offlineFallbackResponse() {
+  return new Response(`<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aria — нет подключения</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #f5f6fb; color: #20253a; font: 600 16px/1.5 system-ui, sans-serif; }
+    main { max-width: 420px; width: 100%; padding: 28px; text-align: center; border-radius: 18px; background: #fff; box-shadow: 0 12px 36px #20253a1f; }
+    h1 { margin: 0 0 8px; font-size: 22px; }
+    p { margin: 0 0 20px; color: #686d80; }
+    button { border: 0; border-radius: 10px; padding: 11px 16px; background: #5865f2; color: #fff; font: 700 14px system-ui, sans-serif; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main role="status" aria-live="polite">
+    <h1>Нет подключения к интернету</h1>
+    <p>Эта страница ещё не сохранена для офлайн-режима.</p>
+    <button type="button" onclick="location.reload()">Повторить</button>
+  </main>
+</body>
+</html>`, {
+    status: 200,
+    headers: { 'Content-Type': 'text/html; charset=utf-8' },
+  });
 }
 
 function isAppNavigation(pathname) {
@@ -193,15 +260,9 @@ self.addEventListener('fetch', (event) => {
           await cacheAppNavigationResponse(cache, userId, tab, response);
           return response;
         }
-        return (await appShellResponse(request)) || new Response('Интерфейс Aria ещё не сохранён для офлайн-режима.', {
-          status: 503,
-          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-        });
+        return (await appShellResponse(request)) || offlineFallbackResponse();
       } catch (error) {
-        return (await appShellResponse(request)) || new Response('Интерфейс Aria ещё не сохранён для офлайн-режима.', {
-          status: 503,
-          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-        });
+        return (await appShellResponse(request)) || offlineFallbackResponse();
       }
     })());
     return;

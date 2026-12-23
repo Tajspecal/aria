@@ -60,15 +60,15 @@ svg text{font-family:Inter,sans-serif;pointer-events:none}
 .mt span{font-size:11px;color:var(--mute)}
 
 /* ---------- РЕЖИМ DUOLINGO (ВЕРТИКАЛЬНАЯ ДОРОЖКА) ---------- */
-.duo-view{position:absolute;inset:0;z-index:12;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 40px;scroll-behavior:smooth}
-.duo-mod{margin-bottom:26px}
-.duo-banner{background:var(--grad);color:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 10px 22px -12px rgba(88,101,242,.7);margin-bottom:18px;position:relative;overflow:hidden}
+.duo-view{position:absolute;inset:0;z-index:12;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 24px;scroll-behavior:smooth}
+.duo-mod{margin-bottom:16px}
+.duo-banner{background:var(--grad);color:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 10px 22px -12px rgba(88,101,242,.7);margin-bottom:0;position:relative;overflow:hidden}
 .duo-banner::after{content:'';position:absolute;right:-18px;top:-18px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.12)}
 .duo-banner small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.9}
 .duo-banner h3{margin:2px 0 2px;font-size:17px;font-weight:800}
 .duo-banner span{font-size:12px;opacity:.9}
-.duo-path{display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 0}
-.duo-step{position:relative;display:flex;flex-direction:column;align-items:center;width:100%}
+.duo-path{display:flex;flex-direction:column;align-items:center;gap:0;padding:0}
+.duo-step{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;padding:24px 0 0}
 .duo-node-wrap{position:relative;display:flex;align-items:center;justify-content:center;transition:transform .2s}
 .duo-node{width:64px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Plus Jakarta Sans';font-weight:800;font-size:18px;position:relative;transition:transform .12s,box-shadow .12s}
 .duo-node:active{transform:translateY(4px)}
@@ -77,11 +77,11 @@ svg text{font-family:Inter,sans-serif;pointer-events:none}
 .duo-node.cu::before{content:'';position:absolute;inset:-8px;border-radius:50%;border:3px solid #7E42F5;opacity:.45;animation:duoPulse 1.8s ease-out infinite}
 .duo-node.op{background:linear-gradient(180deg,#60A5FA,#4F46E5);color:#fff;box-shadow:0 6px 0 #3730A3,0 10px 16px -8px rgba(79,70,229,.45)}
 .duo-node.lk{background:#E2E8F0;color:#94A3B8;box-shadow:0 6px 0 #CBD5E1;cursor:pointer}
-.duo-node.sel{outline:3px solid #0F172A;outline-offset:4px}
+.duo-node.sel{outline:3px solid #0F172A;outline-offset:2px}
 @keyframes duoPulse{0%{transform:scale(.92);opacity:.65}100%{transform:scale(1.25);opacity:0}}
-.duo-start-pill{position:absolute;top:-30px;left:50%;transform:translateX(-50%);background:#fff;color:#4F46E5;border:1.5px solid #C7D2FE;font-family:'Plus Jakarta Sans';font-size:10.5px;font-weight:800;letter-spacing:.05em;padding:3px 10px;border-radius:10px;white-space:nowrap;box-shadow:0 6px 14px -6px rgba(30,41,90,.28);animation:bob 1.5s ease-in-out infinite}
+.duo-start-pill{position:absolute;top:-28px;left:50%;transform:translateX(-50%);background:#fff;color:#4F46E5;border:1.5px solid #C7D2FE;font-family:'Plus Jakarta Sans';font-size:10.5px;font-weight:800;letter-spacing:.05em;padding:3px 10px;border-radius:10px;white-space:nowrap;box-shadow:0 6px 14px -6px rgba(30,41,90,.28);animation:bob 1.5s ease-in-out infinite}
 .duo-start-pill::after{content:'';position:absolute;bottom:-5px;left:50%;transform:translateX(-50%) rotate(45deg);width:8px;height:8px;background:#fff;border-right:1.5px solid #C7D2FE;border-bottom:1.5px solid #C7D2FE}
-.duo-cap{margin-top:9px;font-size:11.5px;font-weight:600;color:var(--mute);max-width:160px;text-align:center;line-height:1.25}
+.duo-cap{width:160px;max-width:calc(100% - 24px);margin-top:4px;padding-bottom:0;font-size:11.5px;font-weight:600;color:var(--mute);text-align:center;line-height:1.25;overflow-wrap:anywhere}
 .duo-node-wrap:has(.cu) + .duo-cap{color:var(--ink);font-weight:700}
 
 /* Карточка урока для режима Duolingo */
@@ -89,7 +89,7 @@ svg text{font-family:Inter,sans-serif;pointer-events:none}
 .duo-sheet.on{transform:none}
 .duo-sheet .m{font-size:11px;color:var(--mute);font-weight:600}
 .duo-sheet h3{margin:2px 0 0;font-size:16px}
-.duo-sheet p{margin:3px 0 11px;color:var(--mute);font-size:12.5px}
+.duo-sheet p{margin:3px 0 11px;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .duo-sheet-top{display:flex;align-items:center;justify-content:space-between}
 .duo-close{width:28px;height:28px;border-radius:50%;background:var(--bg);color:var(--mute);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
 
@@ -99,7 +99,7 @@ svg text{font-family:Inter,sans-serif;pointer-events:none}
 #sb .cc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 14px 30px -10px rgba(30,41,90,.45);text-align:left}
 #sb .m{font-size:11px;color:var(--mute);font-weight:600}
 #sb h3{margin:2px 0 0;font-size:16px}
-#sb p{margin:2px 0 10px;color:var(--mute);font-size:12.5px}
+#sb p{margin:2px 0 10px;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sb .cc button{display:block;width:100%;height:42px;padding:9px 16px;border-radius:12px;background:var(--grad);color:#fff;font:800 13px 'Plus Jakarta Sans',sans-serif;letter-spacing:.03em;line-height:1.2;box-shadow:0 10px 18px -6px rgba(88,101,242,.7)}
 #sb .cc button:disabled{background:#CBD5E1;color:#64748B;box-shadow:none}
 #sb i{display:block;width:12px;height:12px;background:#fff;border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg);margin:-7px auto 0;border-radius:2px}

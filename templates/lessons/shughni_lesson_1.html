@@ -1,0 +1,39 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#5865F2">
+  <meta name="claude:viewport-fit-sides" content="cover">
+  <title>Aria — Урок 1 · Шугнанский</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans:wght@500;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'lessons/lessons-shughni-lesson-1.css' %}">
+</head>
+<body>
+<div class="app" id="app" lang="ru" dir="ltr">
+  <header class="top">
+    <div class="top-row">
+      <button class="icon-btn" id="backBtn" data-act="back" aria-label="Предыдущий шаг">‹</button>
+      <button class="icon-btn" id="exitBtn" data-act="exit" aria-label="✕">✕</button>
+      <button class="stuck-btn" data-act="hint"><span class="stuck-dot">?</span><span id="stuckLbl"></span></button>
+      <div class="lang-seg" id="langSeg" role="group" aria-label="Language" dir="ltr">
+        <button data-lang="ru" aria-pressed="true">RU</button>
+        <button data-lang="tj" aria-pressed="false">TJ</button>
+        <button data-lang="en" aria-pressed="false">EN</button>
+        <button data-lang="fa" aria-pressed="false">FA</button>
+      </div>
+    </div>
+    <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="progressTrack">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </header>
+  <main class="content" id="content"></main>
+  <footer class="bottom" id="bottom"></footer>
+  <div class="overlay" id="overlay" hidden><div class="modal" id="modal"></div></div>
+</div>
+
+<script src="{% static 'lessons/lessons-shughni-lesson-1.js' %}"></script>
+
+</body>
+</html>

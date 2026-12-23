@@ -1,18 +1,23 @@
-const CACHE_NAME = 'aria-static-v4'; // Bump when shipping changes to cached static assets.
-const OFFLINE_SHELL_URL = '/static/interface/pwa/offline.html';
+const CACHE_NAME = 'aria-static-v5'; // Bump when shipping changes to cached static assets.
+const APP_SHELL_URL = '/app/';
 const STATIC_PREFIX = '/static/interface/';
 const FONT_ORIGINS = new Set([
   'https://fonts.googleapis.com',
   'https://fonts.gstatic.com',
 ]);
 const PRECACHE_URLS = [
-  OFFLINE_SHELL_URL,
+  APP_SHELL_URL,
   '/static/interface/css/profile.css',
   '/static/interface/css/chats.css',
   '/static/interface/css/dictionary.css',
   '/static/interface/css/lessons.css',
+  '/static/interface/css/app-course-picker.css',
+  '/static/interface/globe/globe.css',
   '/static/interface/js/app-navigation.js',
   '/static/interface/js/profile.js',
+  '/static/interface/js/chats.js',
+  '/static/interface/js/dictionary.js',
+  '/static/interface/js/lessons.js',
   '/static/interface/js/presence.js',
   '/static/interface/js/unread.js',
   '/static/interface/pwa/register.js',
@@ -69,9 +74,7 @@ function getStaticCacheKey(url) {
 }
 
 async function trimStaticCache(cache) {
-  const keys = (await cache.keys()).filter(
-    (key) => new URL(key.url).pathname !== OFFLINE_SHELL_URL,
-  );
+  const keys = await cache.keys();
   let totalBytes = 0;
   const entries = [];
   for (const key of keys) {
@@ -109,29 +112,11 @@ async function cacheStaticAsset(request, cache, cacheKey) {
   return response;
 }
 
-async function offlineShellResponse() {
+async function appShellResponse(request) {
   const cache = await caches.open(CACHE_NAME);
-  const shell = await cache.match(OFFLINE_SHELL_URL);
-  if (shell) {
-    const headers = new Headers(shell.headers);
-    headers.set('Cache-Control', 'no-store');
-    headers.set('X-Aria-Offline-Fallback', '1');
-    return new Response(shell.body, {
-      status: 200,
-      headers,
-    });
-  }
-
-  return new Response(
-    '<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aria — нет подключения</title><body><main><h1>Нет подключения к интернету</h1><p>Офлайн-интерфейс ещё не сохранён. Подключитесь к сети и откройте Aria один раз.</p></main></body></html>',
-    {
-      status: 503,
-      headers: {
-        'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': 'no-store',
-        'X-Aria-Offline-Fallback': '1',
-      },
-    },
+  return (
+    await cache.match(APP_SHELL_URL)
+    || await cache.match(request, { ignoreSearch: true })
   );
 }
 
@@ -153,14 +138,18 @@ self.addEventListener('fetch', (event) => {
       try {
         const response = await fetch(request);
         if (response.ok) {
-          await cache.put(request, response.clone());
+          await cache.put(APP_SHELL_URL, response.clone());
           return response;
         }
-        const cached = await cache.match(request);
-        return cached || offlineShellResponse();
+        return (await appShellResponse(request)) || new Response('Интерфейс Aria ещё не сохранён для офлайн-режима.', {
+          status: 503,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+        });
       } catch (error) {
-        const cached = await cache.match(request);
-        return cached || offlineShellResponse();
+        return (await appShellResponse(request)) || new Response('Интерфейс Aria ещё не сохранён для офлайн-режима.', {
+          status: 503,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+        });
       }
     })());
     return;

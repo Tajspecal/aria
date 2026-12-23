@@ -25,7 +25,7 @@
 <body>
   <div class="toast" id="toast" hidden>{% for message in messages %}{{ message }}{% endfor %}</div>
   <aside class="offline-status" id="offline-status" role="status" aria-live="polite" hidden>
-    Нет подключения к интернету. Интерфейс доступен, но серверные функции требуют подключения.
+    Нет подключения к интернету
   </aside>
   {% if active_tab == 'dictionary' %}<form id="dictionary-csrf-form" hidden>{% csrf_token %}</form>{% endif %}
 

@@ -12,9 +12,30 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'interface/css/dictionary.css' %}?v=51">
+  <style>
+    .offline-status {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      z-index: 2147483646;
+      transform: translateX(-50%);
+      max-width: calc(100vw - 24px);
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: #20253a;
+      color: #fff;
+      box-shadow: 0 8px 24px #0005;
+      font: 600 14px/1.35 Manrope, system-ui, sans-serif;
+      text-align: center;
+    }
+    .offline-status[hidden] { display: none; }
+  </style>
 </head>
 <body>
   <form id="dictionary-csrf-form" hidden>{% csrf_token %}</form>
+  <aside class="offline-status" id="offline-status" role="status" aria-live="polite" hidden>
+    Нет подключения к интернету
+  </aside>
   <div class="app-shell">
     <!-- STICKY TOP BAR -->
     <header class="topbar">

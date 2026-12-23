@@ -30,6 +30,59 @@
     writeQueue(remaining);
     flushingQueue = false;
   };
+
+  const showServerOfflineNotice = () => {
+    let notice = document.getElementById('aria-server-offline-notice');
+    if (!notice) {
+      notice = document.createElement('div');
+      notice.id = 'aria-server-offline-notice';
+      notice.setAttribute('role', 'status');
+      notice.setAttribute('aria-live', 'polite');
+      Object.assign(notice.style, {
+        position: 'fixed',
+        left: '50%',
+        bottom: '24px',
+        zIndex: '2147483647',
+        transform: 'translateX(-50%)',
+        maxWidth: 'calc(100vw - 32px)',
+        width: 'max-content',
+        padding: '10px 14px',
+        borderRadius: '10px',
+        background: '#fff',
+        color: '#20253a',
+        border: '1px solid #d9dce8',
+        boxShadow: '0 8px 24px #0003',
+        font: '600 14px system-ui, sans-serif',
+        textAlign: 'center',
+      });
+      document.body.append(notice);
+    }
+    notice.textContent = 'Нет подключения к интернету. Серверное действие не выполнено.';
+  };
+
+  const nativeFetch = window.fetch.bind(window);
+  window.fetch = (input, init) => {
+    let url;
+    try {
+      url = new URL(typeof input === 'string' ? input : input.url, window.location.href);
+    } catch (error) {
+      return nativeFetch(input, init);
+    }
+    const isSameOriginServerRequest =
+      url.origin === window.location.origin
+      && !url.pathname.startsWith('/static/');
+    if (isSameOriginServerRequest && !navigator.onLine) {
+      showServerOfflineNotice();
+      return Promise.reject(new TypeError('Aria server action is unavailable offline.'));
+    }
+    return nativeFetch(input, init).catch((error) => {
+      if (isSameOriginServerRequest && !navigator.onLine) {
+        showServerOfflineNotice();
+      }
+      throw error;
+    });
+  };
+
   window.AriaOfflineQueue = {
     enqueue(action) {
       const queue = readQueue();

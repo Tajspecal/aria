@@ -139,6 +139,7 @@ svg text{font-family:Inter,sans-serif;pointer-events:none}
   .top{padding-top:calc(8px + env(safe-area-inset-top,0px));padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
   .dr{top:calc(53px + env(safe-area-inset-top,0px))}
   .nav{height:calc(64px + env(safe-area-inset-bottom,0px));padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+  .duo-sheet{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
   .lp{height:40px}
   .ctl button{width:44px;height:44px}
   .sg button{padding:5px 6px}

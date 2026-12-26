@@ -1,0 +1,1168 @@
+<!doctype html>
+<html lang="ru" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aria — Урок 4 · Шугнанский</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans:wght@500;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Layout: one-screen phone-shaped lesson app (top bar, scrolling step, bottom action bar). Light look committed to the Aria brand. */
+  :root {
+    --bg: #f5f4fb;
+    --stage: #e9e6f6;
+    --card: #ffffff;
+    --line: #e4e1f2;
+    --ink: #151428;
+    --muted: #6e6c88;
+    --brand: #5865f2;
+    --brand-ink: #3c35a8;
+    --brand-soft: #f1f2ff;
+    --cyan: #35bdf8;
+    --grad: linear-gradient(135deg, #35bdf8 0%, #5865f2 50%, #7e42f5 100%);
+    --green: #16a34a;
+    --green-dark: #15803d;
+    --green-soft: #dcfce7;
+    --green-border: #86efac;
+    --orange: #ea580c;
+    --orange-dark: #c2410c;
+    --orange-soft: #ffedd5;
+    --orange-border: #fdba74;
+    --special: #fff1e6;
+    --special-line: #fdba74;
+    --special-ink: #c2410c;
+    --dark: #1a1831;
+    --dark-line: #2f2b57;
+    --disabled: #e2e0ee;
+    --disabled-ink: #9893b0;
+    --shadow: 0 18px 42px -18px rgba(34, 26, 84, 0.22);
+    --radius: 22px;
+    --font: 'Manrope', 'Noto Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--stage); color: var(--ink); font-family: var(--font); overflow: hidden; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+  button:focus-visible, summary:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+  .app {
+    max-width: 440px; height: 100%; margin: 0 auto; background: var(--bg);
+    display: flex; flex-direction: column; position: relative; overflow: hidden;
+  }
+  .app[dir="rtl"] { font-family: 'Vazirmatn', var(--font); }
+  @media (min-width: 640px) {
+    .app { height: min(880px, calc(100% - 32px)); margin-top: 16px; border-radius: 28px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+  }
+
+  /* Top bar */
+  .top {
+    background: var(--card); border-bottom: 1px solid var(--line);
+    padding-block: 10px;
+    padding-left: max(14px, env(safe-area-inset-left, 0px));
+    padding-right: max(14px, env(safe-area-inset-right, 0px));
+    display: flex; flex-direction: column; gap: 10px; z-index: 20;
+  }
+  .top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .nav-left { display: flex; align-items: center; gap: 6px; flex: none; }
+
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 11px;
+    background: var(--bg); border: 1px solid var(--line);
+    color: var(--muted); font-size: 16px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; flex: none;
+  }
+  .icon-btn:active { transform: scale(0.92); }
+  .icon-btn svg { display: block; }
+  .app[dir="rtl"] .icon-btn.back svg { transform: scaleX(-1); }
+  .is-off { visibility: hidden; }
+  .app.is-list .lesson-only { visibility: hidden; }
+
+  .stuck-btn {
+    display: inline-flex; align-items: center; gap: 6px; min-width: 0;
+    padding: 6px 12px; border-radius: 999px;
+    background: #f1edff; border: 1px solid #dcd4ff; color: #5338e8;
+    font-size: 12.5px; font-weight: 800; white-space: nowrap;
+  }
+  .stuck-btn:active { transform: scale(0.95); }
+  .stuck-dot {
+    width: 17px; height: 17px; border-radius: 50%; flex: none;
+    background: var(--grad); color: #fff; font-size: 11px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .stuck-lbl { overflow: hidden; text-overflow: ellipsis; }
+
+  .lang-seg { display: flex; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 2px; gap: 2px; flex: none; }
+  .lang-seg button { padding: 5px 7px; border-radius: 8px; font-size: 10.5px; font-weight: 800; color: var(--muted); }
+  .lang-seg button[aria-pressed="true"] { background: var(--grad); color: #fff; }
+
+  @media (max-width: 359px) {
+    .stuck-lbl { display: none; }
+    .stuck-btn { padding: 6px 8px; }
+    .lang-seg button { padding: 5px 5px; }
+  }
+
+  .progress-track { width: 100%; height: 9px; border-radius: 999px; background: #e6e3f3; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 999px; background: var(--grad); transition: width 0.4s cubic-bezier(0.3, 0.8, 0.2, 1); }
+
+  /* Step content */
+  .content {
+    flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding-block: 18px 24px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .step-kicker { font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--brand); }
+  .step-title { margin: 0; font-size: 21px; font-weight: 800; line-height: 1.25; text-wrap: balance; }
+  .step-desc { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--muted); font-weight: 500; }
+  .app[dir="rtl"] .step-title, .app[dir="rtl"] .step-desc, .app[dir="rtl"] .note, .app[dir="rtl"] .rule, .app[dir="rtl"] .why-box, .app[dir="rtl"] .modal p, .app[dir="rtl"] .tip { line-height: 1.75; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px 16px; box-shadow: 0 8px 24px -18px rgba(34, 26, 84, 0.28);
+  }
+
+  /* Bilingual word: Latin large on top (60), Cyrillic small below (40) */
+  .bi { direction: ltr; unicode-bidi: isolate; font-family: var(--font); display: inline-flex; flex-direction: column; align-items: center; line-height: 1.15; vertical-align: middle; text-align: center; }
+  .bi .lat { font-size: 17px; font-weight: 800; color: var(--ink); overflow-wrap: anywhere; }
+  .bi .cyr { font-size: 11.5px; font-weight: 600; color: var(--muted); margin-top: 3px; overflow-wrap: anywhere; }
+
+  .illus-wrap {
+    background: linear-gradient(180deg, #eef3ff 0%, #f7f5ff 100%);
+    border: 1px solid #dfe2fa; border-radius: 20px; padding: 12px; display: flex; justify-content: center;
+  }
+  .illus-wrap svg { max-width: 100%; height: auto; }
+
+  /* Theory: word rows, rules, notes */
+  .word-list { display: flex; flex-direction: column; }
+  .group-label { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--brand); padding: 12px 0 6px; }
+  .group-label:first-child { padding-top: 0; }
+  .word-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+  .group-label + .word-row { border-top: 0; }
+  .word-row .bi { align-items: flex-start; text-align: start; min-width: 0; }
+  .word-row .ru { font-size: 13.5px; font-weight: 700; color: var(--brand); text-align: end; flex: none; max-width: 48%; }
+
+  .note { background: var(--brand-soft); border: 1px solid #d9dcff; border-radius: 16px; padding: 11px 13px; font-size: 13px; line-height: 1.5; color: var(--brand-ink); font-weight: 600; }
+  .note b { font-weight: 800; }
+
+  .rule-list { display: flex; flex-direction: column; gap: 10px; }
+  .rule { display: flex; gap: 10px; font-size: 13.5px; line-height: 1.45; font-weight: 600; }
+  .rule i { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--grad); color: #fff; font-style: normal; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+
+  /* SoloLearn-style dark prompt card */
+  .prompt-card {
+    background: var(--dark); color: #f8fafc; border-radius: 20px; padding: 18px 16px;
+    border: 1px solid var(--dark-line); box-shadow: 0 12px 28px -16px rgba(20, 18, 43, 0.58);
+  }
+  .prompt-card .bi .lat { color: #fff; }
+  .prompt-card .bi .cyr { color: #b7b3d8; }
+  .prompt-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .prompt-dash { font-size: 20px; font-weight: 800; color: #818cf8; }
+  .prompt-sub { margin-top: 10px; font-size: 13px; color: #b7b3d8; font-weight: 500; }
+  .prompt-stack { display: flex; flex-direction: column; gap: 14px; }
+  .prompt-big { font-size: 19px; font-weight: 800; line-height: 1.35; }
+
+  .tip {
+    display: flex; align-items: center; gap: 8px; font-size: 12.5px; line-height: 1.4; font-weight: 700;
+    color: var(--brand-ink); background: var(--brand-soft); border: 1px solid #d9dcff; border-radius: 12px; padding: 8px 11px;
+  }
+  .tip svg { flex: none; }
+
+  .slot {
+    min-width: 96px; min-height: 44px; padding: 6px 12px; border-radius: 12px;
+    border: 2px dashed #6b66a8; background: rgba(255, 255, 255, 0.06); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center; text-align: center;
+    font-weight: 800; font-size: 14px; line-height: 1.2;
+    transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+  }
+  .slot.filled { border-style: solid; border-color: #818cf8; background: rgba(88, 101, 242, 0.28); }
+  .slot.active { border-style: solid; border-color: var(--cyan); background: rgba(53, 189, 248, 0.16); box-shadow: 0 0 0 4px rgba(53, 189, 248, 0.3); animation: pulse 1.5s ease-in-out infinite; }
+  .slot.correct { border-color: #22c55e; background: rgba(34, 197, 94, 0.26); color: #86efac; }
+  .slot.wrong { border-color: #f97316; background: rgba(249, 115, 22, 0.24); color: #fed7aa; }
+  .slot.correct .bi .lat, .slot.correct .bi .cyr { color: #86efac; }
+  .slot.wrong .bi .lat, .slot.wrong .bi .cyr { color: #fed7aa; }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(53, 189, 248, 0.2); } 50% { box-shadow: 0 0 0 6px rgba(53, 189, 248, 0.38); } }
+
+  .match-list { display: flex; flex-direction: column; gap: 14px; }
+  .match-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 12px; }
+  .match-row > .bi { align-items: flex-start; text-align: start; }
+  .match-row .slot { width: 100%; min-width: 0; }
+
+  /* Phrase building */
+  .order-wrap { flex-wrap: nowrap; }
+  .order-line {
+    flex: 1; min-width: 0; min-height: 56px; padding: 6px; border-radius: 14px; direction: ltr;
+    border: 2px dashed #6b66a8; background: rgba(255, 255, 255, 0.06);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    transition: border-color 0.16s ease, background 0.16s ease;
+  }
+  .order-line.has { border-style: solid; border-color: #818cf8; background: rgba(88, 101, 242, 0.2); }
+  .order-line.correct { border-style: solid; border-color: #22c55e; background: rgba(34, 197, 94, 0.22); }
+  .order-line.wrong { border-style: solid; border-color: #f97316; background: rgba(249, 115, 22, 0.2); }
+  .order-empty { color: #b7b3d8; font-size: 13px; font-weight: 600; padding: 0 8px; }
+  .pill { padding: 6px 12px; border-radius: 12px; background: #fff; border: 2px solid var(--line); box-shadow: 0 3px 0 #cfcbe6; }
+  .pill:active { transform: translateY(2px); box-shadow: 0 1px 0 #cfcbe6; }
+  .prompt-card .pill .bi .lat { color: var(--ink); }
+  .prompt-card .pill .bi .cyr { color: var(--muted); }
+  .pill:disabled { cursor: default; }
+
+  /* Multiple choice */
+  .choice-list { display: flex; flex-direction: column; gap: 10px; }
+  .choice-btn {
+    width: 100%; text-align: start; padding: 13px 15px; border-radius: 16px;
+    background: var(--card); border: 2px solid var(--line);
+    font-size: 15px; font-weight: 800; box-shadow: 0 3px 0 #e4e1f2;
+    transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .choice-btn .bi { align-items: flex-start; text-align: start; }
+  .choice-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #e4e1f2; }
+  .choice-btn.selected { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-ink); box-shadow: 0 3px 0 #c7d2fe; }
+  .choice-btn.correct { border-color: var(--green); background: var(--green-soft); color: var(--green-dark); box-shadow: 0 3px 0 var(--green-border); }
+  .choice-btn.wrong { border-color: var(--orange); background: var(--orange-soft); color: var(--orange-dark); box-shadow: 0 3px 0 var(--orange-border); }
+  .choice-btn:disabled { cursor: default; }
+
+  /* Bottom bar */
+  .bottom {
+    background: var(--card); border-top: 1px solid var(--line);
+    padding-top: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    padding-left: max(14px, env(safe-area-inset-left, 0px));
+    padding-right: max(14px, env(safe-area-inset-right, 0px));
+    display: flex; flex-direction: column; gap: 10px; z-index: 25;
+  }
+  .word-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; direction: ltr; }
+  .chip {
+    padding: 8px 14px; border-radius: 14px; background: var(--card);
+    border: 2px solid var(--line); box-shadow: 0 3px 0 #dedaf0; min-width: 0;
+    font-size: 14px; font-weight: 800; line-height: 1.2;
+  }
+  .chip:active { transform: translateY(2px); box-shadow: 0 1px 0 #dedaf0; }
+  .chip.used { background: #f1effa; border-color: #eae7f5; box-shadow: none; pointer-events: none; color: transparent; }
+  .chip.used .lat, .chip.used .cyr { color: transparent; }
+  .chip:disabled { cursor: default; }
+
+  .action-row { display: flex; align-items: center; gap: 8px; }
+  .action-row.wrap { flex-wrap: wrap; }
+  .util-btn {
+    width: 46px; height: 48px; border-radius: 14px; background: var(--bg);
+    border: 1.5px solid var(--line); color: var(--muted); font-size: 18px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; flex: none;
+  }
+  .util-btn:active { transform: scale(0.94); }
+
+  .cta-btn {
+    flex: 1; min-width: 0; min-height: 48px; padding: 8px 10px; border-radius: 14px; background: var(--grad); color: #fff;
+    font-size: 14px; font-weight: 800; letter-spacing: 0.04em; line-height: 1.15; text-transform: uppercase;
+    box-shadow: 0 10px 20px -10px rgba(88, 101, 242, 0.78);
+  }
+  .cta-btn:active { transform: scale(0.98); }
+  .cta-btn:disabled { background: var(--disabled); color: var(--disabled-ink); box-shadow: none; cursor: not-allowed; }
+  .cta-btn.green { background: linear-gradient(180deg, #22c55e, #16a34a); box-shadow: 0 4px 0 var(--green-dark), 0 10px 20px -10px rgba(22, 163, 74, 0.65); }
+  .cta-btn.orange { background: linear-gradient(180deg, #f97316, #ea580c); box-shadow: 0 4px 0 var(--orange-dark), 0 10px 20px -10px rgba(234, 88, 12, 0.6); }
+  .action-row.wrap .cta-btn, .ghost-cta { flex: 1 1 150px; }
+  .ghost-cta {
+    min-width: 0; min-height: 48px; padding: 8px 10px; border-radius: 14px; background: var(--card);
+    border: 2px solid var(--line); color: var(--brand-ink);
+    font-size: 13px; font-weight: 800; letter-spacing: 0.04em; line-height: 1.15; text-transform: uppercase;
+    box-shadow: 0 3px 0 #dedaf0;
+  }
+  .ghost-cta:active { transform: translateY(2px); box-shadow: 0 1px 0 #dedaf0; }
+
+  /* Feedback */
+  .feedback { border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; animation: slideUp 0.22s cubic-bezier(0.25, 0.9, 0.3, 1); }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .feedback.ok { background: var(--green-soft); border: 1.5px solid var(--green-border); color: var(--green-dark); }
+  .feedback.bad { background: var(--orange-soft); border: 1.5px solid var(--orange-border); color: var(--orange-dark); }
+  .feedback-title { font-size: 15.5px; font-weight: 800; }
+  .why-toggle { text-align: start; font-size: 12.5px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; align-self: flex-start; }
+  .why-box { background: rgba(255, 255, 255, 0.8); border-radius: 12px; padding: 8px 10px; font-size: 12.5px; line-height: 1.45; color: var(--ink); font-weight: 600; max-height: 30vh; overflow-y: auto; }
+
+  /* Finish and lesson list */
+  .finish-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 20px 10px; gap: 14px; }
+  .finish-wrap > :first-child { margin-top: auto; }
+  .finish-wrap > :last-child { margin-bottom: auto; }
+  .trophy {
+    width: 88px; height: 88px; border-radius: 28px; background: var(--grad); flex: none;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 16px 34px -12px rgba(88, 101, 242, 0.7);
+  }
+  .finish-title { margin: 0; font-size: 26px; font-weight: 800; }
+  .finish-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; margin-top: 6px; }
+  .stat-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 10px; }
+  .stat-card b { display: block; font-size: 22px; font-weight: 800; color: var(--brand); }
+  .stat-card span { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .learned { width: 100%; text-align: start; }
+  .learned .group-label { padding-top: 0; }
+  .learned-tags { display: flex; flex-wrap: wrap; gap: 6px; direction: ltr; }
+  .tag { padding: 5px 10px; border-radius: 999px; background: var(--brand-soft); border: 1px solid #d9dcff; color: var(--brand-ink); font-size: 12.5px; font-weight: 800; }
+
+  .sources { width: 100%; text-align: start; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 0 14px; }
+  .sources summary { cursor: pointer; padding: 12px 0; font-size: 13px; font-weight: 800; color: var(--muted); list-style: none; display: flex; align-items: center; justify-content: space-between; }
+  .sources summary::-webkit-details-marker { display: none; }
+  .sources summary::after { content: '+'; font-size: 18px; line-height: 1; color: var(--brand); }
+  .sources[open] summary::after { content: '\2212'; }
+  .sources p { margin: 0 0 12px; font-size: 12.5px; line-height: 1.55; color: var(--muted); font-weight: 600; }
+
+  .lesson-card { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; box-shadow: 0 8px 24px -18px rgba(34, 26, 84, 0.28); }
+  .lesson-ico { width: 42px; height: 42px; border-radius: 14px; background: var(--grad); color: #fff; font-weight: 800; font-size: 18px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .lesson-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .lesson-info b { font-size: 14.5px; font-weight: 800; line-height: 1.3; }
+  .lesson-info span { font-size: 12px; font-weight: 800; color: var(--green-dark); }
+
+  /* Modal */
+  .overlay { position: absolute; inset: 0; background: rgba(21, 20, 40, 0.45); display: flex; align-items: flex-end; justify-content: center; padding: 12px; z-index: 50; }
+  .modal { width: 100%; background: var(--card); border-radius: 24px; padding: 18px 16px; box-shadow: 0 20px 50px -15px rgba(21, 20, 40, 0.4); animation: slideUp 0.2s ease; display: flex; flex-direction: column; gap: 10px; }
+  .modal h3 { margin: 0; font-size: 17px; font-weight: 800; }
+  .modal p { margin: 0 0 4px; font-size: 13.5px; line-height: 1.5; color: var(--muted); font-weight: 500; }
+  .modal .cta-btn { flex: none; width: 100%; }
+  .ghost-btn { min-height: 44px; border-radius: 14px; border: 1.5px solid var(--line); color: var(--muted); font-size: 13px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; width: 100%; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .progress-fill, .feedback, .modal { transition: none; animation: none; }
+    .slot.active { animation: none; }
+  }
+</style>
+<script src="/static/lessons/aria-lesson-runtime.js"></script>
+</head>
+<body>
+
+<div class="app" id="app" lang="ru" dir="ltr">
+  <header class="top">
+    <div class="top-row">
+      <div class="nav-left">
+        <button class="icon-btn lesson-only" id="exitBtn" data-act="exit" aria-label="✕">✕</button>
+        <button class="icon-btn back lesson-only" id="backBtn" data-act="back" aria-label="‹">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M11 3 5 9l6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <button class="stuck-btn lesson-only" id="stuckBtn" data-act="hint"><span class="stuck-dot">?</span><span class="stuck-lbl" id="stuckLbl"></span></button>
+      <div class="lang-seg" id="langSeg" role="group" aria-label="Language" dir="ltr">
+        <button data-lang="ru" aria-pressed="true">RU</button>
+        <button data-lang="tj" aria-pressed="false">TJ</button>
+        <button data-lang="en" aria-pressed="false">EN</button>
+        <button data-lang="fa" aria-pressed="false">FA</button>
+      </div>
+    </div>
+    <div class="progress-track lesson-only" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="progressTrack">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </header>
+  <main class="content" id="content"></main>
+  <footer class="bottom" id="bottom"></footer>
+  <div class="overlay" id="overlay" hidden><div class="modal" id="modal"></div></div>
+</div>
+
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function T(ru, tj, en, fa) { return { ru: ru, tj: tj, en: en, fa: fa }; }
+  var lang = 'ru';
+  try { var saved = localStorage.getItem('aria-lang'); if (saved && /^(ru|tj|en|fa)$/.test(saved)) lang = saved; } catch (e) {}
+  function L(o) { return typeof o === 'string' ? o : (o[lang] || o.ru); }
+  function bi(lat, cyr) { return '<span class="bi"><span class="lat">' + lat + '</span>' + (cyr ? '<span class="cyr">' + cyr + '</span>' : '') + '</span>'; }
+
+  /* Interface strings */
+  var UI = {
+    stuck: T('Застряли?', 'Душворӣ?', 'Stuck?', 'گیر کرده‌اید؟'),
+    theory: T('Теория', 'Назария', 'Theory', 'نظریه'),
+    practice: T('Практика', 'Машқ', 'Practice', 'تمرین'),
+    grammar: T('Грамматика', 'Грамматика', 'Grammar', 'دستور زبان'),
+    vocab: T('Лексика', 'Луғат', 'Vocabulary', 'واژگان'),
+    both: T('Грамматика и лексика', 'Грамматика ва луғат', 'Grammar & Vocabulary', 'دستور زبان و واژگان'),
+    step: T('Шаг', 'Қадам', 'Step', 'گام'),
+    of: T('из', 'аз', 'of', 'از'),
+    next: T('Продолжить', 'Идома', 'Continue', 'ادامه'),
+    check: T('Проверить', 'Санҷидан', 'Check', 'بررسی'),
+    retry: T('Попробовать снова', 'Бори дигар кӯшиш кунед', 'Try again', 'دوباره تلاش کنید'),
+    restart: T('Пройти ещё раз', 'Бори дигар гузаштан', 'Restart lesson', 'شروع دوباره درس'),
+    toList: T('К списку уроков', 'Ба рӯйхати дарсҳо', 'Back to lessons', 'بازگشت به فهرست درس‌ها'),
+    great: T('Невероятная работа!', 'Кори аъло!', 'Great work!', 'عالی بود!'),
+    wrong: T('Не совсем так', 'Комилан дуруст нест', 'Not quite', 'کاملاً درست نیست'),
+    whyOpen: T('Хотите узнать почему?', 'Мехоҳед бидонед, чаро?', 'Want to know why?', 'می‌خواهید دلیلش را بدانید؟'),
+    whyClose: T('Скрыть объяснение', 'Пинҳон кардани шарҳ', 'Hide explanation', 'پنهان کردن توضیح'),
+    hintTitle: T('Подсказка к шагу', 'Кӯмак барои қадам', 'Hint for this step', 'راهنمای این گام'),
+    gotIt: T('Понятно', 'Фаҳмо', 'Got it', 'متوجه شدم'),
+    exitTitle: T('Выйти из урока?', 'Аз дарс мебароед?', 'Leave the lesson?', 'از درس خارج می‌شوید؟'),
+    exitText: T('Прогресс этого прохождения не сохранится. Вы можете остаться или выйти к списку уроков.', 'Пешрафти ин гузариш нигоҳ дошта намешавад. Шумо метавонед бимонед ё ба рӯйхати дарсҳо бароед.', 'Progress from this run will not be saved. You can stay or return to the lesson list.', 'پیشرفت این دور ذخیره نمی‌شود. می‌توانید بمانید یا به فهرست درس‌ها برگردید.'),
+    stay: T('Остаться в уроке', 'Дар дарс мондан', 'Stay in the lesson', 'ماندن در درس'),
+    exitLesson: T('Выйти из урока', 'Баромадан аз дарс', 'Leave lesson', 'خروج از درس'),
+    finishTitle: T('Урок пройден!', 'Дарс анҷом ёфт!', 'Lesson complete!', 'درس تمام شد!'),
+    finishSub: T('Вы узнали вопросительные слова, порядок слов, окончания глагола, «можно…?» и названия мест и времени.', 'Шумо калимаҳои саволӣ, тартиби калимаҳо, пасвандҳои феъл, «мумкин аст…?» ва номи маконҳову вақтро омӯхтед.', 'You learned question words, word order, verb endings, "may I…?" and names of places and time.', 'واژه‌های پرسشی، ترتیب کلمات، پسوندهای فعل، «می‌شود…؟» و نام مکان‌ها و زمان‌ها را یاد گرفتید.'),
+    xp: T('Опыт', 'Таҷриба', 'Experience', 'تجربه'),
+    firstTry: T('С первой попытки', 'Бо бори аввал', 'First try', 'در تلاش اول'),
+    learned: T('Вы выучили', 'Шумо омӯхтед', 'You learned', 'یاد گرفتید'),
+    sources: T('Источники', 'Манбаъҳо', 'Sources', 'منابع'),
+    sourcesBody: T('Слова, вопросы и фразы этого урока взяты из книги:', 'Калимаҳо, саволҳо ва ибораҳои ин дарс аз китоби зерин гирифта шудаанд:', 'Words, questions and phrases in this lesson come from the book:', 'واژه‌ها، پرسش‌ها و عبارت‌های این درس از کتاب زیر گرفته شده‌اند:'),
+    citation: T('Сергиенко А. А. Русско-шугнанский и англо-шугнанский разговорник. М.: Высшая школа экономики, 2021.', 'Сергиенко А. А. Русско-шугнанский и англо-шугнанский разговорник. М.: Высшая школа экономики, 2021.', 'Sergienko A. A. Russian-Shughni and English-Shughni Phrasebook. Moscow: HSE University, 2021.', 'Sergienko A. A. Russian-Shughni and English-Shughni Phrasebook. Moscow: HSE University, 2021.'),
+    sourcesBody2: T('Примеры порядка слов и часть окончаний глагола взяты из работы:', 'Мисолҳои тартиби калимаҳо ва қисми пасвандҳои феъл аз кори зерин гирифта шудаанд:', 'Word order examples and some verb endings come from:', 'نمونه‌های ترتیب کلمات و بخشی از پسوندهای فعل از اثر زیر گرفته شده‌اند:'),
+    citation2: T('Mueller K. S. Deixis in Shughni: Grammatical and Semantic Considerations, 2015.', 'Mueller K. S. Deixis in Shughni: Grammatical and Semantic Considerations, 2015.', 'Mueller K. S. Deixis in Shughni: Grammatical and Semantic Considerations, 2015.', 'Mueller K. S. Deixis in Shughni: Grammatical and Semantic Considerations, 2015.'),
+    listKicker: T('Курс шугнанского', 'Курси шуғнонӣ', 'Shughni course', 'دورهٔ شغنانی'),
+    listTitle: T('Уроки', 'Дарсҳо', 'Lessons', 'درس‌ها'),
+    lessonName: T('Урок 4. Вопросы, порядок слов и глаголы', 'Дарси 4. Саволҳо, тартиби калимаҳо ва феълҳо', 'Lesson 4. Questions, word order and verbs', 'درس ۴. پرسش‌ها، ترتیب کلمات و فعل‌ها'),
+    done: T('Пройден', 'Анҷом ёфт', 'Completed', 'تکمیل شد'),
+    soon: T('Остальные уроки появятся позже.', 'Дарсҳои дигар баъдтар пайдо мешаванд.', 'More lessons will appear later.', 'درس‌های بعدی بعداً اضافه می‌شوند.'),
+    slotAria: T('Место для ответа', 'Ҷои ҷавоб', 'Answer slot', 'جای پاسخ'),
+    resetAria: T('Сбросить ответ', 'Тоза кардани ҷавоб', 'Clear answer', 'پاک کردن پاسخ'),
+    exitAria: T('Выйти из урока', 'Баромадан аз дарс', 'Leave the lesson', 'خروج از درس'),
+    backAria: T('Назад', 'Бозгашт', 'Back', 'بازگشت'),
+    progressAria: T('Прогресс урока', 'Пешрафти дарс', 'Lesson progress', 'پیشرفت درس'),
+    orderAria: T('Ваш ответ', 'Ҷавоби шумо', 'Your answer', 'پاسخ شما'),
+    orderEmpty: T('Нажмите на слова внизу', 'Ба калимаҳои поён пахш кунед', 'Tap the words below', 'روی واژه‌های پایین بزنید'),
+    orderTitle: T('Соберите фразу', 'Ибораро ҷамъ кунед', 'Build the phrase', 'عبارت را بسازید'),
+    matchDesc: T('Нажмите на слово внизу: оно встанет в подсвеченное окошко.', 'Ба калимаи поён пахш кунед: он ба ҷои бо ранг ҷудошуда меафтад.', 'Tap a word below: it drops into the highlighted slot.', 'روی واژهٔ پایین بزنید: در جای پررنگ‌شده قرار می‌گیرد.'),
+    matchTip: T('Нажмите на слово в окошке, чтобы убрать его.', 'Барои гирифтани калима ба он дар ҷой пахш кунед.', 'Tap a word in a slot to take it out.', 'برای برداشتن واژه، روی آن در جایش بزنید.')
+  };
+  function U(k) { return L(UI[k]); }
+
+  /* Word meanings */
+  var W = {
+    undSgh: T('вы понимаете по-шугнански?', 'шумо шуғнонӣ мефаҳмед?', 'do you understand Shughni?', 'شغنانی می‌فهمید؟'),
+    herenotsafe: T('здесь не опасно?', 'дар ин ҷо хатарнок нест?', 'is it not dangerous here?', 'اینجا خطرناک نیست؟'),
+    isdanger: T('это опасно?', 'ин хатарнок аст?', 'is it dangerous?', 'این خطرناک است؟'),
+    wolveshere: T('здесь есть волки?', 'дар ин ҷо гургҳо ҳастанд?', 'are there wolves here?', 'اینجا گرگ هست؟'),
+    needpass: T('нужен паспорт?', 'шиноснома даркор аст?', 'is a passport needed?', 'گذرنامه لازم است؟'),
+    cancarry: T('можешь понести?', 'бурда метавонӣ?', 'can you carry it?', 'می‌توانی ببری؟'),
+    what: T('что', 'чӣ', 'what', 'چه'),
+    who: T('кто', 'кӣ', 'who', 'چه کسی'),
+    where: T('где', 'дар куҷо', 'where', 'کجا'),
+    whereloc: T('где (находится)', 'дар куҷо (воқеъ аст)', 'where (located)', 'کجا (قرار دارد)'),
+    how: T('как', 'чӣ тавр', 'how', 'چطور'),
+    howmany: T('сколько', 'чанд', 'how many / much', 'چند'),
+    when: T('когда', 'кай', 'when', 'کِی'),
+    which: T('какой, который', 'кадом', 'which', 'کدام'),
+    iworkru: T('я работаю в России', 'ман дар Русия кор мекунам', 'I work in Russia', 'من در روسیه کار می‌کنم'),
+    myname: T('меня зовут …', 'номи ман …', 'my name is …', 'اسم من … است'),
+    yourname: T('как вас зовут?', 'номи шумо чист?', 'what is your name?', 'اسم شما چیست؟'),
+    wherework: T('где вы работаете?', 'шумо дар куҷо кор мекунед?', 'where do you work?', 'شما کجا کار می‌کنید؟'),
+    howare: T('как дела?', 'ҳолатон чӣ хел?', 'how are you?', 'حال شما چطور است؟'),
+    fine: T('я хорошо', 'ман хубам', 'I am fine', 'من خوبم'),
+    whatthis: T('что это?', 'ин чист?', 'what is this?', 'این چیست؟'),
+    myphone: T('это мой телефон', 'ин телефони ман аст', 'this is my phone', 'این تلفن من است'),
+    endI: T('я → kor-um, fām-um', 'ман → kor-um, fām-um', 'I → kor-um, fām-um', 'من → kor-um, fām-um'),
+    endYou1: T('ты / вы (один) → kor-i, kin-i, xār-i', 'ту / шумо (як) → kor-i, kin-i, xār-i', 'you (one) → kor-i, kin-i, xār-i', 'تو / شما (یک نفر) → kor-i, kin-i, xār-i'),
+    endWe: T('мы → xar-am, sāw-ām', 'мо → xar-am, sāw-ām', 'we → xar-am, sāw-ām', 'ما → xar-am, sāw-ām'),
+    endYouPl: T('вы (несколько) → Tam-et carang?', 'шумо (ҷамъ) → Tam-et carang?', 'you (pl.) → Tam-et carang?', 'شما (چند نفر) → Tam-et carang?'),
+    endHeShe: T('он, она → piʒ-d, kix̌-t, tīz-d', 'ӯ → piʒ-d, kix̌-t, tīz-d', 'he, she → piʒ-d, kix̌-t, tīz-d', 'او → piʒ-d, kix̌-t, tīz-d'),
+    endThey: T('они → Piʒ-en', 'онҳо → Piʒ-en', 'they → Piʒ-en', 'آنها → Piʒ-en'),
+    mayEnter: T('можно войти?', 'даромадан мумкин аст?', 'may I come in?', 'می‌شود وارد شد؟'),
+    mayPhoto: T('можно вас сфотографировать?', 'шуморо акс гирифтан мумкин аст?', 'may I take your photo?', 'می‌شود از شما عکس گرفت؟'),
+    mayTaste: T('можно попробовать?', 'чашидан мумкин аст?', 'may I try it?', 'می‌شود امتحان کرد؟'),
+    bazaar: T('базар', 'бозор', 'bazaar, market', 'بازار'),
+    school: T('школа', 'мактаб', 'school', 'مدرسه'),
+    hospital: T('больница', 'беморхона', 'hospital', 'بیمارستان'),
+    stadium: T('стадион', 'варзишгоҳ', 'stadium', 'ورزشگاه'),
+    bank: T('банк', 'бонк', 'bank', 'بانک'),
+    stop: T('остановка', 'истгоҳ', 'bus stop', 'ایستگاه'),
+    today: T('сегодня', 'имрӯз', 'today', 'امروز'),
+    tomorrow: T('завтра', 'фардо', 'tomorrow', 'فردا'),
+    yesterday: T('вчера', 'дирӯз', 'yesterday', 'دیروز'),
+    family: T('семья', 'оила', 'family', 'خانواده'),
+    time: T('время', 'вақт', 'time', 'وقت'),
+    hour: T('час, часы', 'соат', 'hour, clock', 'ساعت'),
+    year: T('год, лет', 'сол', 'year', 'سال'),
+    photo: T('фотография', 'сурат', 'photo', 'عکس'),
+    toBoy: T('к юноше', 'ба ҷавонмард', 'to a young man', 'به جوان'),
+    toGirl: T('к девушке', 'ба духтар', 'to a young woman', 'به دختر'),
+    toWoman: T('к замужней женщине', 'ба зани шавҳардор', 'to a married woman', 'به زن شوهردار'),
+    toElder: T('к пожилому мужчине', 'ба марди солхӯрда', 'to an older man', 'به مرد مسن'),
+    hiName: T('Привет! Как вас зовут?', 'Салом! Номи шумо чист?', 'Hi! What is your name?', 'سلام! اسم شما چیست؟'),
+    imRustam: T('Меня зовут Рустам.', 'Номи ман Рустам.', 'My name is Rustam.', 'اسم من رستم است.'),
+    whatTime: T('который час?', 'соат чанд аст?', 'what time is it?', 'ساعت چند است؟')
+  };
+
+  /* Illustrations */
+  function bubbles(a, b) {
+    var fa = a.length > 10 ? 13 : 17, fb = b.length > 10 ? 13 : 17;
+    return '<svg width="272" height="112" viewBox="0 0 272 112" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">' +
+      '<defs><linearGradient id="g1" x1="0" y1="0" x2="272" y2="112" gradientUnits="userSpaceOnUse"><stop stop-color="#35BDF8"/><stop offset="0.5" stop-color="#5865F2"/><stop offset="1" stop-color="#7E42F5"/></linearGradient></defs>' +
+      '<rect x="6" y="8" width="150" height="56" rx="20" fill="url(#g1)"/><path d="M34 62 L26 84 L56 64 Z" fill="#5865F2"/>' +
+      '<text x="81" y="42" text-anchor="middle" fill="#FFFFFF" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="' + fa + '">' + a + '</text>' +
+      '<rect x="116" y="44" width="150" height="56" rx="20" fill="#FFFFFF" stroke="#C7CCF8" stroke-width="2"/><path d="M240 98 L248 108 L220 98 Z" fill="#FFFFFF" stroke="#C7CCF8" stroke-width="2" stroke-linejoin="round"/>' +
+      '<text x="191" y="78" text-anchor="middle" fill="#3C35A8" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="' + fb + '">' + b + '</text></svg>';
+  }
+  function tiles(list) {
+    var out = '<svg width="272" height="96" viewBox="0 0 272 96" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true"><defs><linearGradient id="g2" x1="0" y1="0" x2="272" y2="96" gradientUnits="userSpaceOnUse"><stop stop-color="#35BDF8"/><stop offset="0.5" stop-color="#5865F2"/><stop offset="1" stop-color="#7E42F5"/></linearGradient></defs>';
+    list.forEach(function (ch, k) {
+      var x = 6 + k * 92, fs = ch.length > 4 ? 20 : (ch.length > 3 ? 24 : 30);
+      out += k === 0
+        ? '<rect x="' + x + '" y="10" width="76" height="76" rx="22" fill="url(#g2)"/><text x="' + (x + 38) + '" y="56" text-anchor="middle" fill="#FFFFFF" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="' + fs + '">' + ch + '</text>'
+        : '<rect x="' + x + '" y="10" width="76" height="76" rx="22" fill="#FFFFFF" stroke="#C7CCF8" stroke-width="2"/><text x="' + (x + 38) + '" y="56" text-anchor="middle" fill="#3C35A8" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="' + fs + '">' + ch + '</text>';
+    });
+    return out + '</svg>';
+  }
+
+  /* Grammar pattern SVG diagrams (viewBox 360px wide, responsive) */
+  function diagBranch() {
+    return '<svg width="360" height="128" viewBox="0 0 360 128" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">' +
+      '<defs><linearGradient id="dg1" x1="0" y1="0" x2="360" y2="128" gradientUnits="userSpaceOnUse"><stop stop-color="#35BDF8"/><stop offset="0.5" stop-color="#5865F2"/><stop offset="1" stop-color="#7E42F5"/></linearGradient></defs>' +
+      /* Left root */
+      '<rect x="6" y="42" width="72" height="44" rx="14" fill="url(#dg1)"/>' +
+      '<text x="42" y="69" text-anchor="middle" fill="#FFFFFF" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="14">?</text>' +
+      /* Branch paths */
+      '<path d="M78 58 C100 58 96 30 116 30" stroke="#5865F2" stroke-width="2.5" stroke-linecap="round" fill="none"/>' +
+      '<path d="M78 70 C100 70 96 98 116 98" stroke="#5865F2" stroke-width="2.5" stroke-linecap="round" fill="none"/>' +
+      /* Top branch: vowel + -yo */
+      '<rect x="116" y="10" width="74" height="40" rx="12" fill="#FFFFFF" stroke="#C7CCF8" stroke-width="2"/>' +
+      '<text x="153" y="35" text-anchor="middle" fill="#151428" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="14">fāmi</text>' +
+      '<text x="198" y="35" text-anchor="middle" fill="#5865F2" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="14">+</text>' +
+      '<circle cx="226" cy="30" r="19" fill="#35BDF8"/>' +
+      '<text x="226" y="35" text-anchor="middle" fill="#FFFFFF" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="12">-yo</text>' +
+      '<path d="M249 30 H263 M259 25 L265 30 L259 35" stroke="#5865F2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<rect x="268" y="10" width="86" height="40" rx="12" fill="#DCFCE7" stroke="#86EFAC" stroke-width="2"/>' +
+      '<text x="311" y="35" text-anchor="middle" fill="#15803D" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="13.5">fāmi-yo?</text>' +
+      /* Bottom branch: consonant + -o */
+      '<rect x="116" y="78" width="74" height="40" rx="12" fill="#FFFFFF" stroke="#C7CCF8" stroke-width="2"/>' +
+      '<text x="153" y="103" text-anchor="middle" fill="#151428" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="14">yast</text>' +
+      '<text x="198" y="103" text-anchor="middle" fill="#5865F2" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="14">+</text>' +
+      '<circle cx="226" cy="98" r="19" fill="#EA580C"/>' +
+      '<text x="226" y="103" text-anchor="middle" fill="#FFFFFF" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="12">-o</text>' +
+      '<path d="M249 98 H263 M259 93 L265 98 L259 103" stroke="#5865F2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<rect x="268" y="78" width="86" height="40" rx="12" fill="#DCFCE7" stroke="#86EFAC" stroke-width="2"/>' +
+      '<text x="311" y="103" text-anchor="middle" fill="#15803D" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="13.5">yast-o?</text>' +
+      '</svg>';
+  }
+
+  function diagOrder() {
+    return '<svg width="360" height="84" viewBox="0 0 360 84" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">' +
+      '<defs><linearGradient id="dg2" x1="234" y1="14" x2="352" y2="70" gradientUnits="userSpaceOnUse"><stop stop-color="#35BDF8"/><stop offset="0.5" stop-color="#5865F2"/><stop offset="1" stop-color="#7E42F5"/></linearGradient></defs>' +
+      /* Block 1: uz */
+      '<rect x="6" y="14" width="76" height="56" rx="16" fill="#FFFFFF" stroke="#C7CCF8" stroke-width="2"/>' +
+      '<text x="44" y="39" text-anchor="middle" fill="#151428" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="16">uz</text>' +
+      '<text x="44" y="57" text-anchor="middle" fill="#6E6C88" font-family="Manrope, Noto Sans, sans-serif" font-weight="700" font-size="11">кто</text>' +
+      /* Arrow 1 */
+      '<path d="M86 42 H98 M94 37 L99 42 L94 47" stroke="#5865F2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      /* Block 2: tar Rasiya */
+      '<rect x="103" y="14" width="110" height="56" rx="16" fill="#FFFFFF" stroke="#C7CCF8" stroke-width="2"/>' +
+      '<text x="158" y="39" text-anchor="middle" fill="#151428" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="15">tar Rasiya</text>' +
+      '<text x="158" y="57" text-anchor="middle" fill="#6E6C88" font-family="Manrope, Noto Sans, sans-serif" font-weight="700" font-size="11">где</text>' +
+      /* Arrow 2 */
+      '<path d="M217 42 H229 M225 37 L230 42 L225 47" stroke="#5865F2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      /* Block 3: kor-um (highlighted verb at the end) */
+      '<rect x="234" y="14" width="120" height="56" rx="16" fill="url(#dg2)"/>' +
+      '<text x="294" y="39" text-anchor="middle" fill="#FFFFFF" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="16">kor-um</text>' +
+      '<text x="294" y="57" text-anchor="middle" fill="#E0E7FF" font-family="Manrope, Noto Sans, sans-serif" font-weight="700" font-size="10.5">глагол в конце</text>' +
+      '</svg>';
+  }
+
+  function diagSlot() {
+    return '<svg width="360" height="106" viewBox="0 0 360 106" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">' +
+      /* Row 1: Question */
+      '<text x="14" y="34" fill="#6E6C88" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="12">?</text>' +
+      '<rect x="34" y="10" width="70" height="38" rx="12" fill="#FFFFFF" stroke="#C7CCF8" stroke-width="2"/>' +
+      '<text x="69" y="34" text-anchor="middle" fill="#151428" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="15">tu</text>' +
+      '<rect x="114" y="10" width="126" height="38" rx="12" fill="#35BDF8"/>' +
+      '<text x="177" y="34" text-anchor="middle" fill="#FFFFFF" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="15">kandi</text>' +
+      '<rect x="250" y="10" width="102" height="38" rx="12" fill="#FFFFFF" stroke="#C7CCF8" stroke-width="2"/>' +
+      '<text x="301" y="34" text-anchor="middle" fill="#151428" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="15">kor-i?</text>' +
+      /* Connector dashed lines */
+      '<path d="M177 48 V58" stroke="#5865F2" stroke-width="2.5" stroke-dasharray="3 3" stroke-linecap="round"/>' +
+      /* Row 2: Answer */
+      '<text x="14" y="82" fill="#16A34A" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="13">→</text>' +
+      '<rect x="34" y="58" width="70" height="38" rx="12" fill="#FFFFFF" stroke="#C7CCF8" stroke-width="2"/>' +
+      '<text x="69" y="82" text-anchor="middle" fill="#151428" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="15">uz</text>' +
+      '<rect x="114" y="58" width="126" height="38" rx="12" fill="#16A34A"/>' +
+      '<text x="177" y="82" text-anchor="middle" fill="#FFFFFF" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="15">tar Rasiya</text>' +
+      '<rect x="250" y="58" width="102" height="38" rx="12" fill="#FFFFFF" stroke="#C7CCF8" stroke-width="2"/>' +
+      '<text x="301" y="82" text-anchor="middle" fill="#151428" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="15">kor-um</text>' +
+      '</svg>';
+  }
+
+  function diagPuzzle() {
+    return '<svg width="360" height="106" viewBox="0 0 360 106" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">' +
+      /* Top row: negation na- + fām-um = nafām-um */
+      '<rect x="8" y="10" width="66" height="40" rx="12" fill="#EA580C"/>' +
+      '<text x="41" y="35" text-anchor="middle" fill="#FFFFFF" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="15">na-</text>' +
+      '<text x="88" y="35" text-anchor="middle" fill="#5865F2" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="16">+</text>' +
+      '<rect x="102" y="10" width="94" height="40" rx="12" fill="#FFFFFF" stroke="#C7CCF8" stroke-width="2"/>' +
+      '<text x="149" y="35" text-anchor="middle" fill="#151428" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="14.5">fām-um</text>' +
+      '<text x="210" y="35" text-anchor="middle" fill="#5865F2" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="16">=</text>' +
+      '<rect x="224" y="10" width="128" height="40" rx="12" fill="#FFEDD5" stroke="#FDBA74" stroke-width="2"/>' +
+      '<text x="288" y="35" text-anchor="middle" fill="#C2410C" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="15">nafām-um</text>' +
+      /* Bottom row: person ending badges */
+      '<rect x="44" y="64" width="126" height="32" rx="16" fill="#F1F2FF" stroke="#C7CCF8" stroke-width="1.8"/>' +
+      '<text x="107" y="85" text-anchor="middle" fill="#3C35A8" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="13">-um (я)</text>' +
+      '<rect x="190" y="64" width="126" height="32" rx="16" fill="#F1F2FF" stroke="#C7CCF8" stroke-width="1.8"/>' +
+      '<text x="253" y="85" text-anchor="middle" fill="#3C35A8" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="13">-i (ты)</text>' +
+      '</svg>';
+  }
+
+  function diagMumkin() {
+    return '<svg width="360" height="84" viewBox="0 0 360 84" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">' +
+      '<defs><linearGradient id="dg3" x1="224" y1="14" x2="354" y2="70" gradientUnits="userSpaceOnUse"><stop stop-color="#35BDF8"/><stop offset="0.5" stop-color="#5865F2"/><stop offset="1" stop-color="#7E42F5"/></linearGradient></defs>' +
+      /* Block 1: ded-ow */
+      '<rect x="6" y="14" width="88" height="56" rx="16" fill="#FFFFFF" stroke="#C7CCF8" stroke-width="2"/>' +
+      '<text x="50" y="39" text-anchor="middle" fill="#151428" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="15">ded-ow</text>' +
+      '<text x="50" y="57" text-anchor="middle" fill="#5865F2" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="11">-ow</text>' +
+      '<text x="103" y="47" text-anchor="middle" fill="#5865F2" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="16">+</text>' +
+      /* Block 2: mumkin-o? */
+      '<rect x="112" y="14" width="90" height="56" rx="16" fill="#DCFCE7" stroke="#86EFAC" stroke-width="2"/>' +
+      '<text x="157" y="47" text-anchor="middle" fill="#15803D" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="13.5">mumkin-o?</text>' +
+      /* Arrow */
+      '<path d="M206 42 H218 M214 37 L219 42 L214 47" stroke="#5865F2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      /* Result */
+      '<rect x="224" y="14" width="130" height="56" rx="16" fill="url(#dg3)"/>' +
+      '<text x="289" y="39" text-anchor="middle" fill="#FFFFFF" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="13">dedow</text>' +
+      '<text x="289" y="57" text-anchor="middle" fill="#E0E7FF" font-family="Manrope, Noto Sans, sans-serif" font-weight="800" font-size="13">mumkin-o?</text>' +
+      '</svg>';
+  }
+
+  /* Lesson 4 steps (20 steps: ≈60% Grammar, ≈40% Vocabulary) */
+  var STEPS = [
+    /* 1 - Theory | Grammar */ {
+      type: 'theory', cat: 'grammar',
+      title: T('Вопрос «да или нет»: -yo / -o', 'Саволи «ҳа ё не»: -yo / -o', 'Yes/no questions: -yo / -o', 'پرسش «بله یا نه»: -yo / -o'),
+      desc: T('Повторим правило на новых примерах из разговорника.', 'Қоидаро бо мисолҳои нав такрор мекунем.', 'Review the rule with new examples.', 'قاعده را با نمونه‌های تازه مرور می‌کنیم.'),
+      art: diagBranch(),
+      groups: [
+        { label: T('Примеры', 'Мисолҳо', 'Examples', 'نمونه‌ها'), items: [
+          ['tu xuγnůni fāmi-yo?', 'ту хуγнẙни фāми-йо?', W.undSgh],
+          ['tarůd apasni nist-o?', 'тарẙд апасни нист-о?', W.herenotsafe],
+          ['yid lap werůn-o?', 'йид лап weрẙн-о?', W.isdanger],
+          ['yůdard wūrǯ yast-o?', 'йẙдард wӯрҷ йаст-о?', W.wolveshere],
+          ['pasport darkor-o?', 'паспорт даркор-о?', W.needpass],
+          ['varði-yi-yo?', 'варðи-йи-йо?', W.cancarry]
+        ] }
+      ],
+      note: T('После гласной ставится <b>-yo</b>, после согласной <b>-o</b>. Вопрос можно задать и без частицы, только интонацией: <b>yam xīdow boftow?</b> (йам хӣдоw бофтоw?) «это съедобно?».', 'Баъд аз садонок <b>-yo</b>, баъд аз ҳамсадо <b>-o</b> мегузоранд. Саволро бе ҳиссача, танҳо бо оҳанг ҳам додан мумкин аст: <b>yam xīdow boftow?</b> (йам хӣдоw бофтоw?) «ин хӯрданӣ аст?».', 'After a vowel use <b>-yo</b>, after a consonant use <b>-o</b>. You can also ask with intonation alone: <b>yam xīdow boftow?</b> "is this edible?".', 'بعد از مصوت <b>-yo</b> و بعد از همخوان <b>-o</b> می‌آید. پرسش را می‌توان تنها با آهنگ صدا هم پرسید: <b>yam xīdow boftow?</b> «آیا این خوردنی است؟».'),
+      hint: T('Смотрите на последнюю букву перед частицей: гласная → -yo, согласная → -o.', 'Ба ҳарфи охири пеш аз ҳиссача нигаред: садонок → -yo, ҳамсадо → -o.', 'Look at the last letter before the particle: vowel → -yo, consonant → -o.', 'به حرف آخر پیش از پسوند نگاه کنید: مصوت ← -yo، همخوان ← -o.')
+    },
+    /* 2 - Choice | Grammar */ {
+      type: 'choice', cat: 'grammar',
+      title: T('-yo или -o?', '-yo ё -o?', '-yo or -o?', '-yo یا -o؟'),
+      desc: T('Выберите нужную частицу вопроса.', 'Ҳиссачаи дурусти саволро интихоб кунед.', 'Choose the right question particle.', 'پسوند درست پرسش را انتخاب کنید.'),
+      askText: T('Допишите вопрос «здесь есть волки?»: <b>yůdard wūrǯ yast-…?</b>', 'Саволи «дар ин ҷо гургҳо ҳастанд?»-ро анҷом диҳед: <b>yůdard wūrǯ yast-…?</b>', 'Finish the question "are there wolves here?": <b>yůdard wūrǯ yast-…?</b>', 'پرسش «اینجا گرگ هست؟» را کامل کنید: <b>yůdard wūrǯ yast-…?</b>'),
+      options: [['-o', '-о'], ['-yo', '-йо'], ['-um', '-ум'], ['na-', 'на-']],
+      answer: 0,
+      why: T('Слово yast кончается на согласную t, поэтому добавляем -o: yůdard wūrǯ yast-o?.', 'Калимаи yast бо ҳамсадои t тамом мешавад, барои ҳамин -o илова мекунем: yůdard wūrǯ yast-o?.', 'The word yast ends in the consonant t, so we add -o: yůdard wūrǯ yast-o?.', 'واژهٔ yast به همخوان t ختم می‌شود، پس -o اضافه می‌کنیم: yůdard wūrǯ yast-o?.'),
+      hint: T('Последняя буква слова yast — t, это согласная.', 'Ҳарфи охири калимаи yast — t, ҳамсадо аст.', 'The last letter of yast is t, a consonant.', 'حرف آخر yast یعنی t همخوان است.')
+    },
+    /* 3 - Theory | Vocabulary */ {
+      type: 'theory', cat: 'vocab',
+      title: T('Вопросительные слова (часть 1)', 'Калимаҳои саволӣ (қисми 1)', 'Question words (part 1)', 'واژه‌های پرسشی (بخش ۱)'),
+      desc: T('Пять главных слов для вопросов.', 'Панҷ калимаи асосӣ барои саволҳо.', 'Five essential question words.', 'پنج واژهٔ اصلی برای پرسیدن.'),
+      groups: [
+        { label: T('Слова и примеры', 'Калимаҳо ва мисолҳо', 'Words and examples', 'واژه‌ها و نمونه‌ها'), items: [
+          ['čīz', 'чӣз', W.what],
+          ['čāy', 'чāй', W.who],
+          ['kandi', 'канди', W.where],
+          ['kādand', 'кāданд', W.whereloc],
+          ['carāng', 'царāнг', W.how]
+        ] }
+      ],
+      note: T('В слове <b>čīz</b> звук <b>ī</b> — садоноки дароз, в <b>čāy</b> и <b>carāng</b> — долгий <b>ā</b>. Примеры: <b>yam čīz?</b>, <b>tu nům čāy?</b>, <b>tu kandi kor-i?</b>, <b>tu āwol carāng?</b>.', 'Дар калимаи <b>čīz</b> овоз <b>ī</b> — садоноки дароз аст, хати боло садонокро дароз мекунад. Дар <b>čāy</b> ва <b>carāng</b> — <b>ā</b>-и дароз. Мисолҳо: <b>yam čīz?</b>, <b>tu nům čāy?</b>, <b>tu kandi kor-i?</b>, <b>tu āwol carāng?</b>.', 'In <b>čīz</b> the vowel <b>ī</b> is long, and in <b>čāy</b> and <b>carāng</b> the vowel <b>ā</b> is long. Examples: <b>yam čīz?</b>, <b>tu nům čāy?</b>, <b>tu kandi kor-i?</b>, <b>tu āwol carāng?</b>.', 'در <b>čīz</b> مصوت <b>ī</b> و در <b>čāy</b> و <b>carāng</b> مصوت <b>ā</b> بلند است. نمونه‌ها: <b>yam čīz?</b>، <b>tu nům čāy?</b>، <b>tu kandi kor-i?</b>، <b>tu āwol carāng?</b>.'),
+      hint: T('čīz — «что», čāy — «кто», kandi — «где», carāng — «как».', 'čīz — «чӣ», čāy — «кӣ», kandi — «дар куҷо», carāng — «чӣ тавр».', 'čīz is "what", čāy is "who", kandi is "where" and carāng is "how".', 'čīz یعنی «چه»، čāy یعنی «چه کسی»، kandi یعنی «کجا» و carāng یعنی «چطور».')
+    },
+    /* 4 - Match | Vocabulary */ {
+      type: 'match', cat: 'vocab',
+      title: T('Соедините вопросительные слова', 'Калимаҳои саволиро пайваст кунед', 'Match the question words', 'واژه‌های پرسشی را وصل کنید'),
+      desc: UI.matchDesc,
+      rows: [['čīz', 'чӣз'], ['čāy', 'чāй'], ['kandi', 'канди'], ['carāng', 'царāнг']],
+      meanings: [W.what, W.who, W.where, W.how],
+      bank: [2, 0, 3, 1],
+      why: T('čīz — «что», čāy — «кто», kandi — «где», carāng — «как».', 'čīz — «чӣ», čāy — «кӣ», kandi — «дар куҷо», carāng — «чӣ тавр».', 'čīz is "what", čāy is "who", kandi is "where" and carāng is "how".', 'čīz یعنی «چه»، čāy یعنی «چه کسی»، kandi یعنی «کجا» و carāng یعنی «چطور».'),
+      hint: T('Вспомните фразы yam čīz? и tu āwol carāng?.', 'Ибораҳои yam čīz? ва tu āwol carāng?-ро ба ёд оред.', 'Recall yam čīz? and tu āwol carāng?.', 'عبارت‌های yam čīz? و tu āwol carāng? را به یاد بیاورید.')
+    },
+    /* 5 - Theory | Vocabulary */ {
+      type: 'theory', cat: 'vocab',
+      title: T('Вопросительные слова (часть 2)', 'Калимаҳои саволӣ (қисми 2)', 'Question words (part 2)', 'واژه‌های پرسشی (بخش ۲)'),
+      desc: T('Ещё три важных вопроса: сколько, когда и какой.', 'Боз се саволи муҳим: чанд, кай ва кадом.', 'Three more key questions: how many, when and which.', 'سه پرسش مهم دیگر: چند، کِی و کدام.'),
+      groups: [
+        { label: T('Слова', 'Калимаҳо', 'Words', 'واژه‌ها'), items: [
+          ['cůnd', 'цẙнд', W.howmany],
+          ['cavaxt', 'цавахт', W.when],
+          ['čidům', 'чидẙм', W.which]
+        ] }
+      ],
+      note: T('Примеры: <b>soat cůnd?</b> (соат цẙнд?) «который час?», <b>cavaxt-ta māš firap-ām?</b> (цавахт-та мāш фирап-ām?) «когда мы приедем?», <b>čidům aftobus to … tīzd?</b> (чидẙм афтобус то … тӣзд?) «какой автобус едет до …?».', 'Мисолҳо: <b>soat cůnd?</b> (соат цẙнд?) «соат чанд аст?», <b>cavaxt-ta māš firap-ām?</b> (цавахт-та мāш фирап-ām?) «мо кай мерасем?», <b>čidům aftobus to … tīzd?</b> (чидẙм афтобус то … тӣзд?) «кадом автобус то … меравад?».', 'Examples: <b>soat cůnd?</b> "what time is it?", <b>cavaxt-ta māš firap-ām?</b> "when do we arrive?", <b>čidům aftobus to … tīzd?</b> "which bus goes to …?".', 'نمونه‌ها: <b>soat cůnd?</b> «ساعت چند است؟»، <b>cavaxt-ta māš firap-ām?</b> «کِی می‌رسیم؟»، <b>čidům aftobus to … tīzd?</b> «کدام اتوبوس به … می‌رود؟».'),
+      hint: T('В слове cavaxt легко узнать waxt («время»).', 'Дар калимаи cavaxt ба осонӣ waxt («вақт»)-ро шинохтан мумкин аст.', 'Inside cavaxt you can recognise waxt ("time").', 'در واژهٔ cavaxt می‌توان waxt («وقت») را شناخت.')
+    },
+    /* 6 - Match | Vocabulary */ {
+      type: 'match', cat: 'vocab',
+      title: T('Ещё вопросительные слова', 'Боз калимаҳои саволӣ', 'More question words', 'واژه‌های پرسشی بیشتر'),
+      desc: UI.matchDesc,
+      rows: [['cůnd', 'цẙнд'], ['cavaxt', 'цавахт'], ['čidům', 'чидẙм'], ['kādand', 'кāданд']],
+      meanings: [W.howmany, W.when, W.which, W.whereloc],
+      bank: [2, 3, 0, 1],
+      why: T('cůnd — «сколько», cavaxt — «когда», čidům — «какой, который», kādand — «где (находится)».', 'cůnd — «чанд», cavaxt — «кай», čidům — «кадом», kādand — «дар куҷо (воқеъ аст)».', 'cůnd is "how many/much", cavaxt is "when", čidům is "which" and kādand is "where (located)".', 'cůnd یعنی «چند»، cavaxt یعنی «کِی»، čidům یعنی «کدام» و kādand یعنی «کجا (قرار دارد)».'),
+      hint: T('cavaxt связано со временем, а kādand — с местом.', 'cavaxt бо вақт ва kādand бо макон алоқаманд аст.', 'cavaxt is about time, kādand is about location.', 'cavaxt دربارهٔ زمان و kādand دربارهٔ مکان است.')
+    },
+    /* 7 - Theory | Grammar */ {
+      type: 'theory', cat: 'grammar',
+      title: T('Порядок слов: глагол в конце', 'Тартиби калимаҳо: феъл дар охир', 'Word order: verb at the end', 'ترتیب کلمات: فعل در پایان'),
+      desc: T('Три простых правила, как строить фразы.', 'Се қоидаи сода барои сохтани ҷумлаҳо.', 'Three simple rules for building sentences.', 'سه قاعدهٔ ساده برای ساختن جمله.'),
+      art: diagOrder(),
+      rules: [
+        T('Схема: кто — что/где — глагол. Пример: <b>Maryam oš piʒ-d</b> (Мариям ош пиʒ-д) «Мариям варит суп»; <b>Wuz tar čīd sa-m</b> (Wуз тар чӣд са-м) «я иду домой».', 'Нақша: кӣ — чӣ/дар куҷо — феъл. Мисол: <b>Maryam oš piʒ-d</b> (Мариям ош пиʒ-д) «Мариям шӯрбо мепазад»; <b>Wuz tar čīd sa-m</b> (Wуз тар чӣд са-м) «ман ба хона меравам».', 'Pattern: who — what/where — verb. Example: <b>Maryam oš piʒ-d</b> "Maryam cooks soup"; <b>Wuz tar čīd sa-m</b> "I go home".', 'الگو: چه کسی — چه چیزی/کجا — فعل. نمونه: <b>Maryam oš piʒ-d</b> «مریم سوپ می‌پزد»؛ <b>Wuz tar čīd sa-m</b> «من به خانه می‌روم».'),
+        T('Принадлежность стоит перед существительным: <b>mu nān</b> (му нāн) «моя мать», <b>maš mutar</b> (маш мутар) «наша машина», <b>mu nům</b> (му нẙм) «моё имя».', 'Моликият пеш аз исм меистад: <b>mu nān</b> (му нāн) «модари ман», <b>maš mutar</b> (маш мутар) «мошини мо», <b>mu nům</b> (му нẙм) «номи ман».', 'Possession comes before the noun: <b>mu nān</b> "my mother", <b>maš mutar</b> "our car", <b>mu nům</b> "my name".', 'مالکیت پیش از اسم می‌آید: <b>mu nān</b> «مادر من»، <b>maš mutar</b> «ماشین ما»، <b>mu nům</b> «نام من».'),
+        T('Место перед глаголом нейтрально: <b>uz tar Rasiya kor-um</b> (уз тар Расийа кор-ум). Если поставить место после глагола, на нём делается акцент: <b>Mu rezin dars x̌ei-d tar maktab</b> (Му резин дарс x̌ей-д тар мактаб) «моя дочь учится именно в школе».', 'Макон пеш аз феъл бетараф аст: <b>uz tar Rasiya kor-um</b> (уз тар Расийа кор-ум). Агар макон баъд аз феъл гузошта шавад, ба он таъкид мешавад: <b>Mu rezin dars x̌ei-d tar maktab</b> (Му резин дарс x̌ей-д тар мактаб) «духтари ман маҳз дар мактаб мехонад».', 'Place before the verb is neutral: <b>uz tar Rasiya kor-um</b>. Putting the place after the verb emphasises it: <b>Mu rezin dars x̌ei-d tar maktab</b> "my daughter studies specifically at school".', 'مکان پیش از فعل خنثی است: <b>uz tar Rasiya kor-um</b>. اگر مکان بعد از فعل بیاید تأکید دارد: <b>Mu rezin dars x̌ei-d tar maktab</b> «دخترم دقیقاً در مدرسه درس می‌خواند».')
+      ],
+      hint: T('В обычной фразе глагол стоит в самом конце.', 'Дар ҷумлаи одӣ феъл дар охири ҷумла меистад.', 'In a normal sentence the verb goes at the very end.', 'در جملهٔ معمولی فعل در انتهای جمله می‌آید.')
+    },
+    /* 8 - Order | Grammar */ {
+      type: 'order', cat: 'grammar',
+      title: UI.orderTitle,
+      desc: T('Соберите фразу «я работаю в России». Нажимайте на слова по порядку. Нажмите на слово в строке, чтобы убрать его.', 'Ибораи «ман дар Русия кор мекунам»-ро ҷамъ кунед. Калимаҳоро ба тартиб пахш кунед. Барои гирифтани калима ба он дар сатр пахш кунед.', 'Build the phrase "I work in Russia". Tap the words in order. Tap a word in the line to take it out.', 'عبارت «من در روسیه کار می‌کنم» را بسازید. روی واژه‌ها به ترتیب بزنید. برای برداشتن واژه، روی آن در سطر بزنید.'),
+      target: W.iworkru,
+      words: [['uz', 'уз'], ['tar', 'тар'], ['Rasiya', 'Расийа'], ['kor-um', 'кор-ум'], ['kandi', 'канди'], ['kor-i', 'кор-и']],
+      bank: [4, 2, 5, 0, 3, 1],
+      answer: [0, 1, 2, 3],
+      why: T('Схема «кто — где — глагол»: uz tar Rasiya kor-um. Слова kandi («где») и kor-i («вы работаете») лишние.', 'Дар ибораи «ман дар Русия кор мекунам» тартиб чунин аст: uz tar Rasiya kor-um. kandi ва kor-i зиёданд.', 'Pattern "who — where — verb": uz tar Rasiya kor-um. kandi and kor-i do not belong.', 'الگوی «چه کسی — کجا — فعل»: uz tar Rasiya kor-um. واژه‌های kandi و kor-i اضافه‌اند.'),
+      hint: T('Начните с uz («я»), а глагол kor-um поставьте в конец.', 'Аз uz («ман») оғоз кунед ва феъли kor-um-ро дар охир гузоред.', 'Start with uz ("I") and put kor-um at the end.', 'با uz («من») شروع کنید و kor-um را در پایان بگذارید.')
+    },
+    /* 9 - Theory | Grammar */ {
+      type: 'theory', cat: 'grammar',
+      title: T('Вопросительное слово на месте ответа', 'Калимаи саволӣ дар ҷои ҷавоб', 'Question word in the answer slot', 'واژهٔ پرسشی در جای پاسخ'),
+      desc: T('Посмотрите, как вопрос совпадает с ответом.', 'Бубинед, ки савол чӣ тавр бо ҷавоб мувофиқат мекунад.', 'See how the question mirrors the answer.', 'ببینید پرسش چگونه جای پاسخ را می‌گیرد.'),
+      art: diagSlot(),
+      groups: [
+        { label: T('Вопрос → ответ', 'Савол → ҷавоб', 'Question → answer', 'پرسش ← پاسخ'), items: [
+          ['tu nům čāy?', 'ту нẙм чāй?', W.myname],
+          ['tu kandi kor-i?', 'ту канди кор-и?', W.iworkru],
+          ['tu čīz xāri?', 'ту чӣз хāри?', T('ответ на месте čīz', 'ҷавоб дар ҷои čīz', 'answer replaces čīz', 'پاسخ جای čīz')]
+        ] }
+      ],
+      note: T('Два основных места для вопросительного слова: <b>перед глаголом</b> (<b>tu kandi kor-i?</b>, <b>tu čīr kin-i?</b>) и <b>в конце фразы без глагола</b> (<b>yam čīz?</b>, <b>soat cůnd?</b>).', 'Ду ҷои асосии калимаи саволӣ: <b>пеш аз феъл</b> (<b>tu kandi kor-i?</b>, <b>tu čīr kin-i?</b>) ва <b>дар охири ҷумлаи бефеъл</b> (<b>yam čīz?</b>, <b>soat cůnd?</b>).', 'Two main places for a question word: <b>before the verb</b> (<b>tu kandi kor-i?</b>, <b>tu čīr kin-i?</b>) and <b>at the end when there is no verb</b> (<b>yam čīz?</b>, <b>soat cůnd?</b>).', 'دو جایگاه اصلی برای واژهٔ پرسشی: <b>پیش از فعل</b> (<b>tu kandi kor-i?</b>، <b>tu čīr kin-i?</b>) و <b>در پایان جملهٔ بی‌فعل</b> (<b>yam čīz?</b>، <b>soat cůnd?</b>).'),
+      hint: T('В вопросе tu kandi kor-i? слово kandi стоит ровно там же, где tar Rasiya в ответе.', 'Дар саволи tu kandi kor-i? калимаи kandi дар ҳамон ҷое аст, ки tar Rasiya дар ҷавоб.', 'In tu kandi kor-i?, kandi sits right where tar Rasiya goes in the answer.', 'در tu kandi kor-i? واژهٔ kandi درست همان جایی است که tar Rasiya در پاسخ می‌آید.')
+    },
+    /* 10 - Match | Grammar */ {
+      type: 'match', cat: 'grammar',
+      title: T('Вопрос и ответ', 'Савол ва ҷавоб', 'Question and answer', 'پرسش و پاسخ'),
+      desc: UI.matchDesc,
+      rows: [['tu nům čāy?', 'ту нẙм чāй?'], ['tu kandi kor-i?', 'ту канди кор-и?'], ['tu āwol carāng?', 'ту āwол царāнг?'], ['yam čīz?', 'йам чӣз?']],
+      meanings: [
+        T('mu nům …', 'mu nům …', 'mu nům …', 'mu nům …'),
+        T('uz tar Rasiya kor-um', 'uz tar Rasiya kor-um', 'uz tar Rasiya kor-um', 'uz tar Rasiya kor-um'),
+        T('soz-um', 'soz-um', 'soz-um', 'soz-um'),
+        T('yam mu telefůn', 'yam mu telefůn', 'yam mu telefůn', 'yam mu telefůn')
+      ],
+      bank: [2, 0, 3, 1],
+      why: T('tu nům čāy? → mu nům …, tu kandi kor-i? → uz tar Rasiya kor-um, tu āwol carāng? → soz-um, yam čīz? → yam mu telefůn.', 'tu nům čāy? → mu nům …, tu kandi kor-i? → uz tar Rasiya kor-um, tu āwol carāng? → soz-um, yam čīz? → yam mu telefůn.', 'Each question pairs directly with its matching answer slot.', 'هر پرسش مستقیماً با پاسخ هم‌جایگاهش جفت می‌شود.'),
+      hint: T('Ищите одинаковые слова в вопросе и ответе: nům, kor-, yam.', 'Калимаҳои якхеларо дар савол ва ҷавоб ҷӯед: nům, kor-, yam.', 'Look for matching words: nům, kor-, yam.', 'دنبال واژه‌های مشابه بگردید: nům، kor-، yam.')
+    },
+    /* 11 - Theory | Grammar */ {
+      type: 'theory', cat: 'grammar',
+      title: T('Окончания глагола по лицам', 'Пасвандҳои феъл аз рӯи шахс', 'Verb endings by person', 'پسوندهای فعل بر حسب شخص'),
+      desc: T('По окончанию глагола сразу понятно, кто действует.', 'Аз пасванди феъл фавран маълум мешавад, ки кӣ амал мекунад.', 'The verb ending tells you who is doing the action.', 'پسوند فعل نشان می‌دهد انجام‌دهندهٔ کار چه کسی است.'),
+      art: diagPuzzle(),
+      groups: [
+        { label: T('Лица и окончания', 'Шахсҳо ва пасвандҳо', 'Persons and endings', 'اشخاص و پسوندها'), items: [
+          ['-um', '-ум', W.endI],
+          ['-i', '-и', W.endYou1],
+          ['-am / -ām', '-ам / -āм', W.endWe],
+          ['-et', '-ет', W.endYouPl],
+          ['-d / -t', '-д / -т', W.endHeShe],
+          ['-en', '-ен', W.endThey]
+        ] }
+      ],
+      note: T('Приставка <b>na-</b> делает глагол отрицательным (<b>nafām-um</b>), а слово <b>nist</b> значит «нет, нету» (<b>nist-o?</b>).', 'Пешоянди <b>na-</b> феълро инкорӣ мекунад (<b>nafām-um</b>), ва калимаи <b>nist</b> маънои «нест» дорад (<b>nist-o?</b>).', 'The prefix <b>na-</b> makes a verb negative (<b>nafām-um</b>), and <b>nist</b> means "there is not" (<b>nist-o?</b>).', 'پیشوند <b>na-</b> فعل را منفی می‌کند (<b>nafām-um</b>) و واژهٔ <b>nist</b> یعنی «نیست» (<b>nist-o?</b>).'),
+      hint: T('Для «я» окончание -um, для «ты / вы (один человек)» — -i.', 'Барои «ман» — -um, барои «ту / шумо (як нафар)» — -i.', 'For "I" the ending is -um, for "you (one person)" it is -i.', 'برای «من» پسوند -um و برای «تو / شما (یک نفر)» پسوند -i است.')
+    },
+    /* 12 - Gap | Grammar */ {
+      type: 'gap', cat: 'grammar',
+      title: T('Подставьте форму глагола', 'Шакли феълро гузоред', 'Choose the verb form', 'شکل درست فعل را بگذارید'),
+      desc: T('Закончите вопрос «где вы работаете?».', 'Саволи «шумо дар куҷо кор мекунед?»-ро анҷом диҳед.', 'Finish the question "where do you work?".', 'پرسش «شما کجا کار می‌کنید؟» را کامل کنید.'),
+      ask: ['tu kandi', 'ту канди', W.wherework],
+      options: [['kor-i', 'кор-и'], ['kor-um', 'кор-ум'], ['sāw-ām', 'сāw-āм']],
+      answer: 0,
+      why: T('С местоимением tu («ты / вы») используется окончание -i: tu kandi kor-i?. -um — для «я», -ām — для «мы».', 'Бо ҷонишини tu («ту / шумо») пасванди -i истифода мешавад: tu kandi kor-i?. -um — барои «ман», -ām — барои «мо».', 'With tu ("you") we use the ending -i: tu kandi kor-i?. -um is for "I", -ām is for "we".', 'با ضمیر tu («تو / شما») پسوند -i به کار می‌رود: tu kandi kor-i?. -um برای «من» و -ām برای «ما» است.'),
+      hint: T('Вспомните окончание глагола для tu.', 'Пасванди феълро барои tu ба ёд оред.', 'Recall the verb ending for tu.', 'پسوند فعل برای tu را به یاد بیاورید.')
+    },
+    /* 13 - Theory | Grammar */ {
+      type: 'theory', cat: 'grammar',
+      title: T('«Можно …?»: mumkin-o + -ow', '«Мумкин аст…?»: mumkin-o + -ow', '"May I…?": mumkin-o + -ow', '«می‌شود…؟»: mumkin-o + -ow'),
+      desc: T('Как вежливо попросить разрешения.', 'Чӣ тавр боадабона иҷозат пурсидан мумкин аст.', 'How to politely ask for permission.', 'چگونه مؤدبانه اجازه بگیریم.'),
+      art: diagMumkin(),
+      groups: [
+        { label: T('Примеры', 'Мисолҳо', 'Examples', 'نمونه‌ها'), items: [
+          ['dedow mumkin-o?', 'дедоw мумкин-о?', W.mayEnter],
+          ['mumkin-o tu sūrat zem?', 'мумкин-о ту сӯрат зем?', W.mayPhoto],
+          ['me maza čixtow mumkin-o?', 'ме маза чихтоw мумкин-о?', W.mayTaste]
+        ] }
+      ],
+      note: T('Начальная форма глагола кончается на <b>-ow</b> (например, <b>dedow</b> «войти», <b>čixtow</b> «попробовать»).', 'Шакли ибтидоии феъл бо <b>-ow</b> тамом мешавад (масалан, <b>dedow</b> «даромадан», <b>čixtow</b> «чашидан»).', 'The base form of a verb ends in <b>-ow</b> (for example, <b>dedow</b> "to enter", <b>čixtow</b> "to taste").', 'شکل پایهٔ فعل به <b>-ow</b> ختم می‌شود (مانند <b>dedow</b> «وارد شدن» و <b>čixtow</b> «چشیدن»).'),
+      hint: T('Узнайте глагол по окончанию -ow: dedow, čixtow.', 'Феълро аз анҷомаи -ow шиносед: dedow, čixtow.', 'Spot the verb by its -ow ending: dedow, čixtow.', 'فعل را از پایان -ow بشناسید: dedow، čixtow.')
+    },
+    /* 14 - Order | Grammar */ {
+      type: 'order', cat: 'grammar',
+      title: UI.orderTitle,
+      desc: T('Соберите фразу «можно войти?». Нажимайте на слова по порядку. Нажмите на слово в строке, чтобы убрать его.', 'Ибораи «даромадан мумкин аст?»-ро ҷамъ кунед. Калимаҳоро ба тартиб пахш кунед. Барои гирифтани калима ба он дар сатр пахш кунед.', 'Build the phrase "may I come in?". Tap the words in order. Tap a word in the line to take it out.', 'عبارت «می‌شود وارد شد؟» را بسازید. روی واژه‌ها به ترتیب بزنید. برای برداشتن واژه، روی آن در سطر بزنید.'),
+      target: W.mayEnter,
+      words: [['dedow', 'дедоw'], ['mumkin-o?', 'мумкин-о?'], ['nist-o?', 'нист-о?'], ['sūrat', 'сӯрат']],
+      bank: [3, 1, 2, 0],
+      answer: [0, 1],
+      why: T('dedow mumkin-o? — буквально «войти можно?». Слова nist-o? («разве нет?») и sūrat («фото») лишние.', 'dedow mumkin-o? — дар ибораи «даромадан мумкин аст?» аввал dedow, баъд mumkin-o?. Калимаҳои nist-o? ва sūrat зиёданд.', 'dedow mumkin-o? means "may I come in?". nist-o? and sūrat do not belong.', 'dedow mumkin-o? یعنی «می‌شود وارد شد؟». واژه‌های nist-o? و sūrat اضافه‌اند.'),
+      hint: T('Сначала глагол на -ow, потом mumkin-o?.', 'Аввал феъли бо -ow, баъд mumkin-o?.', 'First the -ow verb, then mumkin-o?.', 'اول فعل با -ow، سپس mumkin-o?.')
+    },
+    /* 15 - Theory | Vocabulary */ {
+      type: 'theory', cat: 'vocab',
+      title: T('Места и время для ответов', 'Маконҳо ва вақт барои ҷавобҳо', 'Places and time for answers', 'مکان‌ها و زمان‌ها برای پاسخ'),
+      desc: T('Чтобы отвечать на вопросы kandi? и cavaxt?.', 'Барои ҷавоб додан ба саволҳои kandi? ва cavaxt?.', 'To answer kandi? and cavaxt? questions.', 'برای پاسخ به پرسش‌های kandi? و cavaxt?.'),
+      groups: [
+        { label: T('Места', 'Маконҳо', 'Places', 'مکان‌ها'), items: [
+          ['bozor', 'бозор', W.bazaar],
+          ['maktab', 'мактаб', W.school],
+          ['kasalxona', 'касалхона', W.hospital],
+          ['stadion', 'стадион', W.stadium],
+          ['bank', 'банк', W.bank],
+          ['astanovka', 'астановка', W.stop]
+        ] },
+        { label: T('Время', 'Вақт', 'Time', 'زمان'), items: [
+          ['nur', 'нур', W.today],
+          ['x̌umne', 'x̌умне', W.tomorrow],
+          ['biyor', 'бийор', W.yesterday]
+        ] }
+      ],
+      note: T('Шаблон ответа: <b>uz tar … kor-um</b> («я работаю в …»). Например, <b>tar maktab kor-um</b>.', 'Қолаби ҷавоб: <b>uz tar … kor-um</b> («ман дар … кор мекунам»).', 'Answer pattern: <b>uz tar … kor-um</b> ("I work at …").', 'الگوی پاسخ: <b>uz tar … kor-um</b> («من در … کار می‌کنم»).'),
+      hint: T('nur — «сегодня», x̌umne — «завтра», biyor — «вчера».', 'nur — «имрӯз», x̌umne — «фардо», biyor — «дирӯз».', 'nur is "today", x̌umne is "tomorrow", biyor is "yesterday".', 'nur یعنی «امروز»، x̌umne یعنی «فردا»، biyor یعنی «دیروز».')
+    },
+    /* 16 - Match | Vocabulary */ {
+      type: 'match', cat: 'vocab',
+      title: T('Соедините места и время', 'Маконҳо ва вақтро пайваст кунед', 'Match places and time', 'مکان‌ها و زمان‌ها را وصل کنید'),
+      desc: UI.matchDesc,
+      rows: [['bozor', 'бозор'], ['maktab', 'мактаб'], ['nur', 'нур'], ['x̌umne', 'x̌умне'], ['biyor', 'бийор']],
+      meanings: [W.bazaar, W.school, W.today, W.tomorrow, W.yesterday],
+      bank: [3, 0, 4, 1, 2],
+      why: T('bozor — «базар», maktab — «школа», nur — «сегодня», x̌umne — «завтра», biyor — «вчера».', 'bozor — «бозор», maktab — «мактаб», nur — «имрӯз», x̌umne — «фардо», biyor — «дирӯз».', 'bozor is "bazaar", maktab is "school", nur is "today", x̌umne is "tomorrow" and biyor is "yesterday".', 'bozor یعنی «بازار»، maktab یعنی «مدرسه»، nur یعنی «امروز»، x̌umne یعنی «فردا» و biyor یعنی «دیروز».'),
+      hint: T('Начните с bozor и maktab — они звучат знакомо.', 'Аз bozor ва maktab оғоз кунед — онҳо шинос садо медиҳанд.', 'Start with bozor and maktab — they sound familiar.', 'از bozor و maktab شروع کنید — آشنا به نظر می‌رسند.')
+    },
+    /* 17 - Theory | Vocabulary */ {
+      type: 'theory', cat: 'vocab',
+      title: T('Семья, обращения и мини-диалог', 'Оила, муроҷиатҳо ва гуфтугӯ', 'Family, forms of address and dialogue', 'خانواده، خطاب‌ها و گفت‌وگو'),
+      desc: T('Полезные слова для знакомства и общения.', 'Калимаҳои муфид барои шиносоӣ ва муошират.', 'Useful words for meeting and talking to people.', 'واژه‌های کاربردی برای آشنایی و گفت‌وگو.'),
+      groups: [
+        { label: T('Слова', 'Калимаҳо', 'Words', 'واژه‌ها'), items: [
+          ['oila', 'оила', W.family],
+          ['waxt', 'wахт', W.time],
+          ['soat', 'соат', W.hour],
+          ['solā', 'солā', W.year],
+          ['sūrat', 'сӯрат', W.photo]
+        ] },
+        { label: T('Обращения', 'Муроҷиатҳо', 'Forms of address', 'خطاب‌ها'), items: [
+          ['virod', 'вирод', W.toBoy],
+          ['yax', 'ях', W.toGirl],
+          ['xola', 'хола', W.toWoman],
+          ['makī', 'макӣ', W.toElder]
+        ] },
+        { label: T('Мини-диалог', 'Гуфтугӯи кӯтоҳ', 'Mini-dialogue', 'گفت‌وگوی کوتاه'), items: [
+          ['salům! tu nům čāy?', 'салẙм! ту нẙм чāй?', W.hiName],
+          ['mu nům Rustam.', 'му нẙм Рустам.', W.imRustam]
+        ] }
+      ],
+      note: T('В слове <b>sūrat</b> долгий <b>ū</b>, в <b>makī</b> долгий <b>ī</b> (садоноки дароз), в <b>solā</b> долгий <b>ā</b>.', 'Дар калимаи <b>makī</b> овоз <b>ī</b> — садоноки дароз, хати боло садонокро дароз мекунад.', 'In <b>sūrat</b> the <b>ū</b> is long, in <b>makī</b> the <b>ī</b> is long, and in <b>solā</b> the <b>ā</b> is long.', 'در <b>sūrat</b> مصوت <b>ū</b>، در <b>makī</b> مصوت <b>ī</b> و در <b>solā</b> مصوت <b>ā</b> بلند است.'),
+      hint: T('В мини-диалоге сравните tu nům čāy? и mu nům … .', 'Дар гуфтугӯ tu nům čāy? ва mu nům …-ро муқоиса кунед.', 'Compare tu nům čāy? and mu nům … in the dialogue.', 'در گفت‌وگو tu nům čāy? و mu nům … را مقایسه کنید.')
+    },
+    /* 18 - Order | Grammar */ {
+      type: 'order', cat: 'grammar',
+      title: UI.orderTitle,
+      desc: T('Спросите по-шугнански: «Как вас зовут?». Нажимайте на слова по порядку. Нажмите на слово в строке, чтобы убрать его.', 'Бо шуғнонӣ пурсед: «Номи шумо чист?». Калимаҳоро ба тартиб пахш кунед. Барои гирифтани калима ба он дар сатр пахш кунед.', 'Ask in Shughni: "What is your name?". Tap the words in order. Tap a word in the line to take it out.', 'به شغنانی بپرسید: «اسم شما چیست؟». روی واژه‌ها به ترتیب بزنید. برای برداشتن واژه، روی آن در سطر بزنید.'),
+      target: W.yourname,
+      words: [['tu', 'ту'], ['nům', 'нẙм'], ['čāy?', 'чāй?'], ['mu', 'му'], ['kandi', 'канди']],
+      bank: [3, 1, 4, 2, 0],
+      answer: [0, 1, 2],
+      why: T('tu nům čāy? — «как вас зовут?». Слово mu значит «мой», а kandi — «где».', 'tu nům čāy? — дар ибораи «номи шумо чист?» аввал tu («шумо»), баъд nům («ном»), охир čāy? («кӣ»). mu ва kandi зиёданд.', 'tu nům čāy? means "what is your name?". mu means "my" and kandi means "where".', 'tu nům čāy? یعنی «اسم شما چیست؟». mu یعنی «من» و kandi یعنی «کجا».'),
+      hint: T('Начните с tu, затем nům, в конце вопросительное слово čāy?.', 'Аввал tu, баъд nům, дар охир čāy?.', 'Start with tu, then nům, and finish with čāy?.', 'اول tu، بعد nům و در پایان čāy?.')
+    },
+    /* 19 - Match | Both */ {
+      type: 'match', cat: 'both',
+      title: T('Повторение всего урока', 'Такрори тамоми дарс', 'Review of the whole lesson', 'مرور کل درس'),
+      desc: UI.matchDesc,
+      rows: [['soat cůnd?', 'соат цẙнд?'], ['dedow mumkin-o?', 'дедоw мумкин-о?'], ['oila', 'оила'], ['kasalxona', 'касалхона'], ['cavaxt', 'цавахт']],
+      meanings: [W.whatTime, W.mayEnter, W.family, W.hospital, W.when],
+      bank: [3, 0, 4, 1, 2],
+      why: T('soat cůnd? — «который час?», dedow mumkin-o? — «можно войти?», oila — «семья», kasalxona — «больница», cavaxt — «когда».', 'soat cůnd? — «соат чанд аст?», dedow mumkin-o? — «даромадан мумкин аст?», oila — «оила», kasalxona — «беморхона», cavaxt — «кай».', 'soat cůnd? is "what time is it?", dedow mumkin-o? is "may I come in?", oila is "family", kasalxona is "hospital" and cavaxt is "when".', 'soat cůnd? یعنی «ساعت چند است؟»، dedow mumkin-o? یعنی «می‌شود وارد شد؟»، oila یعنی «خانواده»، kasalxona یعنی «بیمارستان» و cavaxt یعنی «کِی».'),
+      hint: T('Опирайтесь на знакомые слова: soat, mumkin-o?, oila.', 'Ба калимаҳои шинос такя кунед: soat, mumkin-o?, oila.', 'Use familiar anchors: soat, mumkin-o?, oila.', 'به واژه‌های آشنا تکیه کنید: soat، mumkin-o?، oila.')
+    },
+    /* 20 - Finish */ { type: 'finish' }
+  ];
+
+  var LEARNED = ['-yo / -o', 'čīz', 'čāy', 'kandi', 'carāng', 'cůnd', 'cavaxt', 'čidům', 'kor-um', 'kor-i', 'mumkin-o', 'dedow', 'bozor', 'maktab', 'nur', 'x̌umne', 'oila'];
+  var PRACTICE = STEPS.filter(function (s) { return s.type !== 'theory' && s.type !== 'finish'; }).length;
+  var state, completed = false;
+
+  /* Every step keeps its own answers in state.history[stepIndex], so Back and Forward never lose them. */
+  function freshStep(i) {
+    var s = STEPS[i];
+    var f = { checked: false, ok: false, whyOpen: false, tries: 0, gapVal: null, choiceVal: null, matchVals: [], matchActive: null, orderVals: [] };
+    if (s && s.type === 'match') for (var k = 0; k < s.rows.length; k++) f.matchVals.push(null);
+    return f;
+  }
+  function cur() {
+    if (!state.history[state.step]) state.history[state.step] = freshStep(state.step);
+    return state.history[state.step];
+  }
+  function init() { state = { step: 0, screen: 'lesson', history: {}, tipDone: false }; render(); }
+
+  function activeIdx(st) {
+    if (st.matchActive !== null && st.matchVals[st.matchActive] === null) return st.matchActive;
+    return st.matchVals.indexOf(null);
+  }
+  function isReady() {
+    var s = STEPS[state.step], st = cur();
+    if (s.type === 'gap') return st.gapVal !== null;
+    if (s.type === 'choice') return st.choiceVal !== null;
+    if (s.type === 'order') return st.orderVals.length > 0;
+    if (s.type === 'match') return st.matchVals.every(function (v) { return v !== null; });
+    return true;
+  }
+  function evaluate() {
+    var s = STEPS[state.step], st = cur();
+    if (s.type === 'gap') return st.gapVal === s.answer;
+    if (s.type === 'choice') return st.choiceVal === s.answer;
+    if (s.type === 'order') return st.orderVals.length === s.answer.length && s.answer.every(function (a, k) { return a === st.orderVals[k]; });
+    return st.matchVals.every(function (v, i) { return v === i; });
+  }
+  function firstTryCount() {
+    var n = 0;
+    STEPS.forEach(function (s, i) {
+      if (s.type === 'theory' || s.type === 'finish') return;
+      var h = state.history[i];
+      if (h && h.ok && h.tries === 0) n += 1;
+    });
+    return n;
+  }
+
+  /* Rendering */
+  function renderTheory(s) {
+    var html = '';
+    if (s.art) html += '<div class="illus-wrap">' + s.art + '</div>';
+    if (s.rules) {
+      html += '<div class="card"><div class="rule-list">';
+      s.rules.forEach(function (r, i) { html += '<div class="rule"><i>' + (i + 1) + '</i><span>' + L(r) + '</span></div>'; });
+      html += '</div></div>';
+    }
+    if (s.groups) {
+      html += '<div class="card"><div class="word-list">';
+      s.groups.forEach(function (g) {
+        html += '<div class="group-label">' + L(g.label) + '</div>';
+        g.items.forEach(function (it) { html += '<div class="word-row">' + bi(it[0], it[1]) + '<span class="ru">' + L(it[2]) + '</span></div>'; });
+      });
+      html += '</div></div>';
+    }
+    if (s.note) html += '<div class="note">' + L(s.note) + '</div>';
+    return html;
+  }
+
+  function optHtml(o) { return Array.isArray(o) ? bi(o[0], o[1]) : L(o); }
+
+  function renderPractice(s) {
+    var st = cur(), html = '', cls, locked = st.checked && st.ok;
+    if (s.type === 'gap') {
+      var ch = st.gapVal !== null ? s.options[st.gapVal] : null;
+      cls = 'slot' + (ch ? ' filled' : (st.checked ? '' : ' active')) + (st.checked ? (st.ok ? ' correct' : ' wrong') : '');
+      html += '<div class="prompt-card"><div class="prompt-stack">' +
+        '<div class="prompt-line"><span class="prompt-dash">—</span>' + bi(s.ask[0], s.ask[1]) +
+        '<button class="' + cls + '" data-act="slot" data-i="0"' + (locked ? ' disabled' : '') + ' aria-label="' + U('slotAria') + '">' + (ch ? bi(ch[0], ch[1]) : '&nbsp;') + '</button>' +
+        '<span class="prompt-big" dir="ltr">?</span></div>' +
+        '</div><div class="prompt-sub">«' + L(s.ask[2]) + '»</div></div>';
+    }
+    if (s.type === 'match') {
+      var act = st.checked ? -1 : activeIdx(st);
+      if (!state.tipDone) {
+        html += '<div class="tip"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="8" stroke="#5865F2" stroke-width="1.6"/><path d="M9 8v4.2M9 5.4v.1" stroke="#5865F2" stroke-width="1.8" stroke-linecap="round"/></svg><span>' + U('matchTip') + '</span></div>';
+      }
+      html += '<div class="prompt-card"><div class="match-list">';
+      s.rows.forEach(function (r, i) {
+        var v = st.matchVals[i];
+        cls = 'slot' + (v !== null ? ' filled' : '') + (i === act ? ' active' : '') + (st.checked ? (v === i ? ' correct' : ' wrong') : '');
+        html += '<div class="match-row">' + bi(r[0], r[1]) + '<button class="' + cls + '" data-act="slot" data-i="' + i + '"' + (locked ? ' disabled' : '') + ' aria-label="' + U('slotAria') + '">' + (v !== null ? L(s.meanings[v]) : '&nbsp;') + '</button></div>';
+      });
+      html += '</div></div>';
+    }
+    if (s.type === 'order') {
+      var lineCls = 'order-line' + (st.orderVals.length ? ' has' : '') + (st.checked ? (st.ok ? ' correct' : ' wrong') : '');
+      html += '<div class="prompt-card"><div class="prompt-stack">';
+      if (s.ask) html += '<div class="prompt-line"><span class="prompt-dash">—</span>' + bi(s.ask[0], s.ask[1]) + '</div>';
+      html += '<div class="prompt-line order-wrap"><span class="prompt-dash">—</span><div class="' + lineCls + '" role="group" aria-label="' + U('orderAria') + '">';
+      if (st.orderVals.length) {
+        st.orderVals.forEach(function (w) {
+          html += '<button class="pill" data-act="unplace" data-i="' + w + '"' + (locked ? ' disabled' : '') + '>' + bi(s.words[w][0], s.words[w][1]) + '</button>';
+        });
+      } else {
+        html += '<span class="order-empty">' + U('orderEmpty') + '</span>';
+      }
+      html += '</div></div></div><div class="prompt-sub">«' + L(s.target) + '»</div></div>';
+    }
+    if (s.type === 'choice') {
+      html += '<div class="prompt-card">';
+      if (s.ask) html += '<div class="prompt-line">' + bi(s.ask[0], s.ask[1]) + '</div><div class="prompt-sub">«' + L(s.ask[2]) + '»</div>';
+      if (s.askText) html += '<div class="prompt-big">' + L(s.askText) + '</div>';
+      html += '</div><div class="choice-list">';
+      s.options.forEach(function (o, i) {
+        cls = 'choice-btn';
+        if (st.checked) { if (i === s.answer && st.ok) cls += ' correct'; else if (i === st.choiceVal && !st.ok) cls += ' wrong'; }
+        else if (st.choiceVal === i) cls += ' selected';
+        html += '<button class="' + cls + '" data-act="opt" data-i="' + i + '"' + (locked ? ' disabled' : '') + '>' + optHtml(o) + '</button>';
+      });
+      html += '</div>';
+    }
+    return html;
+  }
+
+  function renderBank(s) {
+    var st = cur(), html = '', locked = st.checked && st.ok;
+    if (s.type === 'gap') s.options.forEach(function (o, i) {
+      html += '<button class="chip' + (st.gapVal === i ? ' used' : '') + '" data-act="chip" data-i="' + i + '"' + (locked ? ' disabled' : '') + '>' + bi(o[0], o[1]) + '</button>';
+    });
+    if (s.type === 'match') s.bank.forEach(function (m) {
+      html += '<button class="chip' + (st.matchVals.indexOf(m) !== -1 ? ' used' : '') + '" data-act="chip" data-i="' + m + '"' + (locked ? ' disabled' : '') + '>' + L(s.meanings[m]) + '</button>';
+    });
+    if (s.type === 'order') s.bank.forEach(function (w) {
+      html += '<button class="chip' + (st.orderVals.indexOf(w) !== -1 ? ' used' : '') + '" data-act="chip" data-i="' + w + '"' + (locked ? ' disabled' : '') + '>' + bi(s.words[w][0], s.words[w][1]) + '</button>';
+    });
+    return html ? '<div class="word-bank">' + html + '</div>' : '';
+  }
+
+  function renderFinish() {
+    completed = true;
+    var acc = Math.round((firstTryCount() / PRACTICE) * 100), xp = 10 + firstTryCount() * 5;
+    $('content').innerHTML = '<div class="finish-wrap"><div class="trophy"><svg width="46" height="46" viewBox="0 0 46 46" fill="none" aria-hidden="true"><path d="M11 24.5 19.5 33 35 14" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+      '<h1 class="finish-title">' + U('finishTitle') + '</h1><p class="step-desc">' + U('finishSub') + '</p>' +
+      '<div class="finish-stats"><div class="stat-card"><b>+' + xp + ' XP</b><span>' + U('xp') + '</span></div><div class="stat-card"><b>' + acc + '%</b><span>' + U('firstTry') + '</span></div></div>' +
+      '<div class="card learned"><div class="group-label">' + U('learned') + '</div><div class="learned-tags">' +
+      LEARNED.map(function (w) { return '<span class="tag">' + w + '</span>'; }).join('') + '</div></div>' +
+      '<details class="sources"><summary>' + U('sources') + '</summary><p>' + U('sourcesBody') + ' <span dir="auto">' + U('citation') + '</span></p><p>' + U('sourcesBody2') + ' <span dir="auto">' + U('citation2') + '</span></p></details></div>';
+    $('bottom').innerHTML = '<div class="action-row wrap"><button class="ghost-cta" data-act="toList">' + U('toList') + '</button><button class="cta-btn green" data-act="restart">' + U('restart') + '</button></div>';
+  }
+
+  function renderList() {
+    $('content').innerHTML = '<div class="step-kicker">' + U('listKicker') + '</div><h1 class="step-title">' + U('listTitle') + '</h1>' +
+      '<div class="lesson-card"><div class="lesson-ico">4</div><div class="lesson-info"><b>' + U('lessonName') + '</b>' + (completed ? '<span>' + U('done') + '</span>' : '') + '</div></div>' +
+      '<p class="step-desc">' + U('soon') + '</p>';
+    $('bottom').innerHTML = '<div class="action-row"><button class="cta-btn green" data-act="restart">' + U('restart') + '</button></div>';
+    $('content').scrollTop = 0;
+  }
+
+  function applyLang() {
+    var app = $('app');
+    app.setAttribute('lang', lang === 'tj' ? 'tg' : lang);
+    app.setAttribute('dir', lang === 'fa' ? 'rtl' : 'ltr');
+    $('stuckLbl').textContent = U('stuck');
+    $('stuckBtn').setAttribute('aria-label', U('stuck'));
+    $('exitBtn').setAttribute('aria-label', U('exitAria'));
+    $('backBtn').setAttribute('aria-label', U('backAria'));
+    $('progressTrack').setAttribute('aria-label', U('progressAria'));
+    Array.prototype.forEach.call($('langSeg').querySelectorAll('button'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false');
+    });
+  }
+
+  function render() {
+    applyLang();
+    var app = $('app'), isList = state.screen === 'list';
+    app.classList.toggle('is-list', isList);
+    if (isList) { renderList(); return; }
+
+    var s = STEPS[state.step], st = cur();
+    var pct = Math.round(((state.step + 1) / STEPS.length) * 100);
+    $('progressFill').style.width = pct + '%';
+    $('progressTrack').setAttribute('aria-valuenow', pct);
+    var hideBack = state.step === 0 || s.type === 'finish';
+    $('backBtn').classList.toggle('is-off', hideBack);
+    $('backBtn').setAttribute('aria-hidden', hideBack ? 'true' : 'false');
+    $('backBtn').tabIndex = hideBack ? -1 : 0;
+    if (s.type === 'finish') { renderFinish(); return; }
+
+    var theory = s.type === 'theory';
+    var catLabel = s.cat ? ' · ' + U(s.cat) : '';
+    var html = '<div class="step-kicker">' + (theory ? U('theory') : U('practice')) + catLabel + ' · ' + U('step') + ' ' + (state.step + 1) + ' ' + U('of') + ' ' + STEPS.length + '</div>' +
+      '<h1 class="step-title">' + L(s.title) + '</h1><p class="step-desc">' + L(s.desc) + '</p>';
+    html += theory ? renderTheory(s) : renderPractice(s);
+    var scroller = $('content'), key = 'lesson:' + state.step;
+    var keep = scroller.getAttribute('data-key') === key ? scroller.scrollTop : 0;
+    scroller.innerHTML = html;
+    scroller.setAttribute('data-key', key);
+    scroller.scrollTop = keep;
+
+    var bottom = renderBank(s);
+    if (!theory && st.checked) {
+      bottom += '<div class="feedback ' + (st.ok ? 'ok' : 'bad') + '" role="status"><div class="feedback-title">' + (st.ok ? U('great') : U('wrong')) + '</div>' +
+        '<button class="why-toggle" data-act="why">' + (st.whyOpen ? U('whyClose') : U('whyOpen')) + '</button>' +
+        (st.whyOpen ? '<div class="why-box">' + L(s.why) + '</div>' : '') + '</div>';
+    }
+    var cta;
+    if (theory) cta = '<button class="cta-btn" data-act="next">' + U('next') + '</button>';
+    else if (!st.checked) cta = '<button class="util-btn" data-act="reset" aria-label="' + U('resetAria') + '">↺</button><button class="cta-btn" data-act="check"' + (isReady() ? '' : ' disabled') + '>' + U('check') + '</button>';
+    else if (st.ok) cta = '<button class="cta-btn green" data-act="next">' + U('next') + '</button>';
+    else cta = '<button class="cta-btn orange" data-act="retry">' + U('retry') + '</button>';
+    bottom += '<div class="action-row">' + cta + '</div>';
+    $('bottom').innerHTML = bottom;
+  }
+
+  function openModal(html) { $('modal').innerHTML = html; $('overlay').hidden = false; }
+  function closeModal() { $('overlay').hidden = true; }
+  function go(n) { state.step = n; render(); }
+
+  function onAction(act, i) {
+    var s = STEPS[state.step], st = cur(), locked = st.checked && st.ok;
+    if (act === 'hint') {
+      openModal('<h3>' + U('hintTitle') + '</h3><p>' + (s.hint ? L(s.hint) : '') + '</p><button class="cta-btn" data-act="close">' + U('gotIt') + '</button>');
+    } else if (act === 'exit') {
+      if (window.AriaLessonRuntime) window.AriaLessonRuntime.confirmExit();
+    } else if (act === 'exitLesson') {
+      if (window.AriaLessonRuntime) window.AriaLessonRuntime.leaveLesson();
+    } else if (act === 'close') { closeModal();
+    } else if (act === 'restart') { closeModal(); init(); $('content').scrollTop = 0;
+    } else if (act === 'toList') { if (window.AriaLessonRuntime) window.AriaLessonRuntime.leaveLesson();
+    } else if (act === 'back') { if (state.step > 0) go(state.step - 1);
+    } else if (act === 'next') { go(state.step + 1);
+    } else if (act === 'chip' && !locked) {
+      st.checked = false;
+      if (s.type === 'gap') st.gapVal = i;
+      else if (s.type === 'match') {
+        if (st.matchVals.indexOf(i) === -1) {
+          var a = activeIdx(st);
+          if (a !== -1) { st.matchVals[a] = i; st.matchActive = null; }
+        }
+      } else if (s.type === 'order') {
+        if (st.orderVals.indexOf(i) === -1) st.orderVals.push(i);
+      }
+      render();
+    } else if (act === 'slot' && !locked) {
+      st.checked = false;
+      if (s.type === 'gap') st.gapVal = null;
+      if (s.type === 'match') {
+        if (st.matchVals[i] !== null) { st.matchVals[i] = null; state.tipDone = true; }
+        st.matchActive = i;
+      }
+      render();
+    } else if (act === 'unplace' && !locked) {
+      st.checked = false;
+      st.orderVals = st.orderVals.filter(function (w) { return w !== i; });
+      render();
+    } else if (act === 'opt' && !locked) { st.checked = false; st.choiceVal = i; render();
+    } else if (act === 'reset' || act === 'retry') {
+      var tries = st.tries;
+      state.history[state.step] = freshStep(state.step);
+      state.history[state.step].tries = tries;
+      render();
+    } else if (act === 'check') {
+      if (!isReady()) return;
+      st.ok = evaluate(); st.checked = true; st.whyOpen = false;
+      if (!st.ok) st.tries += 1;
+      render();
+    } else if (act === 'why') { st.whyOpen = !st.whyOpen; render(); }
+  }
+
+  $('app').addEventListener('click', function (e) {
+    var lb = e.target.closest ? e.target.closest('[data-lang]') : null;
+    if (lb) {
+      lang = lb.getAttribute('data-lang');
+      try { localStorage.setItem('aria-lang', lang); } catch (err) {}
+      if (!$('overlay').hidden) closeModal();
+      render();
+      return;
+    }
+    var t = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!t || t.disabled) return;
+    var i = t.getAttribute('data-i');
+    onAction(t.getAttribute('data-act'), i === null ? null : parseInt(i, 10));
+  });
+  $('overlay').addEventListener('click', function (e) { if (e.target === $('overlay')) closeModal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+
+  if (window.AriaLessonRuntime) window.AriaLessonRuntime.normalizeShughniSteps(STEPS);
+  init();
+})();
+</script>
+
+</body>
+</html>

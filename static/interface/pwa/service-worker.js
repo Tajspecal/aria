@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aria-static-v8'; // Bump when shipping changes to cached static assets.
+const CACHE_NAME = 'aria-static-v9'; // Bump when shipping changes to cached static assets.
 const APP_SHELL_URL = '/app/';
 const APP_CACHE_PREFIX = '/__aria_app_cache__/';
 const APP_IDENTITY_KEY = '/__aria_app_identity__';
@@ -20,6 +20,7 @@ const PRECACHE_URLS = [
   '/static/interface/css/profile.css',
   '/static/interface/css/chats.css',
   '/static/interface/css/dictionary.css',
+  '/static/interface/css/games.css',
   '/static/interface/css/lessons.css',
   '/static/interface/css/app-course-picker.css',
   '/static/interface/globe/globe.css',
@@ -27,6 +28,7 @@ const PRECACHE_URLS = [
   '/static/interface/js/profile.js',
   '/static/interface/js/chats.js',
   '/static/interface/js/dictionary.js',
+  '/static/interface/js/games.js',
   '/static/interface/js/lessons.js',
   '/static/interface/js/presence.js',
   '/static/interface/js/unread.js',

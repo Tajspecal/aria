@@ -1,4 +1,4 @@
-const W=816,H=627,CUR=4,$=id=>document.getElementById(id);
+const W=816,H=627,CUR=2,ADDED_LESSONS=[1,2,3,4,5],$=id=>document.getElementById(id);
 
 // ---------- ДАННЫЕ ----------
 const MODS=[
@@ -229,17 +229,25 @@ build();
 // ---------- ПОСТРОЕНИЕ РЕЖИМА DUOLINGO ----------
 function buildDuo(){
  const offsets=[0,-52,-72,-32,32,68,36,-28,-66,-24];
+ const duoStatuses=LESSON_TITLES.map((_,i)=>{
+  const n=i+1;
+  if(n<CUR) return 'dn';
+  if(n===CUR) return 'cu';
+  return ADDED_LESSONS.includes(n)?'op':'lk';
+ });
+ const firstIncompleteIndex=duoStatuses.findIndex(status=>status!=='dn');
  let html='';
  MODS.forEach((mod,m)=>{
   html+=`<section class="duo-mod"><div class="duo-banner"><small>Модуль ${m+1} · ${mod[1]}</small><h3>${mod[0]}</h3><span>${mod[2]}</span></div><div class="duo-path">`;
   for(let k=0;k<5;k++){
-   const i=m*5+k,n=i+1,st_=n<CUR?'dn':n==CUR?'cu':n<=CUR+2?'op':'lk';
+   const i=m*5+k,n=i+1,st_=duoStatuses[i];
    const off=offsets[i%offsets.length];
    const icon=st_=='dn'?'✓':st_=='lk'?'🔒':n;
+   const isAdded=ADDED_LESSONS.includes(n);
    html+=`<div class="duo-step">
     <div class="duo-node-wrap" style="transform:translateX(${off}px)">
-     ${st_=='cu'?`<span class="duo-start-pill" data-start-di="${i}">НАЧАТЬ</span>`:''}
-     <button class="duo-node ${st_}" data-di="${i}" aria-label="Урок ${n}">${icon}</button>
+     ${isAdded&&i===firstIncompleteIndex?`<span class="duo-start-pill" data-start-di="${i}">НАЧАТЬ</span>`:''}
+     <button class="duo-node ${st_}" data-di="${i}" aria-label="Урок ${n}" ${isAdded?'':'disabled'}>${icon}</button>
     </div>
     <div class="duo-cap" style="transform:translateX(${off}px)">${LESSON_TITLES[i]}</div>
    </div>`;
@@ -251,11 +259,11 @@ function buildDuo(){
 buildDuo();
 
 function openLesson(n){
- if(n===1){
+ if(ADDED_LESSONS.includes(n)){
   if(window.parent!==window){
-   window.parent.postMessage({type:'aria-open-lesson',url:'/lessons/shughni/1/'},window.location.origin);
+   window.parent.postMessage({type:'aria-open-lesson',url:`/lessons/shughni/${n}/`},window.location.origin);
   }else{
-   window.location.assign('/lessons/shughni/1/');
+   window.location.assign(`/lessons/shughni/${n}/`);
   }
   return;
  }
@@ -263,8 +271,9 @@ function openLesson(n){
 }
 
 function openDuoSheet(i){
+ if(!ADDED_LESSONS.includes(i+1)) return;
  sel=i;
- const n=i+1,m=Math.floor(i/5),st_=n<CUR?'d':n==CUR?'a':n<=CUR+2?'o':'l';
+ const n=i+1,m=Math.floor(i/5),st_=n<CUR?'d':n==CUR?'a':ADDED_LESSONS.includes(n)?'o':'l';
  const lbl={d:'Пройден',a:'Текущий урок',o:'Доступен',l:'Закрыт'}[st_];
  const btnText=st_=='l'?'🔒 СНАЧАЛА ПРОЙДИТЕ ПРЕДЫДУЩИЙ':st_=='d'?'ПОВТОРИТЬ УРОК':I18[lang][5];
  document.querySelectorAll('.duo-node').forEach(b=>b.classList.toggle('sel',+b.dataset.di===i));
@@ -273,8 +282,9 @@ function openDuoSheet(i){
   <h3>Урок ${n} · ${LESSON_TITLES[i]}</h3>
   <p>${LESSON_DESCRIPTIONS[i]}</p>
   <button class="go" type="button" data-open-lesson="${n}" ${st_=='l'?'disabled':''}>${btnText}</button>`;
+ $('duoSheet').hidden=false;
  $('duoSheet').classList.add('on');
- $('duoClose').onclick=()=>{ $('duoSheet').classList.remove('on'); document.querySelectorAll('.duo-node').forEach(b=>b.classList.remove('sel')); };
+ $('duoClose').onclick=()=>{ $('duoSheet').classList.remove('on'); $('duoSheet').hidden=true; document.querySelectorAll('.duo-node').forEach(b=>b.classList.remove('sel')); };
 }
 
 $('duoView').addEventListener('click',e=>{
@@ -283,7 +293,7 @@ $('duoView').addEventListener('click',e=>{
  else{
   const start=e.target.closest('[data-start-di]');
   if(start){openDuoSheet(+start.dataset.startDi);}
-  else if(!e.target.closest('.duo-sheet')){$('duoSheet').classList.remove('on');document.querySelectorAll('.duo-node').forEach(b=>b.classList.remove('sel'));}
+  else if(!e.target.closest('.duo-sheet')){$('duoSheet').classList.remove('on');$('duoSheet').hidden=true;document.querySelectorAll('.duo-node').forEach(b=>b.classList.remove('sel'));}
  }
 });
 $('duoSheet').addEventListener('click',e=>{
@@ -306,6 +316,7 @@ function setDuoMode(enabled){
  $('modeBtn').title=duoMode?'Вернуться на карту Памира':'Режим Duolingo';
  $('modeBtn').setAttribute('aria-label',duoMode?'Карта Памира':'Режим Duolingo');
  $('duoSheet').classList.remove('on');
+ $('duoSheet').hidden=true;
  closeSheet();
  if(duoMode){
   $('duoView').scrollTop=0;

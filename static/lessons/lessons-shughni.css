@@ -77,6 +77,7 @@ svg text{font-family:Inter,sans-serif;pointer-events:none}
 .duo-node.cu::before{content:'';position:absolute;inset:-8px;border-radius:50%;border:3px solid #7E42F5;opacity:.45;animation:duoPulse 1.8s ease-out infinite}
 .duo-node.op{background:linear-gradient(180deg,#60A5FA,#4F46E5);color:#fff;box-shadow:0 6px 0 #3730A3,0 10px 16px -8px rgba(79,70,229,.45)}
 .duo-node.lk{background:#E2E8F0;color:#94A3B8;box-shadow:0 6px 0 #CBD5E1;cursor:pointer}
+.duo-node:disabled{cursor:default;opacity:1}
 .duo-node.sel{outline:3px solid #0F172A;outline-offset:2px}
 @keyframes duoPulse{0%{transform:scale(.92);opacity:.65}100%{transform:scale(1.25);opacity:0}}
 .duo-start-pill{position:absolute;top:-28px;left:50%;transform:translateX(-50%);background:#fff;color:#4F46E5;border:1.5px solid #C7D2FE;font-family:'Plus Jakarta Sans';font-size:10.5px;font-weight:800;letter-spacing:.05em;padding:3px 10px;border-radius:10px;white-space:nowrap;box-shadow:0 6px 14px -6px rgba(30,41,90,.28);animation:bob 1.5s ease-in-out infinite;cursor:pointer}
@@ -85,13 +86,15 @@ svg text{font-family:Inter,sans-serif;pointer-events:none}
 .duo-node-wrap:has(.cu) + .duo-cap{color:var(--ink);font-weight:700}
 
 /* Карточка урока для режима Duolingo */
-.duo-sheet{position:absolute;left:12px;right:12px;bottom:12px;z-index:25;background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 18px 42px -12px rgba(30,41,90,.42);transform:translateY(140%);transition:transform .3s cubic-bezier(.3,.8,.2,1)}
-.duo-sheet.on{transform:none}
+.duo-sheet{position:absolute;left:0;right:0;bottom:0;z-index:25;height:auto;max-height:none;overflow:visible;background:#fff;border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:14px;box-shadow:0 18px 42px -12px rgba(30,41,90,.42);transform:translateY(140%);transition:transform .3s cubic-bezier(.3,.8,.2,1)}
+.duo-sheet:not(.on){visibility:hidden;pointer-events:none}
+.duo-sheet.on{visibility:visible;transform:none}
 .duo-sheet .m{font-size:11px;color:var(--mute);font-weight:600}
 .duo-sheet h3{margin:2px 0 0;font-size:16px}
 .duo-sheet p{margin:3px 0 11px;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .duo-sheet-top{display:flex;align-items:center;justify-content:space-between}
 .duo-close{width:28px;height:28px;border-radius:50%;background:var(--bg);color:var(--mute);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.duo-sheet .go{position:static}
 
 /* Бабл-карточка на карте Памира */
 #sh{display:none}
@@ -111,8 +114,14 @@ svg text{font-family:Inter,sans-serif;pointer-events:none}
 .chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#EEF2FF;color:#4F46E5;margin-bottom:6px}
 .chip.d{background:#DCFCE7;color:#15803D}
 .chip.l{background:#F1F5F9;color:var(--mute)}
-.go{width:100%;height:46px;border-radius:14px;background:var(--grad);color:#fff;font-family:'Plus Jakarta Sans';font-weight:800;letter-spacing:.02em;box-shadow:0 10px 20px -8px rgba(88,101,242,.7)}
+.go{position:sticky;bottom:0;z-index:2;width:100%;height:46px;flex:none;border-radius:14px;background:var(--grad);color:#fff;font-family:'Plus Jakarta Sans';font-weight:800;letter-spacing:.02em;box-shadow:0 10px 20px -8px rgba(88,101,242,.7)}
 .go:disabled{background:#E2E8F0;color:#94A3B8;box-shadow:none;cursor:not-allowed}
+
+@media(max-height:700px){
+  .duo-view{padding:10px 12px 18px}
+  .duo-sheet p{margin-bottom:8px}
+  .go{height:44px}
+}
 
 /* Нижняя навигация */
 .nav{display:flex;align-items:flex-end;justify-content:space-around;height:64px;background:#fff;border-top:1px solid var(--line);padding:0 6px 6px;z-index:40}
@@ -139,7 +148,6 @@ svg text{font-family:Inter,sans-serif;pointer-events:none}
   .top{padding-top:calc(8px + env(safe-area-inset-top,0px));padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
   .dr{top:calc(53px + env(safe-area-inset-top,0px))}
   .nav{height:calc(64px + env(safe-area-inset-bottom,0px));padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
-  .duo-sheet{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
   .lp{height:40px}
   .ctl button{width:44px;height:44px}
   .sg button{padding:5px 6px}

@@ -28,6 +28,10 @@ async function initializePage(documentNode) {
     const module = await loadModule(root.dataset.pageModule);
     return module.initializeLessonsPage();
   }
+  if (activeTab === 'games') {
+    const module = await loadModule(root.dataset.pageModule);
+    return module.initializeGamesPage();
+  }
 
   const profileModule = await loadModule(root.dataset.profileModule);
   const disposeProfile = profileModule.initializeProfilePage();

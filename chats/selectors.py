@@ -162,6 +162,16 @@ def get_chat_page_data(user, language, folder, chat_filter, chat_id):
                     conversation=OuterRef('pk'),
                 ).order_by('-created_at', '-pk').values('created_at')[:1]
             ),
+            latest_sender_id=Subquery(
+                ChatMessage.objects.filter(
+                    conversation=OuterRef('pk'),
+                ).order_by('-created_at', '-pk').values('sender_id')[:1]
+            ),
+            latest_delivered_at=Subquery(
+                ChatMessage.objects.filter(
+                    conversation=OuterRef('pk'),
+                ).order_by('-created_at', '-pk').values('delivered_at')[:1]
+            ),
             unread_count=Count(
                 'messages',
                 filter=(
@@ -208,6 +218,11 @@ def get_chat_page_data(user, language, folder, chat_filter, chat_id):
                 GroupChatMessage.objects.filter(
                     group=OuterRef('pk'),
                 ).order_by('-created_at', '-pk').values('created_at')[:1]
+            ),
+            latest_sender_id=Subquery(
+                GroupChatMessage.objects.filter(
+                    group=OuterRef('pk'),
+                ).order_by('-created_at', '-pk').values('sender_id')[:1]
             ),
             unread_count=Count(
                 'messages',

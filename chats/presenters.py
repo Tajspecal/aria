@@ -33,7 +33,9 @@ def _chat_time(value):
     now = timezone.localtime()
     if local_time.date() == now.date():
         return local_time.strftime('%H:%M')
-    return local_time.strftime('%Y-%m-%d')
+    if (now.date() - local_time.date()).days == 1:
+        return 'Вчера'
+    return local_time.strftime('%d.%m')
 
 
 def _direct_chat_data(user, conversation):
@@ -62,6 +64,14 @@ def _direct_chat_data(user, conversation):
             None,
         )
         latest_content = getattr(conversation, 'latest_content', '') or ''
+        latest = None
+
+    if latest is not None:
+        latest_sender_id = latest.sender_id
+        latest_delivered_at = latest.delivered_at
+    else:
+        latest_sender_id = getattr(conversation, 'latest_sender_id', None)
+        latest_delivered_at = getattr(conversation, 'latest_delivered_at', None)
 
     return {
         'id': str(conversation.pk),
@@ -79,6 +89,10 @@ def _direct_chat_data(user, conversation):
         'time': _chat_time(latest_created_at) if latest_created_at else '',
         'status_text': _chat_time(latest_created_at) if latest_created_at else '',
         'last_message': latest_content,
+        'latest_is_outgoing': latest_sender_id == user.pk,
+        'latest_delivery_status': (
+            'delivered' if latest_delivered_at else 'sent'
+        ),
         '_updated_at': conversation.updated_at,
     }
 
@@ -102,6 +116,12 @@ def _group_chat_data(user, group):
     else:
         latest_created_at = getattr(group, 'latest_created_at', None)
         latest_content = getattr(group, 'latest_content', '') or ''
+        latest = None
+
+    if latest is not None:
+        latest_sender_id = latest.sender_id
+    else:
+        latest_sender_id = getattr(group, 'latest_sender_id', None)
 
     group_language = normalize_language_code(group.language)
     return {
@@ -119,6 +139,8 @@ def _group_chat_data(user, group):
         'time': _chat_time(latest_created_at) if latest_created_at else '',
         'status_text': f'{member_count} members',
         'last_message': latest_content,
+        'latest_is_outgoing': latest_sender_id == user.pk,
+        'latest_delivery_status': 'sent',
         'member_count': member_count,
         'group_language': group_language,
         'group_country_code': LANGUAGE_COUNTRY_CODES.get(

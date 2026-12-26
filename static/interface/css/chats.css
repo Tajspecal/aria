@@ -3,6 +3,7 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
+      padding-bottom: 84px;
     }
 
     .main-stage.in-chat-room { padding-bottom: 146px; }
@@ -210,20 +211,22 @@
     }
 
     .filter-link-btn {
-      border: 0;
-      background: transparent;
-      color: #6C78FF;
-      font-size: 13.5px;
-      font-weight: 800;
-      padding: 6px 4px;
-      white-space: nowrap;
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface);
+      color: var(--muted);
+      text-decoration: none;
       flex: none;
     }
 
     .filter-link-btn.active {
-      background: var(--soft);
-      padding: 6px 10px;
-      border-radius: 10px;
+      color: #5865F2;
+      background: var(--surface);
+      border-color: #AEB5FF;
     }
 
     /* Горизонтальная лента заметок */
@@ -308,6 +311,24 @@
       border-radius: 50%;
       background: var(--online);
       border: 2.5px solid var(--paper);
+    }
+
+    .note-add-badge {
+      position: absolute;
+      top: -2px;
+      inset-inline-end: -2px;
+      width: 20px;
+      height: 20px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 2px solid var(--paper);
+      background: #5865F2;
+      color: #FFF;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1;
+      z-index: 3;
     }
 
     .note-user-label {
@@ -632,6 +653,17 @@
     }
 
     .chat-time { font-size: 11px; font-weight: 700; color: var(--muted); }
+
+    .chat-read-status {
+      min-height: 19px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 19px;
+      letter-spacing: -2px;
+    }
+
+    .chat-read-status.delivered { color: #5865F2; }
 
     .unread-badge {
       min-width: 19px;

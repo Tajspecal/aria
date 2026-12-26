@@ -1,0 +1,77 @@
+<div class="games-interface">
+  <section class="games-hero" aria-label="Блиц дня">
+    <svg class="games-hero-art" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+      <circle cx="96" cy="84" r="52" stroke="#C4B5FD" stroke-width="10" fill="#FFFFFF" fill-opacity="0.1"/>
+      <circle cx="96" cy="84" r="40" fill="#FFFFFF" fill-opacity="0.12"/>
+      <rect x="82" y="16" width="28" height="10" rx="5" fill="#E0F2FE" fill-opacity="0.65"/>
+      <rect x="91" y="25" width="10" height="8" rx="3" fill="#E0F2FE" fill-opacity="0.55"/>
+      <path d="M96 54v32l21 12" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.72"/>
+      <path d="M58 62 24 102h24l-8 38 36-44H52l6-34Z" fill="#A5F3FC" fill-opacity="0.6" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="2.5" stroke-linejoin="round"/>
+    </svg>
+    <div class="games-hero-top">
+      <span class="games-kicker">Ежедневный вызов</span>
+      <h1>Блиц дня</h1>
+      <p>10 слов за 60 секунд</p>
+    </div>
+    <div class="games-hero-row">
+      <span class="games-xp-badge">+30 XP</span>
+      <button class="games-play-btn" type="button" data-game-mode="Блиц дня" data-game-desc="Ежедневный вызов: 10 слов за 60 секунд с наградой +30 XP.">
+        <span aria-hidden="true">▶</span>
+        <span>Играть</span>
+      </button>
+    </div>
+  </section>
+
+  <div class="games-section-head">
+    <h2>Мини-игры</h2>
+    <p>Тренируй шугнанский играючи</p>
+  </div>
+
+  <div class="games-grid">
+    <button class="games-card" type="button" data-game-mode="Молния" data-game-desc="Блиц-перевод слов на время с серией правильных ответов.">
+      <div class="games-card-icon yellow" aria-hidden="true">ϟ</div>
+      <b>Молния</b>
+      <span class="games-card-desc">Блиц-перевод на время</span>
+      <span class="games-record">Рекорд: 0</span>
+    </button>
+    <button class="games-card" type="button" data-game-mode="Найди пару" data-game-desc="Соединяй шугнанские слова (латиница и кириллица) с их переводом.">
+      <div class="games-card-icon lavender" aria-hidden="true">▱</div>
+      <b>Найди пару</b>
+      <span class="games-card-desc">Соединяй слова и перевод</span>
+      <span class="games-record">Рекорд: 0</span>
+    </button>
+    <button class="games-card" type="button" data-game-mode="Особые звуки" data-game-desc="Тренировка букв шугнанского алфавита: y, ī, x̌, θ, ð, ʁ, q, ǯ.">
+      <div class="games-card-icon cyan" aria-hidden="true">x̌</div>
+      <b>Особые звуки</b>
+      <span class="games-card-desc">Буквы y, ī, x̌, θ, ð, ʁ, q, ǯ</span>
+      <span class="games-record">Рекорд: 0</span>
+    </button>
+    <button class="games-card" type="button" data-game-mode="Собери фразу" data-game-desc="Конструктор фраз из слов по порядку с тремя жизнями.">
+      <div class="games-card-icon peach" aria-hidden="true">Aa</div>
+      <b>Собери фразу</b>
+      <span class="games-card-desc">Конструктор на 3 жизни</span>
+      <span class="games-record">Рекорд: 0</span>
+    </button>
+  </div>
+
+  <section class="games-errors" aria-label="Повтор ошибок">
+    <div class="games-errors-left">
+      <div class="games-errors-icon" aria-hidden="true">✓</div>
+      <div class="games-errors-info">
+        <b>Повтор ошибок</b>
+        <span>Трудные слова из уроков</span>
+      </div>
+    </div>
+    <button class="games-train-btn" type="button" data-game-mode="Повтор ошибок" data-game-desc="Персональный повтор трудных слов, в которых были ошибки в уроках.">Тренировать</button>
+  </section>
+
+  <div class="games-sheet-overlay" id="gamesSheetOverlay" hidden>
+    <div class="games-sheet" role="dialog" aria-modal="true" aria-labelledby="gamesSheetTitle">
+      <div class="games-sheet-handle"></div>
+      <span class="games-sheet-tag">Превью интерфейса</span>
+      <h3 id="gamesSheetTitle">Режим</h3>
+      <p id="gamesSheetDesc">Здесь будет экран игры.</p>
+      <button class="games-sheet-close" id="gamesSheetClose" type="button">Закрыть</button>
+    </div>
+  </div>
+</div>

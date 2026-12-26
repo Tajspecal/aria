@@ -720,6 +720,11 @@ document.addEventListener('submit', async event => {
     if (!content) return;
 
     const button = form.querySelector('button[type="submit"]');
+    const activeMessageContainer = document.getElementById('chat-messages') || messageContainer;
+    if (!activeMessageContainer) {
+      showChatNotice('Unable to load chat messages.');
+      return;
+    }
     const clientMessageId = (
       form.dataset.pendingContent === content
       && form.dataset.pendingClientId
@@ -728,10 +733,10 @@ document.addEventListener('submit', async event => {
     form.dataset.pendingContent = content;
     form.dataset.pendingClientId = clientMessageId;
     button.disabled = true;
-    const optimisticRow = appendMessage(messageContainer, {
+    const optimisticRow = appendMessage(activeMessageContainer, {
       id: `pending-${clientMessageId}`,
       client_message_id: clientMessageId,
-      sender_id: messageContainer.dataset.userId,
+      sender_id: activeMessageContainer.dataset.userId,
       content,
       created_at: new Date().toISOString(),
     });
@@ -740,7 +745,7 @@ document.addEventListener('submit', async event => {
         content,
         client_message_id: clientMessageId,
       });
-      appendMessage(messageContainer, message);
+      appendMessage(activeMessageContainer, message);
       if (input.value.trim() === content) input.value = '';
       delete form.dataset.pendingContent;
       delete form.dataset.pendingClientId;

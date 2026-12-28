@@ -1,16 +1,8 @@
-const CACHE_NAME = 'aria-static-v14'; // Bump when shipping changes to cached static assets.
+const CACHE_NAME = 'aria-static-v17'; // Bump when shipping changes to cached static assets.
 const APP_SHELL_URL = '/app/';
 const APP_CACHE_PREFIX = '/__aria_app_cache__/';
 const APP_IDENTITY_KEY = '/__aria_app_identity__';
 const APP_TABS = ['profile', 'lessons', 'games', 'dictionary', 'chats'];
-const APP_PRECACHE_URLS = [
-  '/app/',
-  '/app/?tab=lessons',
-  '/app/?tab=games',
-  '/app/?tab=dictionary',
-  '/app/?tab=chats',
-  '/app/?tab=profile',
-];
 const STATIC_PREFIX = '/static/interface/';
 const FONT_ORIGINS = new Set([
   'https://fonts.googleapis.com',
@@ -45,7 +37,7 @@ const MAX_CACHED_ASSETS = 80;
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      await Promise.all([...PRECACHE_URLS, ...APP_PRECACHE_URLS].map(async (url) => {
+      await Promise.all(PRECACHE_URLS.map(async (url) => {
         try {
           await cache.add(url);
         } catch (error) {

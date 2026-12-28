@@ -11,13 +11,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'interface/css/profile.css' %}?v=16">
+  <link rel="stylesheet" href="{% static 'interface/css/profile.css' %}?v=17">
   {% if active_tab == 'dictionary' %}
-  <link rel="stylesheet" href="{% static 'interface/css/dictionary.css' %}?v=53">
+  <link rel="stylesheet" href="{% static 'interface/css/dictionary.css' %}?v=54">
   {% endif %}
   {% if active_tab == 'lessons' %}
   <link rel="stylesheet" href="{% static 'interface/css/app-course-picker.css' %}?v=18">
-  <link rel="stylesheet" href="{% static 'interface/css/lessons.css' %}?v=8">
+  <link rel="stylesheet" href="{% static 'interface/css/lessons.css' %}?v=10">
   {% endif %}
   {% if active_tab == 'chats' %}<link rel="stylesheet" href="{% static 'interface/css/chats.css' %}?v=23">{% endif %}
   {% if active_tab == 'games' %}<link rel="stylesheet" href="{% static 'interface/css/games.css' %}?v=1">{% endif %}
@@ -289,7 +289,7 @@
   {% endif %}
   <script defer src="{% static 'interface/js/presence.js' %}?v=2"></script>
   <script defer src="{% static 'interface/js/unread.js' %}?v=2"></script>
-  <script defer src="{% static 'interface/js/app-navigation.js' %}?v=7"></script>
+  <script defer src="{% static 'interface/js/app-navigation.js' %}?v=8"></script>
   <script defer src="{% static 'interface/pwa/register.js' %}?v=2"></script>
 </body>
 </html>

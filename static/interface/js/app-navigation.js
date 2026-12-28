@@ -134,7 +134,10 @@ async function navigate(url, { addHistory = true, restoreScroll = false } = {}) 
       activePageCleanup = await initializePage(document);
     };
 
-    if (document.startViewTransition) {
+    const usesEmbeddedLessons =
+      document.documentElement.dataset.activeTab === 'lessons'
+      || nextDocument.documentElement.dataset.activeTab === 'lessons';
+    if (document.startViewTransition && !usesEmbeddedLessons) {
       const transition = document.startViewTransition(commitPage);
       await transition.finished;
     } else {

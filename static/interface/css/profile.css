@@ -60,6 +60,7 @@
 
     /* Мобильный контейнер внутреннего приложения */
     .app-shell {
+      width: 100%;
       max-width: 440px;
       min-height: 100vh;
       margin: 0 auto;

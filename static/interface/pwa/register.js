@@ -1,5 +1,49 @@
 (() => {
   const QUEUE_KEY = 'aria_offline_action_queue_v1';
+  let nextQueueId = 0;
+  const MUTATION_DEDUPE_MS = 1000;
+  const recentMutations = new Map();
+  const buttonLocks = new WeakMap();
+  const formLocks = new WeakMap();
+
+  const mutationBody = (init) => {
+    if (!init || init.body == null) return '';
+    if (typeof init.body === 'string') return init.body;
+    if (init.body instanceof URLSearchParams) return init.body.toString();
+    return '';
+  };
+
+  const mutationKey = (url, method, init) =>
+    `${method.toUpperCase()} ${url.href} ${mutationBody(init)}`;
+
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest(
+      'button, [role="button"], input[type="button"], input[type="submit"]',
+    );
+    if (!button || button.disabled) return;
+    const now = Date.now();
+    const unlockedAt = buttonLocks.get(button) || 0;
+    if (unlockedAt > now) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
+    buttonLocks.set(button, now + MUTATION_DEDUPE_MS);
+  }, true);
+
+  document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    const now = Date.now();
+    const unlockedAt = formLocks.get(form) || 0;
+    if (unlockedAt > now) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
+    formLocks.set(form, now + MUTATION_DEDUPE_MS);
+  }, true);
+
   const readQueue = () => {
     try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); }
     catch (error) { return []; }
@@ -45,12 +89,93 @@
     const requestMethod = (init && init.method)
       || (typeof input !== 'string' ? input.method : '')
       || 'GET';
+    const method = requestMethod.toUpperCase();
+    const key = mutationKey(url, method, init);
+    if (
+      isSameOriginServerRequest
+      && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)
+    ) {
+      const recent = recentMutations.get(key);
+      if (recent && recent.expiresAt > Date.now()) {
+        if (recent.responsePromise) {
+          return recent.responsePromise.then((response) => response.clone());
+        }
+        return recent.responsePromise || Promise.reject(
+          new TypeError('Aria could not repeat this mutation.'),
+        );
+      }
+    }
     if (
       isSameOriginServerRequest
       && !navigator.onLine
-      && !['GET', 'HEAD'].includes(requestMethod.toUpperCase())
+      && !['GET', 'HEAD'].includes(method)
     ) {
-      return Promise.reject(new TypeError('Aria server action is unavailable offline.'));
+      const actionHeaders = {};
+      if (init && init.headers) {
+        if (init.headers instanceof Headers) {
+          init.headers.forEach((value, name) => {
+            actionHeaders[name] = value;
+          });
+        } else if (typeof init.headers.forEach === 'function') {
+          init.headers.forEach((value, name) => {
+            actionHeaders[name] = value;
+          });
+        } else {
+          Object.assign(actionHeaders, init.headers);
+        }
+      }
+      const body = typeof init?.body === 'string'
+        ? init.body
+        : init?.body instanceof URLSearchParams
+          ? init.body.toString()
+          : null;
+      if (body !== null) {
+        const queue = readQueue();
+        const duplicate = queue.find((action) =>
+          action.url === url.href
+          && (action.method || 'POST').toUpperCase() === method
+          && action.body === body,
+        );
+        if (!duplicate) {
+          queue.push({
+            id: `${Date.now()}-${++nextQueueId}`,
+            createdAt: new Date().toISOString(),
+            url: url.href,
+            method,
+            headers: actionHeaders,
+            body,
+          });
+        }
+        writeQueue(queue);
+        const queuedResponse = Promise.resolve(new Response(JSON.stringify({
+          queued: true,
+          offline: true,
+        }), {
+          status: 202,
+          statusText: 'Accepted for offline synchronization',
+          headers: { 'Content-Type': 'application/json' },
+        }));
+        recentMutations.set(key, {
+          expiresAt: Date.now() + MUTATION_DEDUPE_MS,
+          responsePromise: queuedResponse,
+        });
+        return queuedResponse;
+      }
+      return Promise.reject(new TypeError('Aria could not queue this offline action.'));
+    }
+    if (
+      isSameOriginServerRequest
+      && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)
+    ) {
+      const responsePromise = nativeFetch(input, init).then((response) => response.clone());
+      recentMutations.set(key, {
+        expiresAt: Date.now() + MUTATION_DEDUPE_MS,
+        responsePromise,
+      });
+      responsePromise.catch(() => {
+        recentMutations.delete(key);
+      });
+      return responsePromise.then((response) => response.clone());
     }
     return nativeFetch(input, init);
   };
@@ -58,7 +183,11 @@
   window.AriaOfflineQueue = {
     enqueue(action) {
       const queue = readQueue();
-      queue.push(action);
+      queue.push({
+        id: `${Date.now()}-${++nextQueueId}`,
+        createdAt: new Date().toISOString(),
+        ...action,
+      });
       writeQueue(queue);
     },
     flush: flushQueue,

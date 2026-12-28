@@ -16,10 +16,7 @@ from users.profile_data import (
     PROFILE_THEMES,
 )
 from dictionary.translations import DICTIONARY_LANGUAGES
-from users.translations import (
-    GLOBE_LANGUAGE_GROUPS,
-    get_ui_text,
-)
+from users.translations import get_ui_text
 
 from lessons.language_catalog import LANGUAGE_CATALOG
 
@@ -61,25 +58,6 @@ def _build_catalog_context(request, profile, ui):
         }
         for country in COUNTRIES
     ]
-    globe_localization = {
-        'ui_language': profile.ui_language,
-        'flag_label': ui['globe_flag_label'],
-        'country_names': {
-            country['code'].lower(): country['localized_name']
-            for country in localized_countries
-        },
-        'language_names': {
-            language['name']['ru']: language['name'].get(
-                profile.ui_language,
-                language['name']['ru'],
-            )
-            for language in LANGUAGE_CATALOG
-        },
-        'language_group_names': {
-            group: names.get(profile.ui_language, names['ru'])
-            for group, names in GLOBE_LANGUAGE_GROUPS.items()
-        },
-    }
     learning_languages = [
         {
             **language,
@@ -180,7 +158,6 @@ def _build_catalog_context(request, profile, ui):
         'active_tab': active_tab,
         'settings_view': settings_view,
         'countries': localized_countries,
-        'globe_localization': globe_localization,
         'learning_languages': learning_languages,
         'course_languages': course_languages,
         'course_picker_languages': course_picker_languages,

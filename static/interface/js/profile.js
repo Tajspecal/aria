@@ -88,9 +88,7 @@ function updateSocialCounts() {
 
 const courseDrawer = document.getElementById('course-drawer');
 const courseToggle = document.getElementById('course-toggle');
-let courseGlobePromise = null;
 let courseDrawerCloseTimer = null;
-let courseGlobeSyncAttached = false;
 
 function setCourseFlag(containerId, countryCode, iso, showTag) {
   const flag = document.getElementById(containerId);
@@ -98,7 +96,6 @@ function setCourseFlag(containerId, countryCode, iso, showTag) {
   let use = svg?.querySelector('use');
 
   if (countryCode) {
-    flag.querySelector('.course-language-option-globe')?.remove();
     if (!svg) {
       svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       svg.classList.add('course-flag-svg');
@@ -114,13 +111,6 @@ function setCourseFlag(containerId, countryCode, iso, showTag) {
     use.setAttribute('href', `${courseDrawer.dataset.flagsUrl}#${countryCode.toLowerCase()}`);
   } else {
     svg?.remove();
-    if (!flag.querySelector('.course-language-option-globe')) {
-      const globe = document.createElement('span');
-      globe.className = 'course-language-option-globe';
-      globe.setAttribute('aria-hidden', 'true');
-      globe.textContent = '🌐';
-      flag.prepend(globe);
-    }
   }
 
   let code = flag.querySelector('.course-flag-code');
@@ -136,10 +126,7 @@ function setCourseFlag(containerId, countryCode, iso, showTag) {
 function highlightCourseCountry(countryCode) {
   const normalizedCode = String(countryCode || '').toUpperCase();
   document.querySelectorAll('[data-course-option]').forEach(option => {
-    option.classList.toggle(
-      'globe-match',
-      Boolean(normalizedCode) && option.dataset.countryCode.toUpperCase() === normalizedCode,
-    );
+    option.classList.toggle('active', option.dataset.countryCode.toUpperCase() === normalizedCode);
   });
 }
 
@@ -173,135 +160,6 @@ function selectCourseForCountry(countryCode, submitIfCurrent = false) {
   return true;
 }
 
-function syncCourseFromGlobe() {
-  const countries = window.GLOBE_DATA?.countries;
-  if (!Array.isArray(countries)) return;
-
-  const countryCard = document.getElementById('card-country');
-  const regionCard = document.getElementById('card-region');
-  const districtCard = document.getElementById('card-district');
-  let countryCode = '';
-  const countryAliases = {
-    'Киргизия': 'kg',
-    'Соединенные Штаты': 'us',
-  };
-  const findCountryCode = name => {
-    const aliasCode = countryAliases[name];
-    if (aliasCode) return aliasCode;
-    return countries.find(country => country.name.ru === name)?.code || '';
-  };
-
-  if (!countryCard.hidden) {
-    const name = document.getElementById('card-name').textContent.trim();
-    countryCode = findCountryCode(name);
-  } else if (!regionCard.hidden) {
-    const name = document.getElementById('reg-country').textContent.trim();
-    countryCode = findCountryCode(name);
-  } else if (!districtCard.hidden) {
-    countryCode = 'tj';
-  }
-
-  if (!countryCode) return;
-  highlightCourseCountry(countryCode);
-  selectCourseForCountry(countryCode);
-}
-
-function attachCourseGlobeSync() {
-  if (courseGlobeSyncAttached) return;
-  const globe = document.getElementById('globe-3d');
-  if (!globe) return;
-  globe.addEventListener('pointerup', syncCourseFromGlobe);
-  courseGlobeSyncAttached = true;
-}
-
-function attachCourseGlobeSearch() {
-  const query = document.getElementById('course-globe-query');
-  if (!query || query.dataset.attached === 'true') return;
-  query.dataset.attached = 'true';
-  query.addEventListener('input', () => renderCourseGlobeResults(query.value));
-  query.addEventListener('focus', () => renderCourseGlobeResults(query.value));
-  document.addEventListener('click', event => {
-    if (!event.target.closest('#course-globe-controls')) {
-      const results = document.getElementById('course-globe-results');
-      if (results) results.hidden = true;
-    }
-  }, { signal: controller.signal });
-}
-
-function renderCourseGlobeResults(query = '') {
-  const normalizeSearch = value => String(value || '')
-    .trim()
-    .toLocaleLowerCase('ru')
-    .replaceAll('ё', 'е');
-  const normalized = normalizeSearch(query);
-  const results = document.getElementById('course-globe-results');
-  if (!results) return;
-
-  const countryItems = (window.GLOBE_DATA?.countries || [])
-    .filter(country => {
-      if (!normalized) return true;
-      return [country.name.ru, country.name.en, country.name.tg, country.code]
-        .some(value => normalizeSearch(value).includes(normalized));
-    })
-    .map(country => ({
-      label: country.name.ru,
-      kind: 'country',
-      code: country.code,
-    }));
-
-  const languageItems = [...document.querySelectorAll('[data-course-option]')]
-    .filter(option => !option.disabled)
-    .filter(option => {
-      if (!normalized) return true;
-      return normalizeSearch(option.dataset.courseSearch).includes(normalized);
-    })
-    .map(option => ({
-      label: option.dataset.courseName,
-      kind: 'language',
-      option,
-    }));
-
-  const items = [...countryItems.slice(0, 5), ...languageItems.slice(0, 8)];
-  results.replaceChildren();
-  results.hidden = !normalized || items.length === 0;
-  items.forEach(item => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'course-globe-result';
-    const label = document.createElement('span');
-    label.textContent = item.label;
-    const kind = document.createElement('span');
-    kind.className = 'course-globe-result-kind';
-    kind.textContent = item.kind === 'country'
-      ? results.dataset.countryLabel
-      : results.dataset.languageLabel;
-    button.append(label, kind);
-    button.addEventListener('click', () => {
-      if (item.kind === 'language') {
-        selectCourseOption(item.option);
-        courseDrawer.querySelector('.course-sheet').requestSubmit();
-      } else {
-        const courseSubmitted = selectCourseForCountry(item.code, true);
-        if (!courseSubmitted && window.ariaGlobe) {
-          window.ariaGlobe.select(item.code);
-          highlightCourseCountry(item.code);
-        }
-      }
-      results.hidden = true;
-      document.getElementById('course-globe-query').value = '';
-    });
-    results.appendChild(button);
-  });
-}
-
-function focusCourseOnGlobe(option) {
-  if (!window.ariaGlobe) return;
-  const focused = window.ariaGlobe.focusLanguage?.(option.dataset.appCode);
-  if (!focused && option.dataset.countryCode) {
-    window.ariaGlobe.select(option.dataset.countryCode.toLowerCase());
-  }
-}
-
 function selectCourseOption(option) {
   const { courseIso, appCode, countryCode, courseName, showTag } = option.dataset;
   document.getElementById('course-selection-value').value = courseIso;
@@ -316,60 +174,6 @@ function selectCourseOption(option) {
   });
   document.getElementById('course-language-picker').hidden = true;
   document.getElementById('course-language-trigger').setAttribute('aria-expanded', 'false');
-}
-
-function appendCourseScript(url) {
-  return new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = url;
-    script.onload = resolve;
-    script.onerror = () => reject(new Error(`Unable to load ${url}`));
-    document.body.appendChild(script);
-  });
-}
-
-async function loadCourseGlobe() {
-  if (window.ariaGlobe) return;
-  if (courseGlobePromise) return courseGlobePromise;
-
-  const section = document.getElementById('auth-globe-section');
-  courseGlobePromise = (async () => {
-    if (!window.GLOBE_DATA) {
-      await appendCourseScript(section.dataset.mapDataUrl);
-    }
-    if (!window.GLOBE_DATA) throw new Error('Map data did not initialize.');
-    await appendCourseScript(section.dataset.mapScriptUrl);
-
-    await new Promise((resolve, reject) => {
-      let elapsed = 0;
-      const timer = setInterval(() => {
-        if (window.ariaGlobe) {
-          clearInterval(timer);
-          resolve();
-          return;
-        }
-        if (document.getElementById('globe-loading').textContent.includes('Не удалось')) {
-          clearInterval(timer);
-          reject(new Error('Globe initialization failed.'));
-          return;
-        }
-        elapsed += 100;
-        if (elapsed >= 30000) {
-          clearInterval(timer);
-          reject(new Error('Timed out while initializing the globe.'));
-        }
-      }, 100);
-    });
-  })();
-
-  return courseGlobePromise;
-}
-
-function reportCourseGlobeError(error) {
-  console.error('Unable to initialize the course selection globe.', error);
-  const errorMessage = document.getElementById('globe-err');
-  errorMessage.textContent = courseDrawer.dataset.globeError;
-  errorMessage.hidden = false;
 }
 
 function setCourseDrawerOpen(open) {
@@ -396,16 +200,6 @@ function setCourseDrawerOpen(open) {
 
   if (open) {
     document.getElementById('course-language-trigger').focus();
-    loadCourseGlobe()
-      .then(() => {
-        attachCourseGlobeSync();
-        attachCourseGlobeSearch();
-        const activeIso = document.getElementById('course-selection-value').value;
-        const selected = [...document.querySelectorAll('[data-course-select]')]
-          .find(option => option.dataset.courseIso === activeIso);
-        if (selected) focusCourseOnGlobe(selected);
-      })
-      .catch(reportCourseGlobeError);
   } else {
     document.getElementById('course-language-picker').hidden = true;
     document.getElementById('course-language-trigger').setAttribute('aria-expanded', 'false');

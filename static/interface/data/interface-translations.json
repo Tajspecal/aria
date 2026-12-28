@@ -118,23 +118,10 @@
       "course_language_label": "Язык",
       "course_other": "Другое",
       "course_search_placeholder": "Поиск языков",
-      "course_globe_search_placeholder": "Поиск страны или языка",
-      "course_globe_filter_label": "Фильтр курсов",
-      "course_globe_filter_all": "Все",
-      "course_globe_filter_available": "Доступные",
-      "course_globe_country": "Страна",
-      "course_globe_language": "Язык",
-      "globe_group_label": "Группа языка",
-      "globe_flag_label": "Флаг",
-      "globe_close_label": "Закрыть",
-      "globe_district_label": "Район",
-      "globe_region_label": "Область",
-      "globe_previous_name_label": "Раньше",
       "course_search_empty": "Подходящие языки не найдены",
       "course_available_label": "Курс доступен",
       "course_done": "Готово",
       "course_close": "Закрыть выбор языка",
-      "course_globe_error": "Не удалось загрузить глобус. Попробуйте обновить страницу.",
       "level_line": "Ур. 1 • 0 XP",
       "ach_kicker": "ДОСТИЖЕНИЯ",
       "ach_unlocked": "Получено ✓",
@@ -372,23 +359,10 @@
       "course_language_label": "Забон",
       "course_other": "Дигар",
       "course_search_placeholder": "Ҷустуҷӯи забонҳо",
-      "course_globe_search_placeholder": "Ҷустуҷӯи кишвар ё забон",
-      "course_globe_filter_label": "Филтри курсҳо",
-      "course_globe_filter_all": "Ҳама",
-      "course_globe_filter_available": "Дастрас",
-      "course_globe_country": "Кишвар",
-      "course_globe_language": "Забон",
-      "globe_group_label": "Гурӯҳи забон",
-      "globe_flag_label": "Парчам",
-      "globe_close_label": "Пӯшидан",
-      "globe_district_label": "Ноҳия",
-      "globe_region_label": "Вилоят",
-      "globe_previous_name_label": "Пештар",
       "course_search_empty": "Забони мувофиқ ёфт нашуд",
       "course_available_label": "Курс дастрас аст",
       "course_done": "Тайёр",
       "course_close": "Пӯшидани интихоби забон",
-      "course_globe_error": "Глобус бор нашуд. Саҳифаро навсозӣ карда, дубора кӯшиш кунед.",
       "level_line": "Сатҳи 1 • 0 XP",
       "ach_kicker": "ДАСТОВАРДҲО",
       "ach_unlocked": "Гирифта шуд ✓",
@@ -626,23 +600,10 @@
       "course_language_label": "Language",
       "course_other": "Other",
       "course_search_placeholder": "Search languages",
-      "course_globe_search_placeholder": "Search country or language",
-      "course_globe_filter_label": "Course filter",
-      "course_globe_filter_all": "All",
-      "course_globe_filter_available": "Available",
-      "course_globe_country": "Country",
-      "course_globe_language": "Language",
-      "globe_group_label": "Language group",
-      "globe_flag_label": "Flag",
-      "globe_close_label": "Close",
-      "globe_district_label": "District",
-      "globe_region_label": "Region",
-      "globe_previous_name_label": "Former name",
       "course_search_empty": "No matching languages found",
       "course_available_label": "Course available",
       "course_done": "Done",
       "course_close": "Close language picker",
-      "course_globe_error": "The globe could not load. Refresh the page and try again.",
       "level_line": "Lvl 1 • 0 XP",
       "ach_kicker": "ACHIEVEMENTS",
       "ach_unlocked": "Unlocked ✓",
@@ -880,23 +841,10 @@
       "course_language_label": "زبان",
       "course_other": "سایر",
       "course_search_placeholder": "جستجوی زبان‌ها",
-      "course_globe_search_placeholder": "جستجوی کشور یا زبان",
-      "course_globe_filter_label": "فیلتر دوره‌ها",
-      "course_globe_filter_all": "همه",
-      "course_globe_filter_available": "دروس موجود",
-      "course_globe_country": "کشور",
-      "course_globe_language": "زبان",
-      "globe_group_label": "گروه زبانی",
-      "globe_flag_label": "پرچم",
-      "globe_close_label": "بستن",
-      "globe_district_label": "ناحیه",
-      "globe_region_label": "استان",
-      "globe_previous_name_label": "نام پیشین",
       "course_search_empty": "زبان موردنظر پیدا نشد",
       "course_available_label": "دوره در دسترس است",
       "course_done": "انجام شد",
       "course_close": "بستن انتخاب زبان",
-      "course_globe_error": "بارگذاری کره ناموفق بود. صفحه را تازه‌سازی و دوباره تلاش کنید.",
       "level_line": "سطح ۱ • 0 XP",
       "ach_kicker": "دستاوردها",
       "ach_unlocked": "دریافت شد ✓",
@@ -1069,10 +1017,6 @@
       "catalog_load_error": "Не удалось загрузить каталог языков. Обновите страницу и попробуйте снова.",
       "countries_loading": "Загрузка стран…",
       "country_catalog_load_error": "Не удалось загрузить список стран. Обновите страницу и попробуйте снова.",
-      "globe_country_prompt": "Выберите страну на глобусе: покажем связанные с ней курсы.",
-      "globe_available_courses": "Курсы, связанные со страной «{country}»:",
-      "globe_no_country_courses": "Для страны «{country}» пока нет отдельного курса. Готовые курсы доступны в списке языка.",
-      "globe_load_error": "Глобус не загрузился. Страну и курс можно выбрать в списках.",
       "handoff_badge": "✓ Загрузка завершена",
       "handoff_desc": "Профиль готов. Далее выполняется переход во внешнее приложение ({app_url}) с параметрами:",
       "restart_btn": "Вернуться в начало",
@@ -1133,10 +1077,6 @@
       "catalog_load_error": "Каталоги забонҳо бор нашуд. Саҳифаро навсозӣ карда, дубора кӯшиш кунед.",
       "countries_loading": "Кишварҳо бор шуда истодаанд…",
       "country_catalog_load_error": "Рӯйхати кишварҳо бор нашуд. Саҳифаро навсозӣ карда, дубора кӯшиш кунед.",
-      "globe_country_prompt": "Дар глобус кишвареро интихоб кунед, то курсҳои вобаста ба он нишон дода шаванд.",
-      "globe_available_courses": "Курсҳои дастрас барои {country}:",
-      "globe_no_country_courses": "Барои {country} ҳоло курси ҷудогона нест. Курсҳои омода дар рӯйхати забон ҳастанд.",
-      "globe_load_error": "Глобус бор нашуд. Кишвар ва курсро аз рӯйхат интихоб кунед.",
       "handoff_badge": "✓ Боргузорӣ анҷом ёфт",
       "handoff_desc": "Профил тайёр аст. Минбаъд гузариш ба барномаи асосӣ ({app_url}) иҷро мешавад:",
       "restart_btn": "Бозгашт ба аввал",
@@ -1197,10 +1137,6 @@
       "catalog_load_error": "Could not load the language catalog. Refresh the page and try again.",
       "countries_loading": "Loading countries…",
       "country_catalog_load_error": "Could not load countries. Refresh the page and try again.",
-      "globe_country_prompt": "Choose a country on the globe to see its available courses.",
-      "globe_available_courses": "Available courses for {country}:",
-      "globe_no_country_courses": "There is no course for {country} yet. Ready courses are available in the language list.",
-      "globe_load_error": "The globe could not load. You can still choose a country and course from the lists.",
       "handoff_badge": "✓ Loading complete",
       "handoff_desc": "Profile is ready. Handing off to the main application ({app_url}) with payload:",
       "restart_btn": "Back to start",
@@ -1261,10 +1197,6 @@
       "catalog_load_error": "بارگذاری فهرست زبان‌ها ناموفق بود. صفحه را تازه‌سازی و دوباره تلاش کنید.",
       "countries_loading": "در حال بارگذاری کشورها…",
       "country_catalog_load_error": "بارگذاری فهرست کشورها ناموفق بود. صفحه را تازه‌سازی و دوباره تلاش کنید.",
-      "globe_country_prompt": "روی کره یک کشور انتخاب کنید تا دوره‌های موجود آن نمایش داده شوند.",
-      "globe_available_courses": "دوره‌های موجود برای {country}:",
-      "globe_no_country_courses": "هنوز دوره‌ای برای {country} آماده نیست. دوره‌های آماده در فهرست زبان قرار دارند.",
-      "globe_load_error": "بارگذاری کره ناموفق بود. می‌توانید کشور و دوره را از فهرست‌ها انتخاب کنید.",
       "handoff_badge": "✓ بارگذاری تکمیل شد",
       "handoff_desc": "پروفایل آماده است. انتقال به برنامه اصلی ({app_url}) با اطلاعات زیر انجام می‌شود:",
       "restart_btn": "بازگشت به ابتدا",
@@ -1807,182 +1739,6 @@
       "dict_updated": "مجموعه به‌روز شد ✓",
       "dict_deleted": "مجموعه حذف شد",
       "dict_find_ph": "جستجوی واژه…"
-    }
-  },
-  "globe_language_groups": {
-    "Иранская группа": {
-      "ru": "Иранская группа",
-      "tg": "Гурӯҳи эронӣ",
-      "en": "Iranian languages",
-      "fa": "زبان‌های ایرانی"
-    },
-    "Иранская группа, памирские языки": {
-      "ru": "Иранская группа, памирские языки",
-      "tg": "Гурӯҳи эронӣ, забонҳои помирӣ",
-      "en": "Iranian and Pamir languages",
-      "fa": "زبان‌های ایرانی و پامیری"
-    },
-    "Славянские": {
-      "ru": "Славянские",
-      "tg": "Славянӣ",
-      "en": "Slavic",
-      "fa": "اسلاوی"
-    },
-    "Германские": {
-      "ru": "Германские",
-      "tg": "Германӣ",
-      "en": "Germanic",
-      "fa": "ژرمنی"
-    },
-    "Романские": {
-      "ru": "Романские",
-      "tg": "Романӣ",
-      "en": "Romance",
-      "fa": "رومی"
-    },
-    "Прочие": {
-      "ru": "Прочие",
-      "tg": "Дигар",
-      "en": "Other",
-      "fa": "سایر"
-    },
-    "Балтийские": {
-      "ru": "Балтийские",
-      "tg": "Балтикӣ",
-      "en": "Baltic",
-      "fa": "بالتیک"
-    },
-    "Уральские": {
-      "ru": "Уральские",
-      "tg": "Уралӣ",
-      "en": "Uralic",
-      "fa": "اورالی"
-    },
-    "Тюркские": {
-      "ru": "Тюркские",
-      "tg": "Туркӣ",
-      "en": "Turkic",
-      "fa": "ترکی"
-    },
-    "Семитские": {
-      "ru": "Семитские",
-      "tg": "Сомӣ",
-      "en": "Semitic",
-      "fa": "سامی"
-    },
-    "Кушитские": {
-      "ru": "Кушитские",
-      "tg": "Кушитӣ",
-      "en": "Cushitic",
-      "fa": "کوشی"
-    },
-    "Банту": {
-      "ru": "Банту",
-      "tg": "Банту",
-      "en": "Bantu",
-      "fa": "بانتو"
-    },
-    "Австронезийские": {
-      "ru": "Австронезийские",
-      "tg": "Австронезӣ",
-      "en": "Austronesian",
-      "fa": "آسترونزیایی"
-    },
-    "Сино-тибетские": {
-      "ru": "Сино-тибетские",
-      "tg": "Сино-тибетӣ",
-      "en": "Sino-Tibetan",
-      "fa": "چینی-تبتی"
-    },
-    "Японские": {
-      "ru": "Японские",
-      "tg": "Ҷопонӣ",
-      "en": "Japonic",
-      "fa": "ژاپنی"
-    },
-    "Корейские": {
-      "ru": "Корейские",
-      "tg": "Кореягӣ",
-      "en": "Koreanic",
-      "fa": "کره‌ای"
-    },
-    "Монгольские": {
-      "ru": "Монгольские",
-      "tg": "Муғулӣ",
-      "en": "Mongolic",
-      "fa": "مغولی"
-    },
-    "Тай-кадайские": {
-      "ru": "Тай-кадайские",
-      "tg": "Тай-кадайӣ",
-      "en": "Tai-Kadai",
-      "fa": "تای-کادایی"
-    },
-    "Австроазиатские": {
-      "ru": "Австроазиатские",
-      "tg": "Австроосиёӣ",
-      "en": "Austroasiatic",
-      "fa": "آستروآسیایی"
-    },
-    "Индоарийские": {
-      "ru": "Индоарийские",
-      "tg": "Ҳиндуориёӣ",
-      "en": "Indo-Aryan",
-      "fa": "هندوآریایی"
-    },
-    "Дравидийские": {
-      "ru": "Дравидийские",
-      "tg": "Дравидӣ",
-      "en": "Dravidian",
-      "fa": "دراویدی"
-    },
-    "Нуристанская ветвь": {
-      "ru": "Нуристанская ветвь",
-      "tg": "Шохаи нуристонӣ",
-      "en": "Nuristani",
-      "fa": "شاخه نورستانی"
-    },
-    "Дардские": {
-      "ru": "Дардские",
-      "tg": "Дардӣ",
-      "en": "Dardic",
-      "fa": "داردی"
-    },
-    "Нахско-дагестанские и другие": {
-      "ru": "Нахско-дагестанские и другие",
-      "tg": "Нахӣ-дагестонӣ ва дигарон",
-      "en": "Nakh-Dagestanian and other languages",
-      "fa": "ناخ-داغستانی و زبان‌های دیگر"
-    },
-    "Нахские": {
-      "ru": "Нахские",
-      "tg": "Нахӣ",
-      "en": "Nakh",
-      "fa": "ناخی"
-    },
-    "Кавказские и тюркские": {
-      "ru": "Кавказские и тюркские",
-      "tg": "Қафқозӣ ва туркӣ",
-      "en": "Caucasian and Turkic",
-      "fa": "قفقازی و ترکی"
-    },
-    "Тюркские и кавказские": {
-      "ru": "Тюркские и кавказские",
-      "tg": "Туркӣ ва қафқозӣ",
-      "en": "Turkic and Caucasian",
-      "fa": "ترکی و قفقازی"
-    },
-    "Абхазо-адыгские": {
-      "ru": "Абхазо-адыгские",
-      "tg": "Абхазу-адыгейӣ",
-      "en": "Abkhaz-Adyghe",
-      "fa": "آبخازی-آدیغی"
-    },
-    "Иранская группа и тюркские": {
-      "ru": "Иранская группа и тюркские",
-      "tg": "Эронӣ ва туркӣ",
-      "en": "Iranian and Turkic",
-      "fa": "ایرانی و ترکی"
     }
   }
 }

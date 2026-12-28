@@ -179,21 +179,10 @@ document.addEventListener('click', event => {
 
   event.preventDefault();
   event.stopImmediatePropagation();
-  if (
-    document.documentElement.dataset.activeTab === 'lessons'
-    && window.ariaGlobe
-  ) {
-    window.location.assign(url.href);
-    return;
-  }
   if (url.href !== window.location.href) navigate(url.href);
 }, true);
 
 window.addEventListener('popstate', () => {
-  if (window.ariaGlobe) {
-    window.location.assign(window.location.href);
-    return;
-  }
   navigate(window.location.href, { addHistory: false, restoreScroll: true });
 });
 

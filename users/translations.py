@@ -15,7 +15,6 @@ _TRANSLATION_DATA = json.loads(
 
 UI_TEXT = _TRANSLATION_DATA['ui_text']
 AUTH_TEXT = _TRANSLATION_DATA['auth_text']
-GLOBE_LANGUAGE_GROUPS = _TRANSLATION_DATA['globe_language_groups']
 
 
 def get_ui_text(language_code):

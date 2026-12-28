@@ -3,69 +3,24 @@ export function initializeLessonsPage() {
   const courseToggle = document.getElementById('course-toggle');
   const courseController = new AbortController();
   let courseCloseTimer = null;
-  let courseGlobePromise = null;
-
-  const appendCourseScript = url => new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = url;
-    script.onload = resolve;
-    script.onerror = () => reject(new Error(`Unable to load ${url}`));
-    document.body.appendChild(script);
-  });
-
-  const loadCourseGlobe = async () => {
-    if (window.ariaGlobe) return;
-    if (courseGlobePromise) return courseGlobePromise;
-
-    const section = document.getElementById('auth-globe-section');
-    courseGlobePromise = (async () => {
-      if (!window.GLOBE_DATA) await appendCourseScript(section.dataset.mapDataUrl);
-      if (!window.GLOBE_DATA) throw new Error('Map data did not initialize.');
-      await appendCourseScript(section.dataset.mapScriptUrl);
-
-      await new Promise((resolve, reject) => {
-        let elapsed = 0;
-        const timer = setInterval(() => {
-          if (window.ariaGlobe) {
-            clearInterval(timer);
-            resolve();
-            return;
-          }
-          const loading = document.getElementById('globe-loading');
-          if (loading?.textContent.includes('Не удалось')) {
-            clearInterval(timer);
-            reject(new Error('Globe initialization failed.'));
-            return;
-          }
-          elapsed += 100;
-          if (elapsed >= 30000) {
-            clearInterval(timer);
-            reject(new Error('Timed out while initializing the globe.'));
-          }
-        }, 100);
-      });
-    })();
-
-    return courseGlobePromise;
-  };
-
   const setCourseDrawerOpen = open => {
     if (!courseDrawer || !courseToggle) return;
     const sheet = courseDrawer.querySelector('.course-sheet');
     clearTimeout(courseCloseTimer);
 
     if (open) {
+      const bounds = courseToggle.getBoundingClientRect();
+      const menuWidth = Math.min(360, window.innerWidth - 16);
+      courseDrawer.style.top = `${bounds.bottom + 8}px`;
+      courseDrawer.style.left = `${Math.max(8, Math.min(bounds.left, window.innerWidth - menuWidth - 8))}px`;
+      courseDrawer.style.width = `${menuWidth}px`;
+      courseDrawer.style.setProperty(
+        '--course-picker-max-height',
+        `${Math.max(180, window.innerHeight - bounds.bottom - 16)}px`,
+      );
       courseDrawer.hidden = false;
       courseDrawer.classList.remove('is-closing');
       sheet.classList.remove('is-closing');
-      loadCourseGlobe().catch(error => {
-        console.error('Unable to initialize the course selection globe.', error);
-        const errorMessage = document.getElementById('globe-err');
-        if (errorMessage) {
-          errorMessage.textContent = courseDrawer.dataset.globeError;
-          errorMessage.hidden = false;
-        }
-      });
     } else {
       courseDrawer.classList.add('is-closing');
       sheet.classList.add('is-closing');
@@ -77,7 +32,6 @@ export function initializeLessonsPage() {
     }
 
     courseToggle.setAttribute('aria-expanded', String(open));
-    document.body.classList.toggle('course-picker-open', open);
   };
 
   if (courseDrawer && courseToggle) {
@@ -86,19 +40,6 @@ export function initializeLessonsPage() {
         setCourseDrawerOpen(courseDrawer.hidden);
         return;
       }
-      if (event.target.closest('[data-course-drawer-close]')) {
-        setCourseDrawerOpen(false);
-        return;
-      }
-
-      const languageTrigger = event.target.closest('#course-language-trigger');
-      if (languageTrigger) {
-        const picker = document.getElementById('course-language-picker');
-        picker.hidden = !picker.hidden;
-        languageTrigger.setAttribute('aria-expanded', String(!picker.hidden));
-        return;
-      }
-
       const courseOption = event.target.closest('[data-course-select]');
       if (courseOption) {
         document.getElementById('course-selection-value').value = courseOption.dataset.courseIso;

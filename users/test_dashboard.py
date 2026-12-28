@@ -93,7 +93,7 @@ class PwaEndpointTests(TestCase):
         self.client.force_login(user)
         app_response = self.client.get(reverse('app'))
         self.assertContains(app_response, 'interface/pwa/manifest.webmanifest')
-        self.assertContains(app_response, 'interface/pwa/register.js?v=1')
+        self.assertContains(app_response, 'interface/pwa/register.js?v=2')
 
 
 class AppContextPerformanceTests(TestCase):

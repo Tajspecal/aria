@@ -136,37 +136,6 @@ class AuthenticationTests(TestCase):
         self.assertContains(response, 'data-course-iso="sgh"')
         self.assertContains(response, 'interface/css/profile.css')
 
-    def test_globe_card_localization_uses_interface_language(self):
-        user = User.objects.create_user(username='globe_localization_user', password='simple')
-        self.client.force_login(user)
-        Profile.objects.update_or_create(
-            user=user,
-            defaults={'ui_language': 'tg'},
-        )
-
-        response = self.client.get(f'{reverse("app")}?tab=lessons')
-        localization = response.context['globe_localization']
-        kazakh = next(
-            language for language in LANGUAGE_CATALOG
-            if language['name']['ru'] == 'Казахский'
-        )
-
-        self.assertEqual(localization['ui_language'], 'tg')
-        self.assertEqual(localization['country_names']['kz'], 'Қазоқистон')
-        self.assertEqual(
-            localization['language_names']['Казахский'],
-            kazakh['name']['tg'],
-        )
-        self.assertEqual(
-            localization['language_group_names']['Тюркские'],
-            'Туркӣ',
-        )
-        self.assertContains(response, '<dt>Забон</dt><dd id="card-language"></dd>')
-        self.assertContains(response, '<dt>Гурӯҳи забон</dt><dd id="group-name"></dd>')
-        self.assertContains(response, 'interface/js/profile.js')
-        self.assertContains(response, 'course-language-search')
-        self.assertContains(response, 'globe/globe.js')
-
     def test_course_picker_shows_other_for_profiles_without_a_selected_course(self):
         user = User.objects.create_user(username='other_course_user', password='simple')
         self.client.force_login(user)

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aria-static-v9'; // Bump when shipping changes to cached static assets.
+const CACHE_NAME = 'aria-static-v14'; // Bump when shipping changes to cached static assets.
 const APP_SHELL_URL = '/app/';
 const APP_CACHE_PREFIX = '/__aria_app_cache__/';
 const APP_IDENTITY_KEY = '/__aria_app_identity__';
@@ -23,7 +23,6 @@ const PRECACHE_URLS = [
   '/static/interface/css/games.css',
   '/static/interface/css/lessons.css',
   '/static/interface/css/app-course-picker.css',
-  '/static/interface/globe/globe.css',
   '/static/interface/js/app-navigation.js',
   '/static/interface/js/profile.js',
   '/static/interface/js/chats.js',
@@ -256,15 +255,25 @@ self.addEventListener('fetch', (event) => {
       const cache = await caches.open(CACHE_NAME);
       const tab = appTabFromUrl(url);
       const userId = await currentAppIdentity(cache);
-      try {
-        const response = await fetch(request);
+      const cachedResponse = await appShellResponse(request);
+      const refresh = fetch(request).then(async (response) => {
         if (response.ok) {
           await cacheAppNavigationResponse(cache, userId, tab, response);
-          return response;
         }
-        return (await appShellResponse(request)) || offlineFallbackResponse();
+        return response;
+      });
+
+      if (cachedResponse) {
+        event.waitUntil(refresh.catch(() => {}));
+        return cachedResponse;
+      }
+
+      try {
+        const response = await refresh;
+        if (response.ok) return response;
+        return offlineFallbackResponse();
       } catch (error) {
-        return (await appShellResponse(request)) || offlineFallbackResponse();
+        return offlineFallbackResponse();
       }
     })());
     return;

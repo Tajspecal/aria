@@ -132,7 +132,10 @@ def profile_export_view(request):
         'theme': profile.theme,
         'ui_language': profile.ui_language,
     }
-    response = HttpResponse(json.dumps(data, ensure_ascii=False, indent=2), content_type='application/json')
+    response = HttpResponse(
+        json.dumps(data, ensure_ascii=False, indent=2),
+        content_type='application/json; charset=utf-8',
+    )
     response['Content-Disposition'] = 'attachment; filename="aria-profile.json"'
     return response
 

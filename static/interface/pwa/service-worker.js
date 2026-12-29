@@ -79,15 +79,22 @@ async function setAppIdentityAndCacheTabs(userId) {
     new Response(userId, { headers: { 'Content-Type': 'text/plain' } }),
   );
   await Promise.all(APP_TABS.map(async (tab) => {
+    const url = new URL(
+      tab === 'profile' ? APP_SHELL_URL : `${APP_SHELL_URL}?tab=${tab}`,
+      self.location.origin,
+    );
+    const cachedTab = await cache.match(appCacheKey(userId, tab));
+    if (cachedTab) {
+      await cache.put(appRouteCacheKey(userId, url), cachedTab);
+      return;
+    }
+
     try {
-      const url = tab === 'profile'
-        ? `${APP_SHELL_URL}`
-        : `${APP_SHELL_URL}?tab=${tab}`;
       const response = await fetch(new Request(new URL(url, self.location.origin), {
         credentials: 'same-origin',
       }));
       if (response.ok) {
-        await cacheAppNavigationResponse(cache, userId, tab, response);
+        await cacheAppNavigationResponse(cache, userId, tab, response, url);
       }
     } catch (error) {
       console.warn('Aria could not cache app tab:', tab, error);
@@ -106,14 +113,44 @@ function appCacheKey(userId, tab) {
   );
 }
 
+function appRouteCacheKey(userId, url) {
+  return new Request(
+    new URL(
+      `${APP_CACHE_PREFIX}${encodeURIComponent(userId)}/route/${encodeURIComponent(url.pathname + url.search)}`,
+      self.location.origin,
+    ),
+  );
+}
+
+function isCacheableAppRoute(url) {
+  if (url.pathname !== '/app/') return false;
+  const params = [...url.searchParams.entries()];
+  if (params.length === 0) return true;
+  if (
+    params.length === 1
+    && params[0][0] === 'tab'
+    && APP_TABS.includes(params[0][1])
+  ) {
+    return true;
+  }
+  return params.length === 1
+    && params[0][0] === 'view'
+    && params[0][1] === 'settings';
+}
+
 async function currentAppIdentity(cache) {
   const identity = await cache.match(new Request(new URL(APP_IDENTITY_KEY, self.location.origin)));
   return identity ? (await identity.text()).trim() : '';
 }
 
-async function cacheAppNavigationResponse(cache, userId, tab, response) {
+async function cacheAppNavigationResponse(cache, userId, tab, response, url) {
   if (!userId || !response.ok) return;
-  await cache.put(appCacheKey(userId, tab), response.clone());
+  if (!url.searchParams.has('view')) {
+    await cache.put(appCacheKey(userId, tab), response.clone());
+  }
+  if (isCacheableAppRoute(url)) {
+    await cache.put(appRouteCacheKey(userId, url), response.clone());
+  }
 }
 
 async function appShellResponse(request) {
@@ -122,6 +159,10 @@ async function appShellResponse(request) {
   const cache = await caches.open(CACHE_NAME);
   const userId = await currentAppIdentity(cache);
   if (userId) {
+    if (isCacheableAppRoute(url)) {
+      const exactRouteResponse = await cache.match(appRouteCacheKey(userId, url));
+      if (exactRouteResponse) return exactRouteResponse;
+    }
     const exactUserResponse = await cache.match(appCacheKey(userId, tab));
     if (exactUserResponse) return exactUserResponse;
 
@@ -242,6 +283,43 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  if (
+    request.method === 'GET'
+    && url.origin === self.location.origin
+    && request.headers.get('X-Requested-With') === 'XMLHttpRequest'
+    && isCacheableAppRoute(url)
+  ) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const userId = await currentAppIdentity(cache);
+      const cachedResponse = userId
+        ? await cache.match(appRouteCacheKey(userId, url))
+        : null;
+      const refresh = fetch(request).then(async (response) => {
+        if (response.ok) {
+          await cacheAppNavigationResponse(
+            cache,
+            userId,
+            appTabFromUrl(url),
+            response,
+            url,
+          );
+        }
+        return response;
+      });
+
+      if (cachedResponse) {
+        event.waitUntil(refresh.catch((error) => {
+          console.warn('Aria could not refresh a cached app route:', error);
+        }));
+        return cachedResponse;
+      }
+
+      return refresh;
+    })());
+    return;
+  }
+
   if (request.mode === 'navigate' && isAppNavigation(url.pathname)) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
@@ -250,7 +328,7 @@ self.addEventListener('fetch', (event) => {
       const cachedResponse = await appShellResponse(request);
       const refresh = fetch(request).then(async (response) => {
         if (response.ok) {
-          await cacheAppNavigationResponse(cache, userId, tab, response);
+          await cacheAppNavigationResponse(cache, userId, tab, response, url);
         }
         return response;
       });

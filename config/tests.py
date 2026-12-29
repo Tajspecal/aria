@@ -40,3 +40,10 @@ class OfflineShellTests(SimpleTestCase):
         self.assertNotContains(response, "offline.html")
         self.assertNotContains(response, "Интерфейс Aria ещё не сохранён")
         self.assertContains(response, "await Promise.all(PRECACHE_URLS.map(async (url) => {")
+        self.assertContains(
+            response,
+            "request.headers.get('X-Requested-With') === 'XMLHttpRequest'",
+        )
+        self.assertContains(response, "cache.match(appRouteCacheKey(userId, url))")
+        self.assertContains(response, "event.waitUntil(refresh.catch((error) => {")
+        self.assertContains(response, "if (cachedTab) {")

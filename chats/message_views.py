@@ -13,10 +13,13 @@ from .api_common import (
     MAX_MESSAGE_LENGTH,
     _api_login_required,
     _broadcast_message,
+    _broadcast_message_deletions,
+    _broadcast_message_edit,
     _chat_message_page,
     _conversation_for_user,
     _json_body,
     _serialize_message,
+    _selected_message_ids,
     _text,
 )
 from .models import (
@@ -285,3 +288,104 @@ def conversation_messages(request, conversation_id):
         )
     payload = _serialize_message(message, request.user)
     return JsonResponse(payload, status=201 if created else 200)
+
+
+@require_http_methods(['PATCH'])
+@_api_login_required
+def edit_message(request, conversation_id, message_id):
+    conversation = _conversation_for_user(request.user, conversation_id)
+    if conversation is None:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_conversation')},
+            status=404,
+        )
+
+    message = ChatMessage.objects.select_related(
+        'sender',
+        'sender__profile',
+    ).filter(
+        pk=message_id,
+        conversation=conversation,
+    ).first()
+    if message is None:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_invalid')},
+            status=404,
+        )
+    if message.sender_id != request.user.pk:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_invalid')},
+            status=403,
+        )
+
+    body = _json_body(request)
+    if body is None or not isinstance(body.get('content'), str):
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_invalid')},
+            status=400,
+        )
+    content = body['content'].strip()
+    if not content:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_empty')},
+            status=400,
+        )
+    if len(content) > MAX_MESSAGE_LENGTH:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_long')},
+            status=400,
+        )
+
+    message.content = content
+    message.is_edited = True
+    message.save(update_fields=['content', 'is_edited', 'updated_at'])
+    transaction.on_commit(
+        lambda: _broadcast_message_edit(conversation.pk, message),
+    )
+    return JsonResponse(_serialize_message(message, request.user))
+
+
+@require_http_methods(['POST'])
+@_api_login_required
+def delete_messages(request, conversation_id):
+    conversation = _conversation_for_user(request.user, conversation_id)
+    if conversation is None:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_conversation')},
+            status=404,
+        )
+
+    message_ids = _selected_message_ids(request)
+    if message_ids is None:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_invalid')},
+            status=400,
+        )
+
+    with transaction.atomic():
+        messages = list(
+            ChatMessage.objects.select_for_update().filter(
+                conversation=conversation,
+                pk__in=message_ids,
+            ),
+        )
+        if len(messages) != len(message_ids):
+            return JsonResponse(
+                {'error': _text(request.user, 'chat_api_error_invalid')},
+                status=404,
+            )
+        if any(message.sender_id != request.user.pk for message in messages):
+            return JsonResponse(
+                {'error': _text(request.user, 'chat_delete_own_messages_only')},
+                status=403,
+            )
+
+        ChatMessage.objects.filter(pk__in=message_ids).delete()
+        transaction.on_commit(
+            lambda: _broadcast_message_deletions(
+                f'chat_{conversation.pk.hex}',
+                sorted(message_ids),
+            ),
+        )
+
+    return JsonResponse({'deleted': len(message_ids)})

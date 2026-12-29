@@ -36,6 +36,10 @@ class OfflineShellTests(SimpleTestCase):
         self.assertEqual(response['Cache-Control'], 'no-cache')
         self.assertContains(response, "aria-static-v17")
         self.assertContains(response, "const APP_SHELL_URL = '/app/';")
+        self.assertContains(
+            response,
+            "if (url.pathname === '/app/' && url.searchParams.has('tab')) return null;",
+        )
         self.assertNotContains(response, "const APP_PRECACHE_URLS = [")
         self.assertNotContains(response, "offline.html")
         self.assertNotContains(response, "Интерфейс Aria ещё не сохранён")
@@ -51,6 +55,7 @@ class OfflineShellTests(SimpleTestCase):
         self.assertContains(response, "function isChatMessagesApi(url)")
         self.assertContains(response, "async function prefetchRecentChats(")
         self.assertContains(response, "chatRoutes.slice(0, 10)")
+        self.assertContains(response, "response.clone(),")
         self.assertContains(
             response,
             "headers: { 'X-Aria-Offline-Prefetch': '1' }",

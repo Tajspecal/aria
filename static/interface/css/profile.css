@@ -90,11 +90,14 @@
       background: var(--topbar-bg);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      margin: 8px 8px 0;
       padding: 10px 14px;
       display: flex;
       flex-direction: column;
       gap: 9px;
+      box-shadow: 0 8px 22px -18px rgba(22, 19, 58, .35);
       transition: background .2s ease, border-color .2s ease;
     }
 
@@ -1541,10 +1544,15 @@
     .bnav-btn svg { width: 20px; height: 20px; }
 
     .bnav-text {
-      font-size: 11px;
-      font-weight: 700;
-      line-height: 1.15;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
       white-space: nowrap;
+      border: 0;
     }
 
     .bnav-btn.active { color: #6c78ff; }
@@ -1554,8 +1562,6 @@
       color: #fff;
       box-shadow: 0 8px 16px -8px rgba(88, 101, 242, .85);
     }
-
-    .bnav-btn.active .bnav-text { font-weight: 800; }
 
     .topbar-hex-btn,
     .ach-item,

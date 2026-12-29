@@ -91,6 +91,7 @@ def _group_detail(user, chat_id):
             'text': item.content,
             'time': _chat_time(item.created_at),
             'created_at': item.created_at.isoformat(),
+            'is_edited': item.is_edited,
             'id': item.pk,
             'sender_name': _user_name(item.sender) if item.sender else '',
             'sender_id': item.sender_id,
@@ -159,6 +160,7 @@ def _request_detail(user, chat_id, blocked_user_ids):
                 'time': _chat_time(item.created_at),
                 'created_at': item.created_at.isoformat(),
                 'id': item.pk,
+                'is_edited': item.is_edited,
                 'sender_id': item.sender_id,
             }
             for item in ChatMessage.objects.filter(
@@ -215,6 +217,7 @@ def _direct_detail(user, chat_id, blocked_user_ids):
             'time': _chat_time(item.created_at),
             'created_at': item.created_at.isoformat(),
             'id': item.pk,
+            'is_edited': item.is_edited,
             'delivery_status': (
                 'delivered' if item.delivered_at else 'sent'
             ) if item.sender_id == user.pk else '',
@@ -231,6 +234,7 @@ def _channel_detail(user, chat_id, language, channel_rows):
     )
     if not selected_chat:
         return None
+    selected_chat['messages'] = selected_chat['messages'][-CHAT_MESSAGES_PAGE_SIZE:]
     return {
         **selected_chat,
         'is_subscribed': ChannelSubscription.objects.filter(

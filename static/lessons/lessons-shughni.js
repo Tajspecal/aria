@@ -114,9 +114,10 @@ const I18={
 
 let lang='ru',sel=null;
 const DUO_MODE_KEY='aria.lessons.duoMode';
-let duoMode=false;
+let duoMode=true;
 try{
- duoMode=localStorage.getItem(DUO_MODE_KEY)==='true';
+ const savedDuoMode=localStorage.getItem(DUO_MODE_KEY);
+ if(savedDuoMode!==null) duoMode=savedDuoMode==='true';
 }catch(error){
  console.warn('Unable to restore lesson mode.',error);
 }

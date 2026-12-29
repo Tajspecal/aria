@@ -14,7 +14,13 @@ from lessons.language_catalog import (
 from users.models import ProfileBlock, ProfileFollow
 from users.profile_data import PROFILE_THEMES
 
-from .api_common import MAX_MESSAGE_LENGTH, _with_group_delivery_counts
+from .api_common import (
+    MAX_MESSAGE_LENGTH,
+    _broadcast_group_message_edit,
+    _broadcast_message_deletions,
+    _selected_message_ids,
+    _with_group_delivery_counts,
+)
 from .models import GroupChatMessage, GroupConversation, GroupMember
 from .api_common import (
     _api_login_required,
@@ -444,3 +450,121 @@ def group_messages(request, group_id):
         _serialize_group_message(message, request.user),
         status=201 if created else 200,
     )
+
+
+@require_http_methods(['PATCH'])
+@_api_login_required
+def edit_group_message(request, group_id, message_id):
+    group = GroupConversation.objects.filter(
+        pk=group_id,
+        members__user=request.user,
+        members__deleted_at__isnull=True,
+    ).first()
+    if group is None:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_group')},
+            status=404,
+        )
+
+    message = GroupChatMessage.objects.select_related(
+        'sender',
+        'sender__profile',
+    ).filter(
+        pk=message_id,
+        group=group,
+    ).first()
+    if message is None:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_invalid')},
+            status=404,
+        )
+    if message.sender_id != request.user.pk or message.is_system:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_invalid')},
+            status=403,
+        )
+
+    body = _json_body(request)
+    if body is None or not isinstance(body.get('content'), str):
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_invalid')},
+            status=400,
+        )
+    content = body['content'].strip()
+    if not content:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_empty')},
+            status=400,
+        )
+    if len(content) > MAX_MESSAGE_LENGTH:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_long')},
+            status=400,
+        )
+
+    message.content = content
+    message.is_edited = True
+    message.save(update_fields=['content', 'is_edited', 'updated_at'])
+    transaction.on_commit(
+        lambda: _broadcast_group_message_edit(group.pk, message),
+    )
+    message = _with_group_delivery_counts(
+        GroupChatMessage.objects.select_related(
+            'sender',
+            'sender__profile',
+        ).filter(pk=message.pk),
+    ).get()
+    return JsonResponse(_serialize_group_message(message, request.user))
+
+
+@require_http_methods(['POST'])
+@_api_login_required
+def delete_group_messages(request, group_id):
+    group = GroupConversation.objects.filter(
+        pk=group_id,
+        members__user=request.user,
+        members__deleted_at__isnull=True,
+    ).first()
+    if group is None:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_group')},
+            status=404,
+        )
+
+    message_ids = _selected_message_ids(request)
+    if message_ids is None:
+        return JsonResponse(
+            {'error': _text(request.user, 'chat_api_error_invalid')},
+            status=400,
+        )
+
+    with transaction.atomic():
+        messages = list(
+            GroupChatMessage.objects.select_for_update().filter(
+                group=group,
+                pk__in=message_ids,
+            ),
+        )
+        if len(messages) != len(message_ids):
+            return JsonResponse(
+                {'error': _text(request.user, 'chat_api_error_invalid')},
+                status=404,
+            )
+        if any(
+            message.sender_id != request.user.pk or message.is_system
+            for message in messages
+        ):
+            return JsonResponse(
+                {'error': _text(request.user, 'chat_delete_own_messages_only')},
+                status=403,
+            )
+
+        GroupChatMessage.objects.filter(pk__in=message_ids).delete()
+        transaction.on_commit(
+            lambda: _broadcast_message_deletions(
+                f'group_{group.pk.hex}',
+                sorted(message_ids),
+            ),
+        )
+
+    return JsonResponse({'deleted': len(message_ids)})

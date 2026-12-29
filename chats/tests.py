@@ -677,6 +677,107 @@ class ChatApiTests(TestCase):
             ['Persisted message'],
         )
 
+    def test_direct_message_edit_requires_author_and_valid_content(self):
+        conversation = self.create_conversation()
+        message = ChatMessage.objects.create(
+            conversation=conversation,
+            sender=self.sender,
+            content='Original text',
+        )
+        url = reverse(
+            'chats:edit-message',
+            args=[conversation.pk, message.pk],
+        )
+        original_updated_at = message.updated_at
+
+        self.client.force_login(self.recipient)
+        self.assertEqual(
+            self.client.patch(
+                url,
+                data=json.dumps({'content': 'Not mine'}),
+                content_type='application/json',
+            ).status_code,
+            403,
+        )
+
+        self.client.force_login(self.sender)
+        for invalid_content in ('   ', 'x' * 2001):
+            response = self.client.patch(
+                url,
+                data=json.dumps({'content': invalid_content}),
+                content_type='application/json',
+            )
+            self.assertEqual(response.status_code, 400)
+
+        response = self.client.patch(
+            url,
+            data=json.dumps({'content': '  Updated text  '}),
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['content'], 'Updated text')
+        self.assertTrue(response.json()['is_edited'])
+        message.refresh_from_db()
+        self.assertEqual(message.content, 'Updated text')
+        self.assertTrue(message.is_edited)
+        self.assertGreaterEqual(message.updated_at, original_updated_at)
+
+        fetched = self.client.get(
+            reverse('chats:messages', args=[conversation.pk]),
+        ).json()['messages'][0]
+        self.assertTrue(fetched['is_edited'])
+        self.assertIn('updated_at', fetched)
+
+    def test_selected_direct_messages_can_only_be_deleted_by_their_author(self):
+        conversation = self.create_conversation()
+        own_message = ChatMessage.objects.create(
+            conversation=conversation,
+            sender=self.sender,
+            content='Remove this',
+        )
+        another_own_message = ChatMessage.objects.create(
+            conversation=conversation,
+            sender=self.sender,
+            content='Remove this too',
+        )
+        peer_message = ChatMessage.objects.create(
+            conversation=conversation,
+            sender=self.recipient,
+            content='Keep this',
+        )
+        url = reverse('chats:delete-messages', args=[conversation.pk])
+
+        self.client.force_login(self.recipient)
+        forbidden = self.post_json(url, {'message_ids': [own_message.pk]})
+        self.assertEqual(forbidden.status_code, 403)
+        self.assertTrue(ChatMessage.objects.filter(pk=own_message.pk).exists())
+
+        self.client.force_login(self.sender)
+        mixed = self.post_json(
+            url,
+            {'message_ids': [own_message.pk, peer_message.pk]},
+        )
+        self.assertEqual(mixed.status_code, 403)
+        self.assertTrue(ChatMessage.objects.filter(pk=own_message.pk).exists())
+
+        response = self.post_json(
+            url,
+            {'message_ids': [own_message.pk, another_own_message.pk]},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['deleted'], 2)
+        self.assertFalse(ChatMessage.objects.filter(pk=own_message.pk).exists())
+        self.assertFalse(
+            ChatMessage.objects.filter(pk=another_own_message.pk).exists(),
+        )
+        self.assertTrue(ChatMessage.objects.filter(pk=peer_message.pk).exists())
+
+        self.client.force_login(self.outsider)
+        self.assertEqual(
+            self.post_json(url, {'message_ids': [peer_message.pk]}).status_code,
+            404,
+        )
+
     def test_direct_message_history_loads_ten_newest_then_pages_older(self):
         conversation = self.create_conversation()
         messages = [
@@ -745,6 +846,14 @@ class ChatApiTests(TestCase):
         )
 
         self.assertContains(response, 'data-has-older-messages="true"')
+        self.assertContains(response, 'data-message-selection-toolbar')
+        self.assertContains(response, 'data-message-copy')
+        self.assertContains(response, 'data-message-delete')
+        self.assertContains(
+            response,
+            'data-delete-confirm="Удалить выбранные сообщения у всех участников?"',
+        )
+        self.assertContains(response, 'data-chat-edit-preview')
         self.assertNotContains(response, 'Visible message 4')
         for index in range(5, 15):
             self.assertContains(response, f'Visible message {index}')
@@ -811,6 +920,43 @@ class ChatApiTests(TestCase):
             user=self.sender,
         )
         self.assertEqual(membership.last_read_at, last_read_at)
+
+    def test_channel_detail_offline_prefetch_has_latest_ten_posts(self):
+        channel = Channel.objects.get(pk='ch_sgh')
+        base_time = timezone.now()
+        for index in range(15):
+            ChannelPost.objects.create(
+                channel=channel,
+                post_id=f'offline-{index}',
+                sender='Admin',
+                text=f'Offline channel post {index}',
+                published_at=base_time + timedelta(seconds=index),
+            )
+        last_read_at = base_time - timedelta(days=1)
+        subscription = ChannelSubscription.objects.create(
+            user=self.sender,
+            channel_id=channel.pk,
+            last_read_at=last_read_at,
+        )
+
+        channel_list = self.client.get(
+            reverse('app'),
+            {'tab': 'chats', 'folder': 'channels'},
+        )
+        prefetched = channel_list.context['offline_chat_prefetch']
+        self.assertIn('chat=ch_sgh', ''.join(prefetched))
+
+        detail = self.client.get(
+            reverse('app'),
+            {'tab': 'chats', 'folder': 'channels', 'chat': channel.pk},
+            HTTP_X_ARIA_OFFLINE_PREFETCH='1',
+        )
+
+        self.assertNotContains(detail, 'Offline channel post 4')
+        for index in range(5, 15):
+            self.assertContains(detail, f'Offline channel post {index}')
+        subscription.refresh_from_db()
+        self.assertEqual(subscription.last_read_at, last_read_at)
 
     def test_blocking_preserves_direct_chat_but_prevents_sending_and_requests(self):
         conversation = self.create_conversation()
@@ -1086,6 +1232,98 @@ class ChatApiTests(TestCase):
         response = self.client.get(url)
         self.assertEqual(response.status_code, 404)
 
+    def test_group_message_edit_requires_author_and_active_membership(self):
+        group = GroupConversation.objects.create(
+            creator=self.sender,
+            name='Editing practice',
+        )
+        GroupMember.objects.create(group=group, user=self.sender)
+        GroupMember.objects.create(group=group, user=self.recipient)
+        message = GroupChatMessage.objects.create(
+            group=group,
+            sender=self.sender,
+            content='Group original',
+        )
+        url = reverse(
+            'chats:edit-group-message',
+            args=[group.pk, message.pk],
+        )
+
+        self.client.force_login(self.recipient)
+        forbidden = self.client.patch(
+            url,
+            data=json.dumps({'content': 'Not mine'}),
+            content_type='application/json',
+        )
+        self.assertEqual(forbidden.status_code, 403)
+
+        self.client.force_login(self.sender)
+        empty = self.client.patch(
+            url,
+            data=json.dumps({'content': '  '}),
+            content_type='application/json',
+        )
+        self.assertEqual(empty.status_code, 400)
+        edited = self.client.patch(
+            url,
+            data=json.dumps({'content': 'Group updated'}),
+            content_type='application/json',
+        )
+        self.assertEqual(edited.status_code, 200)
+        self.assertEqual(edited.json()['content'], 'Group updated')
+        self.assertTrue(edited.json()['is_edited'])
+
+    def test_selected_group_messages_can_only_be_deleted_by_their_author(self):
+        group = GroupConversation.objects.create(
+            creator=self.sender,
+            name='Delete practice',
+        )
+        GroupMember.objects.create(group=group, user=self.sender)
+        GroupMember.objects.create(group=group, user=self.recipient)
+        own_message = GroupChatMessage.objects.create(
+            group=group,
+            sender=self.sender,
+            content='Remove this group message',
+        )
+        peer_message = GroupChatMessage.objects.create(
+            group=group,
+            sender=self.recipient,
+            content='Keep this group message',
+        )
+        url = reverse('chats:delete-group-messages', args=[group.pk])
+
+        self.client.force_login(self.recipient)
+        forbidden = self.post_json(url, {'message_ids': [own_message.pk]})
+        self.assertEqual(forbidden.status_code, 403)
+        self.assertTrue(
+            GroupChatMessage.objects.filter(pk=own_message.pk).exists(),
+        )
+
+        self.client.force_login(self.sender)
+        mixed = self.post_json(
+            url,
+            {'message_ids': [own_message.pk, peer_message.pk]},
+        )
+        self.assertEqual(mixed.status_code, 403)
+        self.assertTrue(
+            GroupChatMessage.objects.filter(pk=own_message.pk).exists(),
+        )
+
+        response = self.post_json(url, {'message_ids': [own_message.pk]})
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(
+            GroupChatMessage.objects.filter(pk=own_message.pk).exists(),
+        )
+        self.assertTrue(
+            GroupChatMessage.objects.filter(pk=peer_message.pk).exists(),
+        )
+
+        self.client.force_login(self.outsider)
+        self.assertEqual(
+            self.post_json(url, {'message_ids': [peer_message.pk]}).status_code,
+            404,
+        )
+
     def test_group_message_history_loads_ten_newest_then_pages_older(self):
         group = GroupConversation.objects.create(
             creator=self.sender,
@@ -1229,8 +1467,85 @@ class AuthenticatedChatWebSocketTests(TransactionTestCase):
                 'created_at': ChatMessage.objects.get(
                     conversation=self.conversation,
                 ).created_at.isoformat(),
+                'updated_at': ChatMessage.objects.get(
+                    conversation=self.conversation,
+                ).updated_at.isoformat(),
+                'is_edited': False,
             },
         )
+
+    def test_message_edits_are_broadcast_to_connected_members(self):
+        message = ChatMessage.objects.create(
+            conversation=self.conversation,
+            sender=self.other_member,
+            content='Original realtime text',
+        )
+        member_socket = self._communicator(self.member)
+
+        async def edit_and_receive():
+            connected, detail = await member_socket.connect()
+            if not connected:
+                return connected, detail, None, None
+            response = await sync_to_async(
+                self.message_client.patch,
+                thread_sensitive=True,
+            )(
+                reverse(
+                    'chats:edit-message',
+                    args=[self.conversation.pk, message.pk],
+                ),
+                data=json.dumps({'content': 'Edited realtime text'}),
+                content_type='application/json',
+            )
+            update = await member_socket.receive_json_from()
+            await member_socket.disconnect()
+            return connected, detail, response, update
+
+        connected, detail, response, update = async_to_sync(edit_and_receive)()
+
+        self.assertTrue(connected, repr(detail))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(update['type'], 'message_updated')
+        self.assertEqual(update['id'], message.pk)
+        self.assertEqual(update['content'], 'Edited realtime text')
+        self.assertTrue(update['is_edited'])
+
+    def test_message_deletions_are_broadcast_to_connected_members(self):
+        message = ChatMessage.objects.create(
+            conversation=self.conversation,
+            sender=self.other_member,
+            content='Remove this realtime text',
+        )
+        member_socket = self._communicator(self.member)
+
+        async def delete_and_receive():
+            connected, detail = await member_socket.connect()
+            if not connected:
+                return connected, detail, None, None
+            response = await sync_to_async(
+                self.message_client.post,
+                thread_sensitive=True,
+            )(
+                reverse(
+                    'chats:delete-messages',
+                    args=[self.conversation.pk],
+                ),
+                data=json.dumps({'message_ids': [message.pk]}),
+                content_type='application/json',
+            )
+            update = await member_socket.receive_json_from()
+            await member_socket.disconnect()
+            return connected, detail, response, update
+
+        connected, detail, response, update = async_to_sync(delete_and_receive)()
+
+        self.assertTrue(connected, repr(detail))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            update,
+            {'type': 'messages_deleted', 'message_ids': [message.pk]},
+        )
+        self.assertFalse(ChatMessage.objects.filter(pk=message.pk).exists())
 
     def test_recipient_delivery_ack_updates_sender_message_status(self):
         sender_socket = self._communicator(self.other_member)

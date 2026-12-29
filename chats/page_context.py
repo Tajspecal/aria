@@ -304,7 +304,7 @@ def build_chat_page_context(request, profile, ui, active_tab):
         chat['detail_url']
         for chat in chat_data['chats'][:10]
         if chat.get('detail_url')
-    ] if active_tab == 'chats' and chat_folder == 'primary' else []
+    ] if active_tab == 'chats' and chat_folder in {'primary', 'channels'} else []
     chat_folders = [
         {
             'key': folder,

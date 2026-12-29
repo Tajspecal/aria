@@ -17,6 +17,7 @@ let pressStartX = 0;
 let pressStartY = 0;
 let suppressChatClickRow;
 let chatSelectionMode = false;
+let activeMessageEdit = null;
 const selectedGroupUsers = new Map();
 let selectedGroupTheme = 0;
 const pendingPostRequests = new Map();
@@ -53,6 +54,12 @@ function showChatNotice(message) {
     chatToast.classList.remove('show');
     chatToast.hidden = true;
   }, 2300);
+}
+
+function clearMessageEdit() {
+  activeMessageEdit = null;
+  const preview = document.querySelector('[data-chat-edit-preview]');
+  if (preview) preview.hidden = true;
 }
 
 function updateChatSelectionCount() {
@@ -306,6 +313,21 @@ function postJson(url, payload) {
   return request;
 }
 
+async function patchJson(url, payload) {
+  const response = await fetch(url, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': csrfToken(),
+    },
+    body: JSON.stringify(payload),
+    credentials: 'same-origin',
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || response.statusText);
+  return data;
+}
+
 function formatMessageTime(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
@@ -352,8 +374,9 @@ function refreshMessageTimes(container) {
         : null;
     if (!side) return;
     const time = row.querySelector('.msg-time');
+    const timeValue = time?.querySelector('[data-message-time]');
     const createdAt = Date.parse(row.dataset.createdAt);
-    if (!time || !Number.isFinite(createdAt)) return;
+    if (!time || !timeValue || !Number.isFinite(createdAt)) return;
 
     const nextRow = rows[index + 1];
     const nextCreatedAt = Date.parse(nextRow?.dataset.createdAt || '');
@@ -371,7 +394,8 @@ function refreshMessageTimes(container) {
       && nextCreatedAt >= createdAt
       && nextCreatedAt - createdAt <= messageTimeDelay;
     const showAt = createdAt + messageTimeDelay;
-    const showTime = !groupedWithNext && now >= showAt;
+    const showTime = row.dataset.isEdited === 'true'
+      || (!groupedWithNext && now >= showAt);
 
     time.classList.toggle('is-visible', showTime);
     if (!groupedWithNext && !showTime) {
@@ -403,6 +427,32 @@ function setDeliveryStatus(container, row, status) {
   marker.title = marker.getAttribute('aria-label');
 }
 
+function markMessageEdited(container, row, isEdited) {
+  row.dataset.isEdited = String(Boolean(isEdited));
+  const time = row.querySelector('.msg-time');
+  if (!time) return;
+  let marker = time.querySelector('.msg-edited');
+  if (isEdited && !marker) {
+    marker = document.createElement('span');
+    marker.className = 'msg-edited';
+    marker.textContent = container.dataset.messageEditedLabel;
+    time.append(marker);
+  } else if (!isEdited && marker) {
+    marker.remove();
+  }
+}
+
+function updateEditedMessage(container, message) {
+  const row = Array.from(container.children).find(
+    candidate => candidate.dataset.messageId === String(message.id),
+  );
+  if (!row) return;
+  const text = row.querySelector('.msg-bubble-text');
+  if (text) text.textContent = message.content;
+  markMessageEdited(container, row, message.is_edited);
+  refreshMessageTimes(container);
+}
+
 function updateDeliveryStatus(container, messageId, status) {
   const row = Array.from(container.children).find(
     candidate => candidate.dataset.messageId === String(messageId),
@@ -432,6 +482,7 @@ function appendMessage(container, message, shouldScroll = true, refreshTimes = t
   );
   if (existing) {
     if (message.created_at) existing.dataset.createdAt = message.created_at;
+    if (message.is_edited) markMessageEdited(container, existing, true);
     if (
       existing.classList.contains('outgoing')
       && message.delivery_status
@@ -459,7 +510,7 @@ function appendMessage(container, message, shouldScroll = true, refreshTimes = t
     pending.dataset.messageId = messageId;
     pending.dataset.createdAt = message.created_at;
     pending.classList.remove('is-pending');
-    const time = pending.querySelector('.msg-time');
+    const time = pending.querySelector('[data-message-time]');
     if (time) time.textContent = formatMessageTime(message.created_at);
     setDeliveryStatus(
       container,
@@ -496,6 +547,9 @@ function appendMessage(container, message, shouldScroll = true, refreshTimes = t
   const row = document.createElement('div');
   row.className = `msg-bubble-row ${ownMessage ? 'outgoing' : 'incoming'}`;
   row.dataset.messageId = messageId;
+  row.dataset.isEdited = String(Boolean(message.is_edited));
+  row.dataset.senderId = String(message.sender_id || '');
+  row.dataset.selectableMessage = '';
   if (message.created_at) row.dataset.createdAt = message.created_at;
   if (message.sender_id) row.dataset.senderId = String(message.sender_id);
   if (message.client_message_id) {
@@ -519,9 +573,23 @@ function appendMessage(container, message, shouldScroll = true, refreshTimes = t
   text.textContent = message.content;
   const time = document.createElement('span');
   time.className = 'msg-time';
-  time.textContent = formatMessageTime(message.created_at);
+  const timeValue = document.createElement('span');
+  timeValue.dataset.messageTime = '';
+  timeValue.textContent = formatMessageTime(message.created_at);
+  time.append(timeValue);
+  if (message.is_edited) {
+    const edited = document.createElement('span');
+    edited.className = 'msg-edited';
+    edited.textContent = container.dataset.messageEditedLabel;
+    time.append(edited);
+  }
 
   bubble.append(text);
+  const selectionCheck = document.createElement('span');
+  selectionCheck.className = 'message-selection-check';
+  selectionCheck.setAttribute('aria-hidden', 'true');
+  selectionCheck.textContent = '✓';
+  row.append(selectionCheck);
   if (ownMessage) {
     const status = document.createElement('span');
     status.className = 'msg-delivery-status';
@@ -586,6 +654,20 @@ function connectConversationSocket(container, initialIncomingMessageIds) {
           updateDeliveryStatus(container, data.message_id, 'delivered');
           return;
         }
+        if (data.type === 'messages_deleted') {
+          data.message_ids.forEach(messageId => {
+            const row = Array.from(container.children).find(
+              candidate => candidate.dataset.messageId === String(messageId),
+            );
+            row?.remove();
+          });
+          refreshMessageTimes(container);
+          return;
+        }
+        if (data.type === 'message_updated') {
+          updateEditedMessage(container, data);
+          return;
+        }
         appendMessage(container, data);
         if (
           data.sender_id
@@ -625,9 +707,239 @@ function connectConversationSocket(container, initialIncomingMessageIds) {
 const messageContainer = document.getElementById('chat-messages');
 if (messageContainer) {
   const messageFeed = messageContainer.closest('.messages-feed');
+  const mainStage = messageContainer.closest('.main-stage');
+  const selectionToolbar = document.querySelector(
+    '[data-message-selection-toolbar]',
+  );
+  const composerInput = document.getElementById('chat-msg-input');
+  const editPreview = document.querySelector('[data-chat-edit-preview]');
+  const editPreviewText = document.querySelector(
+    '[data-chat-edit-preview-text]',
+  );
+  const editButton = document.querySelector('[data-message-edit]');
+  const copyButton = document.querySelector('[data-message-copy]');
+  const deleteButton = document.querySelector('[data-message-delete]');
+  const selectionCount = document.querySelector(
+    '[data-message-selection-count]',
+  );
+  let messageSelectionMode = false;
+  let pressedMessageRow = null;
+  let suppressMessageClickRow = null;
+  let messagePressStartX = 0;
+  let messagePressStartY = 0;
+  let messageLongPressTimer;
+  let suppressMessageClickTimer;
   let hasOlderMessages = messageContainer.dataset.hasOlderMessages === 'true';
   let loadingOlderMessages = false;
   let requestedOlderMessages = false;
+
+  const updateMessageSelection = () => {
+    const selectedRows = messageContainer.querySelectorAll(
+      '[data-selectable-message].is-selected',
+    );
+    if (selectionCount) selectionCount.textContent = String(selectedRows.length);
+    if (copyButton) copyButton.disabled = selectedRows.length === 0;
+    const selectedRow = selectedRows.length === 1 ? selectedRows[0] : null;
+    const canEdit = Boolean(
+      composerInput
+      && selectedRow
+      && selectedRow.dataset.senderId === messageContainer.dataset.userId,
+    );
+    if (editButton) {
+      editButton.hidden = selectedRows.length === 0;
+      editButton.disabled = !canEdit;
+    }
+    if (deleteButton) {
+      const canDelete = selectedRows.length > 0
+        && Array.from(selectedRows).every(row => (
+          row.dataset.senderId === messageContainer.dataset.userId
+          && !row.dataset.messageId.startsWith('pending-')
+        ));
+      deleteButton.hidden = selectedRows.length === 0;
+      deleteButton.disabled = !canDelete;
+      deleteButton.title = canDelete
+        ? deleteButton.dataset.deleteLabel
+        : deleteButton.dataset.deleteOwnOnly;
+    }
+  };
+
+  const setMessageSelectionMode = enabled => {
+    messageSelectionMode = enabled;
+    mainStage?.classList.toggle('is-selecting-messages', enabled);
+    if (selectionToolbar) selectionToolbar.hidden = !enabled;
+    if (!enabled) {
+      messageContainer.querySelectorAll(
+        '[data-selectable-message].is-selected',
+      ).forEach(row => row.classList.remove('is-selected'));
+    }
+    updateMessageSelection();
+  };
+
+  const cancelMessageEdit = () => {
+    if (!activeMessageEdit) return;
+    if (composerInput) composerInput.value = activeMessageEdit.draft;
+    if (editPreview) editPreview.hidden = true;
+    activeMessageEdit = null;
+    composerInput?.focus();
+  };
+
+  const beginMessageEdit = row => {
+    if (!row || row.dataset.senderId !== messageContainer.dataset.userId) return;
+    const text = row.querySelector('.msg-bubble-text');
+    if (!text || !composerInput) return;
+    activeMessageEdit = {
+      id: row.dataset.messageId,
+      draft: composerInput.value,
+    };
+    if (editPreviewText) editPreviewText.textContent = text.textContent;
+    if (editPreview) editPreview.hidden = false;
+    composerInput.value = text.textContent;
+    setMessageSelectionMode(false);
+    composerInput.focus();
+    composerInput.setSelectionRange(
+      composerInput.value.length,
+      composerInput.value.length,
+    );
+  };
+
+  selectionToolbar?.addEventListener('click', async event => {
+    if (event.target.closest('[data-message-selection-cancel]')) {
+      setMessageSelectionMode(false);
+      return;
+    }
+    if (event.target.closest('[data-message-copy]') && !copyButton.disabled) {
+      const text = Array.from(
+        messageContainer.querySelectorAll(
+          '[data-selectable-message].is-selected .msg-bubble-text',
+        ),
+        message => message.textContent,
+      ).join('\n');
+      try {
+        if (!navigator.clipboard?.writeText) {
+          throw new Error(selectionToolbar.dataset.copyError);
+        }
+        await navigator.clipboard.writeText(text);
+        showChatNotice(selectionToolbar.dataset.copySuccess);
+      } catch (error) {
+        showChatNotice(error.message || selectionToolbar.dataset.copyError);
+      }
+      return;
+    }
+    if (event.target.closest('[data-message-delete]')) {
+      if (deleteButton.disabled ||
+          !window.confirm(selectionToolbar.dataset.deleteConfirm)) return;
+      const selectedRows = Array.from(
+        messageContainer.querySelectorAll(
+          '[data-selectable-message].is-selected',
+        ),
+      );
+      const messageIds = selectedRows.map(row => Number(row.dataset.messageId));
+      deleteButton.disabled = true;
+      try {
+        await postJson(messageContainer.dataset.deleteUrl, {
+          message_ids: messageIds,
+        });
+        selectedRows.forEach(row => row.remove());
+        setMessageSelectionMode(false);
+        showChatNotice(selectionToolbar.dataset.deleteSuccess);
+      } catch (error) {
+        showChatNotice(error.message);
+        updateMessageSelection();
+      }
+      return;
+    }
+    if (event.target.closest('[data-message-edit]') && !editButton.disabled) {
+      const selectedRow = messageContainer.querySelector(
+        '[data-selectable-message].is-selected',
+      );
+      beginMessageEdit(selectedRow);
+    }
+  }, { signal: controller.signal });
+
+  document.querySelector('[data-message-edit-cancel]')
+    ?.addEventListener('click', cancelMessageEdit, {
+      signal: controller.signal,
+    });
+
+  messageContainer.addEventListener('pointerdown', event => {
+    const row = event.target.closest('[data-selectable-message]');
+    if (!row || messageSelectionMode || event.button !== 0 || !event.isPrimary) {
+      return;
+    }
+    pressedMessageRow = row;
+    messagePressStartX = event.clientX;
+    messagePressStartY = event.clientY;
+    messageLongPressTimer = window.setTimeout(() => {
+      if (!pressedMessageRow) return;
+      setMessageSelectionMode(true);
+      pressedMessageRow.classList.add('is-selected');
+      updateMessageSelection();
+      suppressMessageClickRow = pressedMessageRow;
+      clearTimeout(suppressMessageClickTimer);
+      suppressMessageClickTimer = window.setTimeout(() => {
+        suppressMessageClickRow = null;
+      }, 1000);
+    }, 450);
+  }, { signal: controller.signal });
+
+  document.addEventListener('pointermove', event => {
+    if (
+      pressedMessageRow
+      && (
+        Math.abs(event.clientX - messagePressStartX) > 10
+        || Math.abs(event.clientY - messagePressStartY) > 10
+      )
+    ) {
+      clearTimeout(messageLongPressTimer);
+      pressedMessageRow = null;
+    }
+  }, { signal: controller.signal });
+
+  const clearMessageLongPress = () => {
+    clearTimeout(messageLongPressTimer);
+    pressedMessageRow = null;
+  };
+  document.addEventListener('pointerup', clearMessageLongPress, {
+    signal: controller.signal,
+  });
+  document.addEventListener('pointercancel', clearMessageLongPress, {
+    signal: controller.signal,
+  });
+
+  messageContainer.addEventListener('click', event => {
+    const row = event.target.closest('[data-selectable-message]');
+    if (!row) return;
+    if (row === suppressMessageClickRow) {
+      event.preventDefault();
+      suppressMessageClickRow = null;
+      clearTimeout(suppressMessageClickTimer);
+      return;
+    }
+    if (!messageSelectionMode) return;
+    event.preventDefault();
+    row.classList.toggle('is-selected');
+    updateMessageSelection();
+  }, { signal: controller.signal });
+
+  messageContainer.addEventListener('contextmenu', event => {
+    const row = event.target.closest('[data-selectable-message]');
+    if (!row) return;
+    event.preventDefault();
+    if (!messageSelectionMode) setMessageSelectionMode(true);
+    row.classList.add('is-selected');
+    updateMessageSelection();
+  }, { signal: controller.signal });
+
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    if (activeMessageEdit) {
+      event.preventDefault();
+      cancelMessageEdit();
+    } else if (messageSelectionMode) {
+      event.preventDefault();
+      setMessageSelectionMode(false);
+    }
+  }, { signal: controller.signal });
 
   const loadOlderMessages = async () => {
     const oldestMessageId = messageContainer.firstElementChild?.dataset.messageId;
@@ -786,6 +1098,26 @@ document.addEventListener('submit', async event => {
       showChatNotice('Unable to load chat messages.');
       return;
     }
+    if (activeMessageEdit) {
+      form.dataset.submitting = 'true';
+      button.disabled = true;
+      try {
+        const message = await patchJson(
+          `${form.dataset.messagesUrl}${activeMessageEdit.id}/`,
+          { content },
+        );
+        updateEditedMessage(activeMessageContainer, message);
+        if (input.value.trim() === content) input.value = '';
+        clearMessageEdit();
+      } catch (error) {
+        showChatNotice(error.message);
+      } finally {
+        form.dataset.submitting = 'false';
+        button.disabled = false;
+      }
+      return;
+    }
+
     const clientMessageId = (
       form.dataset.pendingContent === content
       && form.dataset.pendingClientId
@@ -914,12 +1246,20 @@ document.addEventListener('input', event => {
           row.append(avatar, identity);
           results.append(row);
         });
-        results.hidden = data.results.length === 0;
+        if (!data.results.length) {
+          const empty = document.createElement('div');
+          empty.className = 'chat-search-empty';
+          empty.setAttribute('role', 'option');
+          empty.setAttribute('aria-disabled', 'true');
+          empty.textContent = results.dataset.emptyLabel;
+          results.append(empty);
+        }
+        results.hidden = false;
         input.setAttribute('aria-expanded', String(!results.hidden));
       } catch (error) {
         showChatNotice(error.message);
       }
-    }, 1500);
+    }, 250);
     return;
   }
   if (!inGroupMemberSearch && !inGroupInviteSearch) return;

@@ -132,13 +132,19 @@ async function setAppIdentityAndCacheTabs(userId) {
   );
   await Promise.all(APP_CHAT_LIST_URLS.map(async (route) => {
     const url = new URL(route, self.location.origin);
-    if (await cache.match(appRouteCacheKey(userId, url))) return;
     try {
       const response = await fetch(new Request(url, {
         credentials: 'same-origin',
       }));
       if (response.ok) {
         await cacheAppNavigationResponse(cache, userId, 'chats', response, url);
+        await prefetchRecentChats(
+          cache,
+          userId,
+          response.clone(),
+          true,
+          url,
+        );
       } else {
         console.warn(
           'Aria could not cache a chat folder:',
@@ -152,8 +158,13 @@ async function setAppIdentityAndCacheTabs(userId) {
   }));
 }
 
-async function prefetchRecentChats(cache, userId, initialResponse, responseIsFresh) {
-  const listUrl = new URL(`${APP_SHELL_URL}?tab=chats`, self.location.origin);
+async function prefetchRecentChats(
+  cache,
+  userId,
+  initialResponse,
+  responseIsFresh,
+  listUrl = new URL(`${APP_SHELL_URL}?tab=chats`, self.location.origin),
+) {
   let chatListResponse = initialResponse;
   let chatListIsFresh = responseIsFresh;
   if (!chatListIsFresh) {
@@ -393,6 +404,7 @@ async function appShellResponse(request) {
     }
     const exactUserResponse = await cache.match(appCacheKey(userId, tab));
     if (exactUserResponse) return exactUserResponse;
+    if (url.pathname === '/app/' && url.searchParams.has('tab')) return null;
 
     const userPrefix = `${APP_CACHE_PREFIX}${encodeURIComponent(userId)}/`;
     const userAppKeys = (await cache.keys()).filter((key) => {

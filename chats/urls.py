@@ -43,6 +43,16 @@ urlpatterns = [
         name='group-messages',
     ),
     path(
+        'api/groups/<uuid:group_id>/messages/delete/',
+        chat_views.delete_group_messages,
+        name='delete-group-messages',
+    ),
+    path(
+        'api/groups/<uuid:group_id>/messages/<int:message_id>/',
+        chat_views.edit_group_message,
+        name='edit-group-message',
+    ),
+    path(
         'api/requests/',
         chat_views.create_message_request,
         name='create-request',
@@ -56,5 +66,15 @@ urlpatterns = [
         'api/conversations/<uuid:conversation_id>/messages/',
         chat_views.conversation_messages,
         name='messages',
+    ),
+    path(
+        'api/conversations/<uuid:conversation_id>/messages/delete/',
+        chat_views.delete_messages,
+        name='delete-messages',
+    ),
+    path(
+        'api/conversations/<uuid:conversation_id>/messages/<int:message_id>/',
+        chat_views.edit_message,
+        name='edit-message',
     ),
 ]

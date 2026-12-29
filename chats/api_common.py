@@ -45,6 +45,19 @@ def _json_body(request):
     return body if isinstance(body, dict) else None
 
 
+def _selected_message_ids(request):
+    body = _json_body(request)
+    raw_ids = body.get('message_ids') if body is not None else None
+    if (
+        not isinstance(raw_ids, list)
+        or not raw_ids
+        or any(type(message_id) is not int or message_id < 1 for message_id in raw_ids)
+        or len(set(raw_ids)) != len(raw_ids)
+    ):
+        return None
+    return set(raw_ids)
+
+
 def _conversation_for_user(user, conversation_id):
     return DirectConversation.objects.filter(
         Q(first_user=user) | Q(second_user=user),
@@ -68,6 +81,8 @@ def _serialize_message(message, viewer=None):
         'sender_name': _display_name(message.sender),
         'content': message.content,
         'created_at': message.created_at.isoformat(),
+        'updated_at': message.updated_at.isoformat(),
+        'is_edited': message.is_edited,
     }
     if message.client_message_id:
         data['client_message_id'] = str(message.client_message_id)
@@ -87,6 +102,8 @@ def _serialize_group_message(message, viewer):
         'sender_name': _display_name(message.sender) if message.sender else '',
         'content': message.content,
         'created_at': message.created_at.isoformat(),
+        'updated_at': message.updated_at.isoformat(),
+        'is_edited': message.is_edited,
         'is_mine': message.sender_id == viewer.pk,
         'is_system': message.is_system,
         'is_group': True,
@@ -168,6 +185,31 @@ def _broadcast_message(conversation_id, message):
     )
 
 
+def _broadcast_message_edit(conversation_id, message):
+    payload = _serialize_message(message)
+    payload['type'] = 'message_updated'
+    async_to_sync(get_channel_layer().group_send)(
+        f'chat_{conversation_id.hex}',
+        {
+            'type': 'chat.message',
+            'message': payload,
+        },
+    )
+
+
+def _broadcast_message_deletions(channel_name, message_ids):
+    async_to_sync(get_channel_layer().group_send)(
+        channel_name,
+        {
+            'type': 'chat.message',
+            'message': {
+                'type': 'messages_deleted',
+                'message_ids': message_ids,
+            },
+        },
+    )
+
+
 def _broadcast_direct_delivery(conversation_id, message_id):
     async_to_sync(get_channel_layer().group_send)(
         f'chat_{conversation_id.hex}',
@@ -196,5 +238,17 @@ def _broadcast_group_message(group_id, message):
         {
             'type': 'chat.message',
             'message': _serialize_group_message(message, message.sender),
+        },
+    )
+
+
+def _broadcast_group_message_edit(group_id, message):
+    payload = _serialize_group_message(message, message.sender)
+    payload['type'] = 'message_updated'
+    async_to_sync(get_channel_layer().group_send)(
+        f'group_{group_id.hex}',
+        {
+            'type': 'chat.message',
+            'message': payload,
         },
     )

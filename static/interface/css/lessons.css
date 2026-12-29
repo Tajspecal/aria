@@ -6,8 +6,12 @@
   background: #edf3fa;
 }
 
+html[data-active-tab="lessons"] .app-shell {
+  overflow-x: clip;
+}
+
 html[data-active-tab="lessons"] .topbar {
-  position: sticky;
+  position: relative;
   z-index: 30;
 }
 
@@ -78,4 +82,10 @@ html[data-active-tab="lessons"] .main-stage {
   padding: 0;
   gap: 0;
   overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  .main-stage:has(.lesson-embed) {
+    margin-bottom: 30px;
+  }
 }

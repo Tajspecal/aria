@@ -19,13 +19,17 @@ from .channel_views import (
 from .group_views import (
     add_group_members as _add_group_members,
     create_group as _create_group,
+    delete_group_messages as _delete_group_messages,
+    edit_group_message as _edit_group_message,
     group_messages as _group_messages,
     leave_group as _leave_group,
 )
 from .message_views import (
     conversation_messages as _conversation_messages,
     delete_chats as _delete_chats,
+    delete_messages as _delete_messages,
     delete_note as _delete_note,
+    edit_message as _edit_message,
     publish_note as _publish_note,
     unread_counts as _unread_counts,
 )
@@ -72,8 +76,28 @@ def group_messages(request, group_id):
 
 
 @_api_login_required
+def edit_group_message(request, group_id, message_id):
+    return _edit_group_message(request, group_id, message_id)
+
+
+@_api_login_required
+def delete_group_messages(request, group_id):
+    return _delete_group_messages(request, group_id)
+
+
+@_api_login_required
 def conversation_messages(request, conversation_id):
     return _conversation_messages(request, conversation_id)
+
+
+@_api_login_required
+def edit_message(request, conversation_id, message_id):
+    return _edit_message(request, conversation_id, message_id)
+
+
+@_api_login_required
+def delete_messages(request, conversation_id):
+    return _delete_messages(request, conversation_id)
 
 
 @_api_login_required
@@ -132,6 +156,8 @@ __all__ = [
     'create_message_request',
     'delete_chats',
     'delete_note',
+    'edit_group_message',
+    'edit_message',
     'group_messages',
     'leave_group',
     'publish_note',

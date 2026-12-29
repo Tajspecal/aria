@@ -105,6 +105,8 @@ class ChatMessage(models.Model):
     client_message_id = models.UUIDField(null=True, blank=True)
     delivered_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    is_edited = models.BooleanField(default=False)
 
     class Meta:
         ordering = ('created_at', 'id')
@@ -267,6 +269,8 @@ class GroupChatMessage(models.Model):
     client_message_id = models.UUIDField(null=True, blank=True)
     is_system = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    is_edited = models.BooleanField(default=False)
 
     class Meta:
         ordering = ('created_at', 'id')

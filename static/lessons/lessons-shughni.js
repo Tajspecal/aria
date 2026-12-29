@@ -1,4 +1,4 @@
-const W=816,H=627,CUR=2,ADDED_LESSONS=[1,2,3,4,5,6],$=id=>document.getElementById(id);
+const W=816,H=627,CUR=2,ADDED_LESSONS=[1,2,3,4,5,6,7,8,9,10],$=id=>document.getElementById(id);
 
 // ---------- ДАННЫЕ ----------
 const MODS=[
@@ -383,7 +383,7 @@ requestAnimationFrame(()=>{S=2;fly(L[CUR-1][0],L[CUR-1][1],S);pick(CUR-1,true)})
 // ---------- КАРТОЧКА УРОКА НА КАРТЕ ----------
 function pick(i){
  sel=i;document.querySelectorAll('.pin').forEach(p=>p.classList.toggle('sel',+p.dataset.i===i));
- const n=i+1,m=Math.floor(i/5),st_=n<CUR?'d':n==CUR?'a':n<=CUR+2?'o':'l',lbl={d:'Пройден',a:'Текущий урок',o:'Доступен',l:'Закрыт'}[st_];
+ const n=i+1,m=Math.floor(i/5),st_=n<CUR?'d':n==CUR?'a':ADDED_LESSONS.includes(n)?'o':'l',lbl={d:'Пройден',a:'Текущий урок',o:'Доступен',l:'Закрыт'}[st_];
  $('sh').innerHTML=`<div class="gr"></div><span class="chip ${st_}">${lbl}</span><div class="m">Модуль ${m+1} · ${MODS[m][0]}</div><h3>Урок ${n} · ${LESSON_TITLES[i]}</h3><p>${LESSON_DESCRIPTIONS[i]}</p><button class="go" id="go" ${st_=='l'?'disabled':''}>${st_=='l'?'🔒 СНАЧАЛА ПРОЙДИТЕ ПРЕДЫДУЩИЙ':st_=='d'?'ПОВТОРИТЬ УРОК':I18[lang][5]}</button>`;
  $('sh').classList.add('on');fly(L[i][0],L[i][1],Math.max(S,2));showBub(i,st_);
 }

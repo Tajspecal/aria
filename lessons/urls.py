@@ -9,6 +9,10 @@ from .views import (
     shughni_lesson_4_view,
     shughni_lesson_5_view,
     shughni_lesson_6_view,
+    shughni_lesson_7_view,
+    shughni_lesson_8_view,
+    shughni_lesson_9_view,
+    shughni_lesson_10_view,
 )
 
 
@@ -21,4 +25,8 @@ urlpatterns = [
     path('lessons/shughni/4/', shughni_lesson_4_view, name='shughni_lesson_4'),
     path('lessons/shughni/5/', shughni_lesson_5_view, name='shughni_lesson_5'),
     path('lessons/shughni/6/', shughni_lesson_6_view, name='shughni_lesson_6'),
+    path('lessons/shughni/7/', shughni_lesson_7_view, name='shughni_lesson_7'),
+    path('lessons/shughni/8/', shughni_lesson_8_view, name='shughni_lesson_8'),
+    path('lessons/shughni/9/', shughni_lesson_9_view, name='shughni_lesson_9'),
+    path('lessons/shughni/10/', shughni_lesson_10_view, name='shughni_lesson_10'),
 ]

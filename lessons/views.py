@@ -85,3 +85,23 @@ def shughni_lesson_5_view(request):
 @login_required
 def shughni_lesson_6_view(request):
     return render(request, 'lessons/shughni_lesson_6.html')
+
+
+@login_required
+def shughni_lesson_7_view(request):
+    return render(request, 'lessons/shughni_lesson_7.html')
+
+
+@login_required
+def shughni_lesson_8_view(request):
+    return render(request, 'lessons/shughni_lesson_8.html')
+
+
+@login_required
+def shughni_lesson_9_view(request):
+    return render(request, 'lessons/shughni_lesson_9.html')
+
+
+@login_required
+def shughni_lesson_10_view(request):
+    return render(request, 'lessons/shughni_lesson_10.html')

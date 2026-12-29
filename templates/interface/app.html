@@ -40,6 +40,21 @@
           <span class="brand-name">Aria</span>
         </div>
 
+        {% if active_tab == 'lessons' %}
+        <button type="button" class="course-pill" id="course-toggle" aria-expanded="false" aria-controls="course-drawer">
+          <span class="course-flag" id="active-course-flag">
+            {% if current_course.country_code %}
+              {% include 'interface/partials/country_flag.html' with country_code=current_course.country_code flag_class='course-flag-svg' %}
+            {% endif %}
+            {% if current_course.show_language_tag %}<span class="course-flag-code" id="active-course-tag">{{ active_course_iso|upper }}</span>{% endif %}
+          </span>
+          <span class="course-label" id="active-course-name">{{ current_course.localized_name }}</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex:none;opacity:.7">
+            <path d="M6 9l6 6 6-6"/>
+          </svg>
+        </button>
+        {% endif %}
+
         <div class="topbar-right">
           <div class="stat-badge streak" title="Streak">
             <span>🔥</span>
@@ -120,33 +135,6 @@
             <div class="chat-room-sub">@{{ viewed_profile.username }}</div>
           </div>
         </div>
-      </div>
-      {% endif %}
-
-      <!-- Контекст уроков отображается только во вкладке «Уроки». -->
-      {% if active_tab == 'lessons' %}
-      <div class="topbar-row" id="lessons-context-row">
-        <button type="button" class="course-pill" id="course-toggle" aria-expanded="false" aria-controls="course-drawer">
-          <span class="course-flag" id="active-course-flag">
-            {% if current_course.country_code %}
-              {% include 'interface/partials/country_flag.html' with country_code=current_course.country_code flag_class='course-flag-svg' %}
-            {% endif %}
-            {% if current_course.show_language_tag %}<span class="course-flag-code" id="active-course-tag">{{ active_course_iso|upper }}</span>{% endif %}
-          </span>
-          <span class="course-label" id="active-course-name">{{ current_course.localized_name }}</span>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex:none;opacity:.7">
-            <path d="M6 9l6 6 6-6"/>
-          </svg>
-        </button>
-
-        <form class="lang-seg" role="group" aria-label="Interface language" method="post" action="{% url 'app' %}">
-          {% csrf_token %}
-          <input type="hidden" name="action" value="set_ui_language">
-          <input type="hidden" name="return_view" value="lessons">
-          {% for language in ui_languages %}
-            <button type="submit" name="ui_language" value="{{ language.code }}" aria-pressed="{% if profile.ui_language == language.code %}true{% else %}false{% endif %}">{{ language.label }}</button>
-          {% endfor %}
-        </form>
       </div>
       {% endif %}
 

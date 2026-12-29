@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="ru" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aria — Урок 10 · Шугнанский (Практикум модуля 2)</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans:wght@500;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f4fb;
+    --stage: #e9e6f6;
+    --card: #ffffff;
+    --line: #e4e1f2;
+    --ink: #151428;
+    --muted: #6e6c88;
+    --brand: #5865f2;
+    --brand-ink: #3c35a8;
+    --brand-soft: #f1f2ff;
+    --cyan: #35bdf8;
+    --grad: linear-gradient(135deg, #35bdf8 0%, #5865f2 50%, #7e42f5 100%);
+    --green: #16a34a;
+    --green-dark: #15803d;
+    --green-soft: #dcfce7;
+    --green-border: #86efac;
+    --orange: #ea580c;
+    --orange-dark: #c2410c;
+    --orange-soft: #ffedd5;
+    --orange-border: #fdba74;
+    --dark: #1a1831;
+    --dark-line: #2f2b57;
+    --disabled: #e2e0ee;
+    --disabled-ink: #9893b0;
+    --shadow: 0 18px 42px -18px rgba(34, 26, 84, 0.22);
+    --radius: 22px;
+    --font: 'Manrope', 'Noto Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--stage); color: var(--ink); font-family: var(--font); overflow: hidden; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+  button:focus-visible, summary:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+  .app {
+    max-width: 440px; height: 100%; margin: 0 auto; background: var(--bg);
+    display: flex; flex-direction: column; position: relative; overflow: hidden;
+  }
+  .app[dir="rtl"] { font-family: 'Vazirmatn', var(--font); }
+  @media (min-width: 640px) {
+    .app { height: min(880px, calc(100% - 32px)); margin-top: 16px; border-radius: 28px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+  }
+
+  /* Верхняя панель */
+  .top {
+    background: var(--card); border-bottom: 1px solid var(--line);
+    padding-block: 10px;
+    padding-left: max(14px, env(safe-area-inset-left, 0px));
+    padding-right: max(14px, env(safe-area-inset-right, 0px));
+    display: flex; flex-direction: column; gap: 10px; z-index: 20;
+  }
+  .top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .nav-left { display: flex; align-items: center; gap: 6px; flex: none; }
+
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 11px;
+    background: var(--bg); border: 1px solid var(--line);
+    color: var(--muted); font-size: 16px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; flex: none;
+  }
+  .icon-btn:active { transform: scale(0.92); }
+  .icon-btn svg { display: block; }
+  .app[dir="rtl"] .icon-btn.back svg { transform: scaleX(-1); }
+  .is-off { visibility: hidden; }
+  .app.is-list .lesson-only { visibility: hidden; }
+
+  .stuck-btn {
+    display: inline-flex; align-items: center; gap: 6px; min-width: 0;
+    padding: 6px 12px; border-radius: 999px;
+    background: #f1edff; border: 1px solid #dcd4ff; color: #5338e8;
+    font-size: 12.5px; font-weight: 800; white-space: nowrap;
+  }
+  .stuck-btn:active { transform: scale(0.95); }
+  .stuck-dot {
+    width: 17px; height: 17px; border-radius: 50%; flex: none;
+    background: var(--grad); color: #fff; font-size: 11px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .stuck-lbl { overflow: hidden; text-overflow: ellipsis; }
+
+  .lang-seg { display: flex; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 2px; gap: 2px; flex: none; }
+  .lang-seg button { padding: 5px 7px; border-radius: 8px; font-size: 10.5px; font-weight: 800; color: var(--muted); }
+  .lang-seg button[aria-pressed="true"] { background: var(--grad); color: #fff; }
+
+  @media (max-width: 359px) {
+    .stuck-lbl { display: none; }
+    .stuck-btn { padding: 6px 8px; }
+    .lang-seg button { padding: 5px 5px; }
+  }
+
+  .progress-track { width: 100%; height: 9px; border-radius: 999px; background: #e6e3f3; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 999px; background: var(--grad); transition: width 0.4s cubic-bezier(0.3, 0.8, 0.2, 1); }
+
+  /* Содержимое шага */
+  .content {
+    flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding-block: 18px 24px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .step-kicker { font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--brand); }
+  .step-title { margin: 0; font-size: 21px; font-weight: 800; line-height: 1.25; text-wrap: balance; }
+  .step-desc { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--muted); font-weight: 500; }
+  .app[dir="rtl"] .step-title, .app[dir="rtl"] .step-desc, .app[dir="rtl"] .why-box, .app[dir="rtl"] .modal p, .app[dir="rtl"] .tip { line-height: 1.75; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px 16px; box-shadow: 0 8px 24px -18px rgba(34, 26, 84, 0.28);
+  }
+
+  /* Двуязычная запись шугнанских слов: латиница крупнее сверху, кириллица мельче снизу */
+  .bi { direction: ltr; unicode-bidi: isolate; font-family: var(--font); display: inline-flex; flex-direction: column; align-items: center; line-height: 1.15; vertical-align: middle; text-align: center; }
+  .bi .lat { font-size: 17px; font-weight: 800; color: var(--ink); overflow-wrap: anywhere; }
+  .bi .cyr { font-size: 11.5px; font-weight: 600; color: var(--muted); margin-top: 3px; overflow-wrap: anywhere; }
+
+  /* Тёмная карточка задания */
+  .prompt-card {
+    background: var(--dark); color: #f8fafc; border-radius: 20px; padding: 18px 16px;
+    border: 1px solid var(--dark-line); box-shadow: 0 12px 28px -16px rgba(20, 18, 43, 0.58);
+  }
+  .prompt-card .bi .lat { color: #fff; }
+  .prompt-card .bi .cyr { color: #b7b3d8; }
+  .prompt-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .prompt-dash { font-size: 20px; font-weight: 800; color: #818cf8; }
+  .prompt-sub { margin-top: 10px; font-size: 13px; color: #b7b3d8; font-weight: 500; }
+  .prompt-stack { display: flex; flex-direction: column; gap: 14px; }
+  .prompt-big { font-size: 19px; font-weight: 800; line-height: 1.35; }
+
+  .tip {
+    display: flex; align-items: center; gap: 8px; font-size: 12.5px; line-height: 1.4; font-weight: 700;
+    color: var(--brand-ink); background: var(--brand-soft); border: 1px solid #d9dcff; border-radius: 12px; padding: 8px 11px;
+  }
+  .tip svg { flex: none; }
+
+  .slot {
+    min-width: 96px; min-height: 44px; padding: 6px 12px; border-radius: 12px;
+    border: 2px dashed #6b66a8; background: rgba(255, 255, 255, 0.06); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center; text-align: center;
+    font-weight: 800; font-size: 14px; line-height: 1.2;
+    transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+  }
+  .slot.filled { border-style: solid; border-color: #818cf8; background: rgba(88, 101, 242, 0.28); }
+  .slot.active { border-style: solid; border-color: var(--cyan); background: rgba(53, 189, 248, 0.16); box-shadow: 0 0 0 4px rgba(53, 189, 248, 0.3); animation: pulse 1.5s ease-in-out infinite; }
+  .slot.correct { border-color: #22c55e; background: rgba(34, 197, 94, 0.26); color: #86efac; }
+  .slot.wrong { border-color: #f97316; background: rgba(249, 115, 22, 0.24); color: #fed7aa; }
+  .slot.correct .bi .lat, .slot.correct .bi .cyr { color: #86efac; }
+  .slot.wrong .bi .lat, .slot.wrong .bi .cyr { color: #fed7aa; }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(53, 189, 248, 0.2); } 50% { box-shadow: 0 0 0 6px rgba(53, 189, 248, 0.38); } }
+
+  .match-list { display: flex; flex-direction: column; gap: 14px; }
+  .match-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 12px; }
+  .match-row > .bi { align-items: flex-start; text-align: start; }
+  .match-row .match-lbl { font-size: 13.5px; font-weight: 700; color: #f1f0fb; line-height: 1.25; }
+  .match-row .slot { width: 100%; min-width: 0; }
+
+  /* Сборка фразы */
+  .order-wrap { flex-wrap: nowrap; }
+  .order-line {
+    flex: 1; min-width: 0; min-height: 56px; padding: 6px; border-radius: 14px; direction: ltr;
+    border: 2px dashed #6b66a8; background: rgba(255, 255, 255, 0.06);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    transition: border-color 0.16s ease, background 0.16s ease;
+  }
+  .order-line.has { border-style: solid; border-color: #818cf8; background: rgba(88, 101, 242, 0.2); }
+  .order-line.correct { border-style: solid; border-color: #22c55e; background: rgba(34, 197, 94, 0.22); }
+  .order-line.wrong { border-style: solid; border-color: #f97316; background: rgba(249, 115, 22, 0.2); }
+  .order-empty { color: #b7b3d8; font-size: 13px; font-weight: 600; padding: 0 8px; }
+  .pill { padding: 6px 12px; border-radius: 12px; background: #fff; border: 2px solid var(--line); box-shadow: 0 3px 0 #cfcbe6; }
+  .pill:active { transform: translateY(2px); box-shadow: 0 1px 0 #cfcbe6; }
+  .prompt-card .pill .bi .lat { color: var(--ink); }
+  .prompt-card .pill .bi .cyr { color: var(--muted); }
+  .pill:disabled { cursor: default; }
+
+  /* Варианты ответа */
+  .choice-list { display: flex; flex-direction: column; gap: 10px; }
+  .choice-btn {
+    width: 100%; text-align: start; padding: 13px 15px; border-radius: 16px;
+    background: var(--card); border: 2px solid var(--line);
+    font-size: 15px; font-weight: 800; box-shadow: 0 3px 0 #e4e1f2;
+    transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .choice-btn .bi { align-items: flex-start; text-align: start; }
+  .choice-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #e4e1f2; }
+  .choice-btn.selected { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-ink); box-shadow: 0 3px 0 #c7d2fe; }
+  .choice-btn.correct { border-color: var(--green); background: var(--green-soft); color: var(--green-dark); box-shadow: 0 3px 0 var(--green-border); }
+  .choice-btn.wrong { border-color: var(--orange); background: var(--orange-soft); color: var(--orange-dark); box-shadow: 0 3px 0 var(--orange-border); }
+  .choice-btn:disabled { cursor: default; }
+
+  /* Нижняя панель и банк слов */
+  .bottom {
+    background: var(--card); border-top: 1px solid var(--line);
+    padding-top: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    padding-left: max(14px, env(safe-area-inset-left, 0px));
+    padding-right: max(14px, env(safe-area-inset-right, 0px));
+    display: flex; flex-direction: column; gap: 10px; z-index: 25;
+  }
+  .word-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; direction: ltr; }
+  .chip {
+    padding: 8px 14px; border-radius: 14px; background: var(--card);
+    border: 2px solid var(--line); box-shadow: 0 3px 0 #dedaf0; min-width: 0;
+    font-size: 14px; font-weight: 800; line-height: 1.2;
+  }
+  .chip:active { transform: translateY(2px); box-shadow: 0 1px 0 #dedaf0; }
+  .chip.used { background: #f1effa; border-color: #eae7f5; box-shadow: none; pointer-events: none; color: transparent; }
+  .chip.used .lat, .chip.used .cyr { color: transparent; }
+  .chip:disabled { cursor: default; }
+
+  .action-row { display: flex; align-items: center; gap: 8px; }
+  .action-row.wrap { flex-wrap: wrap; }
+  .util-btn {
+    width: 46px; height: 48px; border-radius: 14px; background: var(--bg);
+    border: 1.5px solid var(--line); color: var(--muted); font-size: 18px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; flex: none;
+  }
+  .util-btn:active { transform: scale(0.94); }
+
+  .cta-btn {
+    flex: 1; min-width: 0; min-height: 48px; padding: 8px 10px; border-radius: 14px; background: var(--grad); color: #fff;
+    font-size: 14px; font-weight: 800; letter-spacing: 0.04em; line-height: 1.15; text-transform: uppercase;
+    box-shadow: 0 10px 20px -10px rgba(88, 101, 242, 0.78);
+  }
+  .cta-btn:active { transform: scale(0.98); }
+  .cta-btn:disabled { background: var(--disabled); color: var(--disabled-ink); box-shadow: none; cursor: not-allowed; }
+  .cta-btn.green { background: linear-gradient(180deg, #22c55e, #16a34a); box-shadow: 0 4px 0 var(--green-dark), 0 10px 20px -10px rgba(22, 163, 74, 0.65); }
+  .cta-btn.orange { background: linear-gradient(180deg, #f97316, #ea580c); box-shadow: 0 4px 0 var(--orange-dark), 0 10px 20px -10px rgba(234, 88, 12, 0.6); }
+  .action-row.wrap .cta-btn, .ghost-cta { flex: 1 1 150px; }
+  .ghost-cta {
+    min-width: 0; min-height: 48px; padding: 8px 10px; border-radius: 14px; background: var(--card);
+    border: 2px solid var(--line); color: var(--brand-ink);
+    font-size: 13px; font-weight: 800; letter-spacing: 0.04em; line-height: 1.15; text-transform: uppercase;
+    box-shadow: 0 3px 0 #dedaf0;
+  }
+  .ghost-cta:active { transform: translateY(2px); box-shadow: 0 1px 0 #dedaf0; }
+
+  /* Обратная связь */
+  .feedback { border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; animation: slideUp 0.22s cubic-bezier(0.25, 0.9, 0.3, 1); }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .feedback.ok { background: var(--green-soft); border: 1.5px solid var(--green-border); color: var(--green-dark); }
+  .feedback.bad { background: var(--orange-soft); border: 1.5px solid var(--orange-border); color: var(--orange-dark); }
+  .feedback-title { font-size: 15.5px; font-weight: 800; }
+  .why-toggle { text-align: start; font-size: 12.5px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; align-self: flex-start; }
+  .why-box { background: rgba(255, 255, 255, 0.8); border-radius: 12px; padding: 8px 10px; font-size: 12.5px; line-height: 1.45; color: var(--ink); font-weight: 600; max-height: 30vh; overflow-y: auto; }
+
+  /* Финал и список уроков */
+  .finish-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 20px 10px; gap: 14px; }
+  .finish-wrap > :first-child { margin-top: auto; }
+  .finish-wrap > :last-child { margin-bottom: auto; }
+  .trophy {
+    width: 88px; height: 88px; border-radius: 28px; background: var(--grad); flex: none;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 16px 34px -12px rgba(88, 101, 242, 0.7);
+  }
+  .finish-title { margin: 0; font-size: 26px; font-weight: 800; }
+  .finish-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; margin-top: 6px; }
+  .stat-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 10px; }
+  .stat-card b { display: block; font-size: 22px; font-weight: 800; color: var(--brand); }
+  .stat-card span { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .learned { width: 100%; text-align: start; }
+  .group-label { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--brand); padding: 0 0 8px; }
+  .learned-tags { display: flex; flex-wrap: wrap; gap: 6px; direction: ltr; }
+  .tag { padding: 5px 10px; border-radius: 999px; background: var(--brand-soft); border: 1px solid #d9dcff; color: var(--brand-ink); font-size: 12.5px; font-weight: 800; }
+
+  .sources { width: 100%; text-align: start; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 0 14px; }
+  .sources summary { cursor: pointer; padding: 12px 0; font-size: 13px; font-weight: 800; color: var(--muted); list-style: none; display: flex; align-items: center; justify-content: space-between; }
+  .sources summary::-webkit-details-marker { display: none; }
+  .sources summary::after { content: '+'; font-size: 18px; line-height: 1; color: var(--brand); }
+  .sources[open] summary::after { content: '\2212'; }
+  .sources p { margin: 0 0 12px; font-size: 12.5px; line-height: 1.55; color: var(--muted); font-weight: 600; }
+
+  .lesson-card { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; box-shadow: 0 8px 24px -18px rgba(34, 26, 84, 0.28); }
+  .lesson-ico { width: 42px; height: 42px; border-radius: 14px; background: var(--grad); color: #fff; font-weight: 800; font-size: 18px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .lesson-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .lesson-info b { font-size: 14.5px; font-weight: 800; line-height: 1.3; }
+  .lesson-info span { font-size: 12px; font-weight: 800; color: var(--green-dark); }
+
+  /* Модальное окно */
+  .overlay { position: absolute; inset: 0; background: rgba(21, 20, 40, 0.45); display: flex; align-items: flex-end; justify-content: center; padding: 12px; z-index: 50; }
+  .modal { width: 100%; background: var(--card); border-radius: 24px; padding: 18px 16px; box-shadow: 0 20px 50px -15px rgba(21, 20, 40, 0.4); animation: slideUp 0.2s ease; display: flex; flex-direction: column; gap: 10px; }
+  .modal h3 { margin: 0; font-size: 17px; font-weight: 800; }
+  .modal p { margin: 0 0 4px; font-size: 13.5px; line-height: 1.5; color: var(--muted); font-weight: 500; }
+  .modal .cta-btn { flex: none; width: 100%; }
+  .ghost-btn { min-height: 44px; border-radius: 14px; border: 1.5px solid var(--line); color: var(--muted); font-size: 13px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; width: 100%; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .progress-fill, .feedback, .modal { transition: none; animation: none; }
+    .slot.active { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app" lang="ru" dir="ltr">
+  <header class="top">
+    <div class="top-row">
+      <div class="nav-left">
+        <button class="icon-btn lesson-only" id="exitBtn" data-act="exit" aria-label="✕">✕</button>
+        <button class="icon-btn back lesson-only" id="backBtn" data-act="back" aria-label="‹">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M11 3 5 9l6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <button class="stuck-btn lesson-only" id="stuckBtn" data-act="hint"><span class="stuck-dot">?</span><span class="stuck-lbl" id="stuckLbl"></span></button>
+      <div class="lang-seg" id="langSeg" role="group" aria-label="Language" dir="ltr">
+        <button data-lang="ru" aria-pressed="true">RU</button>
+        <button data-lang="tj" aria-pressed="false">TJ</button>
+        <button data-lang="en" aria-pressed="false">EN</button>
+        <button data-lang="fa" aria-pressed="false">FA</button>
+      </div>
+    </div>
+    <div class="progress-track lesson-only" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="progressTrack">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </header>
+  <main class="content" id="content"></main>
+  <footer class="bottom" id="bottom"></footer>
+  <div class="overlay" id="overlay" hidden><div class="modal" id="modal"></div></div>
+</div>
+
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function T(ru, tj, en, fa) { return { ru: ru, tj: tj, en: en, fa: fa }; }
+  var lang = 'ru';
+  try { var saved = localStorage.getItem('aria-lang'); if (saved && /^(ru|tj|en|fa)$/.test(saved)) lang = saved; } catch (e) {}
+  function L(o) { return typeof o === 'string' ? o : (o[lang] || o.ru); }
+  function bi(lat, cyr) { return '<span class="bi"><span class="lat">' + lat + '</span>' + (cyr ? '<span class="cyr">' + cyr + '</span>' : '') + '</span>'; }
+
+  /* Строки интерфейса */
+  var UI = {
+    stuck: T('Застряли?', 'Душворӣ?', 'Stuck?', 'گیر کرده‌اید؟'),
+    grammar: T('Грамматика', 'Грамматика', 'Grammar', 'دستور زبان'),
+    vocab: T('Лексика', 'Луғат', 'Vocabulary', 'واژگان'),
+    step: T('Шаг', 'Қадам', 'Step', 'گام'),
+    of: T('из', 'аз', 'of', 'از'),
+    next: T('Продолжить', 'Идома', 'Continue', 'ادامه'),
+    check: T('Проверить', 'Санҷидан', 'Check', 'بررسی'),
+    retry: T('Попробовать снова', 'Бори дигар кӯшиш кунед', 'Try again', 'دوباره تلاش کنید'),
+    restart: T('Пройти ещё раз', 'Бори дигар гузаштан', 'Restart lesson', 'شروع دوباره درس'),
+    toList: T('К списку уроков', 'Ба рӯйхати дарсҳо', 'Back to lessons', 'بازگشت به فهرست درس‌ها'),
+    great: T('Невероятная работа!', 'Кори аъло!', 'Great work!', 'عالی بود!'),
+    wrong: T('Не совсем так', 'Комилан дуруст нест', 'Not quite', 'کاملاً درست نیست'),
+    whyOpen: T('Хотите узнать почему?', 'Мехоҳед бидонед, чаро?', 'Want to know why?', 'می‌خواهید دلیلش را بدانید؟'),
+    whyClose: T('Скрыть объяснение', 'Пинҳон кардани шарҳ', 'Hide explanation', 'پنهان کردن توضیح'),
+    hintTitle: T('Подсказка к шагу', 'Кӯмак барои қадам', 'Hint for this step', 'راهنمای این گام'),
+    gotIt: T('Понятно', 'Фаҳмо', 'Got it', 'متوجه شدم'),
+    exitTitle: T('Выйти из урока?', 'Аз дарс мебароед?', 'Leave the lesson?', 'از درس خارج می‌شوید؟'),
+    exitText: T('Прогресс этого прохождения не сохранится. Вы можете остаться или выйти к списку уроков.', 'Пешрафти ин гузариш нигоҳ дошта намешавад. Шумо метавонед бимонед ё ба рӯйхати дарсҳо бароед.', 'Progress from this run will not be saved. You can stay or leave to the lessons list.', 'پیشرفت این دور ذخیره نمی‌شود. می‌توانید بمانید یا به فهرست درس‌ها بروید.'),
+    stay: T('Остаться в уроке', 'Дар дарс мондан', 'Stay in the lesson', 'ماندن در درس'),
+    exitLesson: T('Выйти из урока', 'Баромадан аз дарс', 'Leave lesson', 'خروج از درس'),
+    finishTitle: T('Практикум модуля 2 пройден!', 'Практикуми модули 2 анҷом ёфт!', 'Module 2 practice complete!', 'تمرین بخش ۲ تمام شد!'),
+    finishSub: T('Вы закрепили слова и грамматику уроков 6–9: семью, дом, числа 1–10, меры, косвенный падеж местоимений и обращения.', 'Шумо калимаҳо ва грамматикаи дарсҳои 6–9-ро мустаҳкам кардед: оила, хона, ададҳои 1–10, ченакҳо, шакли ғайримустақими ҷонишинҳо ва муроҷиатҳо.', 'You reviewed the words and grammar from Lessons 6–9: family, house, numbers 1–10, measures, oblique pronouns and forms of address.', 'شما واژه‌ها و دستور زبان درس‌های ۶ تا ۹ را مرور کردید: خانواده، خانه، عددهای ۱ تا ۱۰، اندازه‌ها، ضمیرهای غیرمستقیم و خطاب‌ها.'),
+    xp: T('Опыт', 'Таҷриба', 'Experience', 'تجربه'),
+    firstTry: T('С первой попытки', 'Бо бори аввал', 'First try', 'در تلاش اول'),
+    learned: T('Вы выучили', 'Шумо омӯхтед', 'You learned', 'یاد گرفتید'),
+    sources: T('Источники', 'Манбаъҳо', 'Sources', 'منابع'),
+    sourcesBody: T('Слова, фразы и формы этого практикума основаны на:', 'Калимаҳо, ибораҳо ва шаклҳои ин практикум бар асоси манбаъҳои зерин:', 'The words, phrases and forms in this practice are based on:', 'واژه‌ها، عبارت‌ها و شکل‌های این تمرین بر اساس منابع زیر است:'),
+    citation: T('Сергиенко А. А. Русско-шугнанский и англо-шугнанский разговорник. М.: Высшая школа экономики, 2021; Mancino T. Shughni Dictionary; sgh.csv из проекта Aria.', 'Сергиенко А. А. Русско-шугнанский и англо-шугнанский разговорник. М.: Высшая школа экономики, 2021; Mancino T. Shughni Dictionary; sgh.csv из проекта Aria.', 'Sergienko A. A. Russian-Shughni and English-Shughni Phrasebook. Moscow: HSE University, 2021; Mancino T. Shughni Dictionary; sgh.csv (Aria project).', 'Sergienko A. A. Russian-Shughni and English-Shughni Phrasebook. Moscow: HSE University, 2021; Mancino T. Shughni Dictionary; sgh.csv (Aria project).'),
+    listKicker: T('Курс шугнанского', 'Курси шуғнонӣ', 'Shughni course', 'دورهٔ شغنانی'),
+    listTitle: T('Уроки', 'Дарсҳо', 'Lessons', 'درس‌ها'),
+    lessonName: T('Урок 10. Практикум модуля 2 (уроки 6–9)', 'Дарси 10. Практикуми модули 2 (дарсҳои 6–9)', 'Lesson 10. Module 2 practice (Lessons 6–9)', 'درس ۱۰. تمرین بخش ۲ (درس‌های ۶ تا ۹)'),
+    done: T('Пройден', 'Анҷом ёфт', 'Completed', 'تکمیل شد'),
+    soon: T('Остальные уроки появятся позже.', 'Дарсҳои дигар баъдтар пайдо мешаванд.', 'More lessons will appear later.', 'درس‌های بعدی بعداً اضافه می‌شوند.'),
+    slotAria: T('Место для ответа', 'Ҷои ҷавоб', 'Answer slot', 'جای پاسخ'),
+    resetAria: T('Сбросить ответ', 'Тоза кардани ҷавоб', 'Clear answer', 'پاک کردن پاسخ'),
+    exitAria: T('Выйти из урока', 'Баромадан аз дарс', 'Leave the lesson', 'خروج از درس'),
+    backAria: T('Назад', 'Бозгашт', 'Back', 'بازگشت'),
+    progressAria: T('Прогресс урока', 'Пешрафти дарс', 'Lesson progress', 'پیشرفت درس'),
+    orderAria: T('Ваш ответ', 'Ҷавоби шумо', 'Your answer', 'پاسخ شما'),
+    orderEmpty: T('Нажмите на слова внизу', 'Ба калимаҳои поён пахш кунед', 'Tap the words below', 'روی واژه‌های پایین بزنید'),
+    matchDesc: T('Нажмите на слово внизу: оно встанет в подсвеченное окошко.', 'Ба калимаи поён пахш кунед: он ба ҷои бо ранг ҷудошуда меафтад.', 'Tap a word below: it drops into the highlighted slot.', 'روی واژهٔ پایین بزنید: در جای پررنگ‌شده قرار می‌گیرد.'),
+    matchTip: T('Нажмите на слово в окошке, чтобы убрать его.', 'Барои гирифтани калима ба он дар ҷой пахш кунед.', 'Tap a word in a slot to take it out.', 'برای برداشتن واژه، روی آن در جایش بزنید.')
+  };
+  function U(k) { return L(UI[k]); }
+
+  /* 10 шагов: 9 заданий (без теории) + финал */
+  var STEPS = [
+    /* 1 — match, vocab (Урок 6) */
+    {
+      type: 'match', cat: 'vocab',
+      title: T('Семья и близкие', 'Оила ва наздикон', 'Family and close ones', 'خانواده و نزدیکان'),
+      desc: UI.matchDesc,
+      rows: [['nān', 'нāн'], ['verod', 'верод'], ['yax', 'йах'], ['oila', 'оила'], ['γin', 'γин']],
+      meanings: [
+        T('мать', 'модар', 'mother', 'مادر'),
+        T('брат', 'бародар', 'brother', 'برادر'),
+        T('сестра', 'хоҳар', 'sister', 'خواهر'),
+        T('семья', 'оила', 'family', 'خانواده'),
+        T('жена', 'зан', 'wife', 'همسر (زن)')
+      ],
+      bank: [3, 0, 4, 1, 2],
+      why: T('Все пять слов из урока 6: nān — мать, verod — брат, yax — сестра, oila — семья, γin — жена.', 'Ҳамаи панҷ калима аз дарси 6: nān — модар, verod — бародар, yax — хоҳар, oila — оила, γin — зан.', 'All five words from Lesson 6: nān mother, verod brother, yax sister, oila family, γin wife.', 'هر پنج واژه از درس ۶: nān مادر، verod برادر، yax خواهر، oila خانواده، γin همسر (زن).'),
+      hint: T('Повторите урок 6: семья.', 'Дарси 6-ро такрор кунед: оила.', 'Review Lesson 6: family.', 'درس ۶ را مرور کنید: خانواده.')
+    },
+    /* 2 — order, grammar (Урок 6) */
+    {
+      type: 'order', cat: 'grammar',
+      title: T('Как ваша семья?', 'Оилаи шумо чӣ хел аст?', 'How is your family?', 'خانوادهٔ شما چطور است؟'),
+      desc: T('Соберите вопрос. Нажимайте на слова по порядку.', 'Саволро ҷамъ кунед. Калимаҳоро ба тартиб пахш кунед.', 'Build the question. Tap the words in order.', 'پرسش را بسازید. روی واژه‌ها به ترتیب بزنید.'),
+      target: T('как ваша семья?', 'оилаи шумо чӣ хел аст?', 'how is your family?', 'خانوادهٔ شما چطور است؟'),
+      words: [['carāng', 'царāнг'], ['tu', 'ту'], ['oila', 'оила'], ['uz', 'уз'], ['mu', 'му']],
+      bank: [3, 1, 4, 0, 2],
+      answer: [0, 1, 2],
+      why: T('carāng («как») + tu («ваша/твоя») + oila («семья»). Слова uz и mu здесь лишние.', 'carāng («чӣ тавр») + tu («ту/шумо») + oila («оила»). Калимаҳои uz ва mu зиёдатианд.', 'carāng ("how") + tu ("your") + oila ("family"). The words uz and mu are distractors.', 'carāng («چگونه») + tu («شما/تو») + oila («خانواده»). واژه‌های uz و mu اضافی هستند.'),
+      hint: T('Повторите урок 6: притяжательные местоимения и фразы о семье.', 'Дарси 6-ро такрор кунед: ҷонишинҳои соҳибӣ ва ибораҳои оила.', 'Review Lesson 6: possessive pronouns and family phrases.', 'درس ۶ را مرور کنید: ضمیرهای ملکی و عبارت‌های خانواده.')
+    },
+    /* 3 — match, vocab (Урок 7) */
+    {
+      type: 'match', cat: 'vocab',
+      title: T('Дом и в гостях', 'Хона ва дар меҳмонӣ', 'House and visiting', 'خانه و مهمانی'),
+      desc: UI.matchDesc,
+      rows: [['čid', 'чид'], ['dewol', 'деwол'], ['razetka', 'разетка'], ['tualet', 'туалет']],
+      meanings: [
+        T('дом', 'хона', 'house', 'خانه'),
+        T('стена', 'девор', 'wall', 'دیوار'),
+        T('розетка', 'разетка', 'power outlet', 'پریز برق'),
+        T('туалет', 'ҳоҷатхона', 'toilet', 'دستشویی')
+      ],
+      bank: [2, 0, 3, 1],
+      why: T('Слова из урока 7: čid — дом, dewol — стена, razetka — розетка, tualet — туалет.', 'Калимаҳо аз дарси 7: čid — хона, dewol — девор, razetka — разетка, tualet — ҳоҷатхона.', 'Words from Lesson 7: čid house, dewol wall, razetka power outlet, tualet toilet.', 'واژه‌های درس ۷: čid خانه، dewol دیوار، razetka پریز برق، tualet دستشویی.'),
+      hint: T('Повторите урок 7: дом и слова в гостях.', 'Дарси 7-ро такрор кунед: хона ва калимаҳо дар меҳмонӣ.', 'Review Lesson 7: house and guest words.', 'درس ۷ را مرور کنید: خانه و واژه‌های مهمانی.')
+    },
+    /* 4 — choice, grammar (Урок 7) */
+    {
+      type: 'choice', cat: 'grammar',
+      title: T('Множественное число', 'Шумораи ҷамъ', 'Plural form', 'شکل جمع'),
+      desc: T('Выберите правильную форму множественного числа.', 'Шакли дурусти шумораи ҷамъро интихоб кунед.', 'Choose the right plural form.', 'شکل جمع درست را انتخاب کنید.'),
+      askText: T('«Друзья» во множественном числе:', '«Дӯстон» дар шумораи ҷамъ:', '"Friends" in the plural:', '«دوستان» در حالت جمع:'),
+      options: [['ox̌no-yen', 'ох̌но-йен'], ['ox̌no-en', 'ох̌но-ен'], ['ox̌no-nd', 'ох̌но-нд'], ['ox̌no-rd', 'ох̌но-рд']],
+      answer: 0,
+      why: T('В разговорнике форма множественного числа «друзья» записана именно так — ox̌no-yen. Окончания -nd и -rd относятся к падежам, а не к множественному числу.', 'Дар гуфтугӯнома шакли ҷамъи «дӯстон» ҳамин тавр сабт шудааст — ox̌no-yen. Пасвандҳои -nd ва -rd ба падежҳо дахл доранд, на ба шумораи ҷамъ.', 'In the phrasebook the plural "friends" is written exactly this way: ox̌no-yen. The endings -nd and -rd are case endings, not plural endings.', 'در کتابچهٔ مکالمه شکل جمع «دوستان» دقیقاً به همین صورت نوشته شده است: ox̌no-yen. پایانه‌های -nd و -rd مربوط به حالت دستوری هستند، نه جمع.'),
+      hint: T('Повторите урок 7: множественное число.', 'Дарси 7-ро такрор кунед: шумораи ҷамъ.', 'Review Lesson 7: plurals.', 'درس ۷ را مرور کنید: جمع.')
+    },
+    /* 5 — match, vocab (Урок 8) */
+    {
+      type: 'match', cat: 'vocab',
+      title: T('Числа 1–10', 'Ададҳои 1–10', 'Numbers 1–10', 'عددهای ۱ تا ۱۰'),
+      desc: UI.matchDesc,
+      rows: [['yīw', 'йӣw'], ['aray', 'арай'], ['pīnʒ', 'пӣнʒ'], ['wūvd', 'wӯвд'], ['ðīs', 'ðӣс']],
+      meanings: ['1', '3', '5', '7', '10'],
+      bank: [3, 1, 4, 0, 2],
+      why: T('yīw — 1, aray — 3, pīnʒ — 5, wūvd — 7, ðīs — 10.', 'yīw — 1, aray — 3, pīnʒ — 5, wūvd — 7, ðīs — 10.', 'yīw is 1, aray is 3, pīnʒ is 5, wūvd is 7, ðīs is 10.', 'yīw یک، aray سه، pīnʒ پنج، wūvd هفت و ðīs ده است.'),
+      hint: T('Повторите урок 8: числа от 1 до 10.', 'Дарси 8-ро такрор кунед: ададҳо аз 1 то 10.', 'Review Lesson 8: numbers 1 to 10.', 'درس ۸ را مرور کنید: عددهای ۱ تا ۱۰.')
+    },
+    /* 6 — order, grammar (Урок 8) */
+    {
+      type: 'order', cat: 'grammar',
+      title: T('Взвесьте мне полкило', 'Ба ман ним кило баркашед', 'Weigh half a kilo for me', 'نیم کیلو برای من بکشید'),
+      desc: T('Соберите фразу. Нажимайте на слова по порядку.', 'Ибораро ҷамъ кунед. Калимаҳоро ба тартиб пахш кунед.', 'Build the phrase. Tap the words in order.', 'عبارت را بسازید. روی واژه‌ها به ترتیب بزنید.'),
+      target: T('взвесьте мне полкило', 'ба ман ним кило баркашед', 'weigh half a kilo for me', 'نیم کیلو برای من بکشید'),
+      words: [['nim', 'ним'], ['kilo', 'кило'], ['mu-rd', 'му-рд'], ['taž', 'таж'], ['lap', 'лап'], ['tu-rd', 'ту-рд']],
+      bank: [4, 2, 5, 0, 3, 1],
+      answer: [0, 1, 2, 3],
+      why: T('nim («половина») + kilo («кило») + mu-rd («мне») + taž («взвесьте»). Слова lap и tu-rd лишние.', 'nim («ним») + kilo («кило») + mu-rd («ба ман») + taž («баркашед»). Калимаҳои lap ва tu-rd зиёдатианд.', 'nim ("half") + kilo ("kilo") + mu-rd ("for me") + taž ("weigh"). The words lap and tu-rd are distractors.', 'nim («نصف») + kilo («کیلو») + mu-rd («برای من») + taž («بکشید»). واژه‌های lap و tu-rd اضافی هستند.'),
+      hint: T('Повторите урок 8: меры (nim kilo).', 'Дарси 8-ро такрор кунед: ченакҳо (nim kilo).', 'Review Lesson 8: measures (nim kilo).', 'درس ۸ را مرور کنید: اندازه‌ها (nim kilo).')
+    },
+    /* 7 — gap, grammar (Урок 9) */
+    {
+      type: 'gap', cat: 'grammar',
+      title: T('У меня есть жена', 'Ман зан дорам', 'I have a wife', 'من همسر دارم'),
+      desc: T('Вставьте нужную форму местоимения.', 'Шакли дурусти ҷонишинро гузоред.', 'Insert the right pronoun form.', 'شکل درست ضمیر را بگذارید.'),
+      after: ['γin yast', 'γин йаст'],
+      sub: T('у меня есть жена', 'ман зан дорам', 'I have a wife', 'من همسر دارم'),
+      options: [['mu-nd', 'му-нд'], ['mu-rd', 'му-рд'], ['tu-nd', 'ту-нд'], ['uz', 'уз']],
+      answer: 0,
+      why: T('«У меня» — mu-nd (mund γin yast). mu-rd значит «мне», tu-nd — «у тебя / у вас», uz — «я».', '«Дар ман» — mu-nd (mund γin yast). mu-rd — «ба ман», tu-nd — «дар ту / шумо», uz — «ман».', '"I have" is mu-nd (mund γin yast). mu-rd means "to/for me", tu-nd "you have", uz "I".', '«من دارم» می‌شود mu-nd (mund γin yast). mu-rd یعنی «به من»، tu-nd «تو/شما دارید»، uz «من».'),
+      hint: T('Повторите урок 9: окончания -nd и -rd.', 'Дарси 9-ро такрор кунед: пасвандҳои -nd ва -rd.', 'Review Lesson 9: endings -nd and -rd.', 'درس ۹ را مرور کنید: پایانه‌های -nd و -rd.')
+    },
+    /* 8 — choice, vocab (Урок 9) */
+    {
+      type: 'choice', cat: 'vocab',
+      title: T('Обращения', 'Муроҷиатҳо', 'Forms of address', 'خطاب‌ها'),
+      desc: T('Выберите правильное обращение.', 'Муроҷиати дурустро интихоб кунед.', 'Choose the right form of address.', 'خطاب درست را انتخاب کنید.'),
+      askText: T('Как обратиться к пожилому мужчине?', 'Ба марди солхӯрда чӣ тавр муроҷиат мекунанд?', 'How do you address an older man?', 'چگونه یک مرد مسن را خطاب می‌کنند؟'),
+      options: [['makī', 'макӣ'], ['virod', 'вирод'], ['yax', 'йах'], ['xola', 'хола']],
+      answer: 0,
+      why: T('makī — к пожилому мужчине, virod — к юноше, yax — к девушке, xola — к замужней женщине.', 'makī — ба марди солхӯрда, virod — ба ҷавон, yax — ба духтар, xola — ба зан.', 'makī is for an older man, virod for a young man, yax for a young woman, xola for a married woman.', 'makī برای مرد مسن، virod برای پسر جوان، yax برای دختر جوان، xola برای زن متأهل.'),
+      hint: T('Повторите урок 9: обращения.', 'Дарси 9-ро такрор кунед: муроҷиатҳо.', 'Review Lesson 9: forms of address.', 'درس ۹ را مرور کنید: خطاب‌ها.')
+    },
+    /* 9 — order, grammar (Уроки 6–7) */
+    {
+      type: 'order', cat: 'grammar',
+      title: T('Приходите ко мне домой', 'Ба хонаи ман биёед', 'Come to my house', 'به خانهٔ من بیایید'),
+      desc: T('Соберите фразу. Нажимайте на слова по порядку.', 'Ибораро ҷамъ кунед. Калимаҳоро ба тартиб пахш кунед.', 'Build the phrase. Tap the words in order.', 'عبارت را بسازید. روی واژه‌ها به ترتیب بزنید.'),
+      target: T('приходите ко мне домой', 'ба хонаи ман биёед', 'come to my house', 'به خانهٔ من بیایید'),
+      words: [['tar', 'тар'], ['mu', 'му'], ['čid', 'чид'], ['mis', 'мис'], ['ya', 'йа'], ['uz', 'уз'], ['dewol', 'деwол']],
+      bank: [5, 2, 6, 0, 4, 1, 3],
+      answer: [0, 1, 2, 3, 4],
+      why: T('tar mu čid mis ya — «приходите ко мне домой». Обратите внимание: здесь ya означает «приходите», а в уроке 2 слово ya было местоимением «она».', 'tar mu čid mis ya — «ба хонаи ман биёед». Диққат: дар ин ҷо ya маънои «биёед» дорад, дар дарси 2 бошад ya ҷонишини «вай» (зан) буд.', 'tar mu čid mis ya means "come to my house". Note: here ya means "come", whereas in Lesson 2 ya was the pronoun "she".', 'tar mu čid mis ya یعنی «به خانهٔ من بیایید». توجه: اینجا ya معنی «بیایید» دارد، اما در درس ۲ ضمیر «او» (مونث) بود.'),
+      hint: T('Повторите уроки 6 и 7: mu и фраза tar mu čid mis ya.', 'Дарсҳои 6 ва 7-ро такрор кунед: mu ва ибораи tar mu čid mis ya.', 'Review Lessons 6 and 7: mu and the phrase tar mu čid mis ya.', 'درس‌های ۶ و ۷ را مرور کنید: mu و عبارت tar mu čid mis ya.')
+    },
+    /* 10 — finish */
+    { type: 'finish' }
+  ];
+
+  var LEARNED = [
+    T('семья', 'оила', 'family', 'خانواده'),
+    'mu / tu',
+    T('дом', 'хона', 'house', 'خانه'),
+    '-yen',
+    T('числа 1–10', 'ададҳои 1–10', 'numbers 1–10', 'عددهای ۱ تا ۱۰'),
+    'nim kilo',
+    '-nd / -rd',
+    T('обращения', 'муроҷиатҳо', 'forms of address', 'خطاب‌ها')
+  ];
+  var PRACTICE = STEPS.filter(function (s) { return s.type !== 'finish'; }).length;
+  var state, completed = false;
+
+  function freshStep(i) {
+    var s = STEPS[i];
+    var f = { checked: false, ok: false, whyOpen: false, tries: 0, gapVal: null, choiceVal: null, matchVals: [], matchActive: null, orderVals: [] };
+    if (s && s.type === 'match') for (var k = 0; k < s.rows.length; k++) f.matchVals.push(null);
+    return f;
+  }
+  function cur() {
+    if (!state.history[state.step]) state.history[state.step] = freshStep(state.step);
+    return state.history[state.step];
+  }
+  function init() { state = { step: 0, screen: 'lesson', history: {}, tipDone: false }; render(); }
+
+  function activeIdx(st) {
+    if (st.matchActive !== null && st.matchVals[st.matchActive] === null) return st.matchActive;
+    return st.matchVals.indexOf(null);
+  }
+  function isReady() {
+    var s = STEPS[state.step], st = cur();
+    if (s.type === 'gap') return st.gapVal !== null;
+    if (s.type === 'choice') return st.choiceVal !== null;
+    if (s.type === 'order') return st.orderVals.length > 0;
+    if (s.type === 'match') return st.matchVals.every(function (v) { return v !== null; });
+    return true;
+  }
+  function evaluate() {
+    var s = STEPS[state.step], st = cur();
+    if (s.type === 'gap') return st.gapVal === s.answer;
+    if (s.type === 'choice') return st.choiceVal === s.answer;
+    if (s.type === 'order') return st.orderVals.length === s.answer.length && s.answer.every(function (a, k) { return a === st.orderVals[k]; });
+    return st.matchVals.every(function (v, i) { return v === i; });
+  }
+  function firstTryCount() {
+    var n = 0;
+    STEPS.forEach(function (s, i) {
+      if (s.type === 'finish') return;
+      var h = state.history[i];
+      if (h && h.ok && h.tries === 0) n += 1;
+    });
+    return n;
+  }
+
+  function optHtml(o) { return Array.isArray(o) ? bi(o[0], o[1]) : L(o); }
+  function rowHtml(r) { return Array.isArray(r) ? bi(r[0], r[1]) : '<span class="match-lbl">' + L(r) + '</span>'; }
+
+  function renderPractice(s) {
+    var st = cur(), html = '', cls, locked = st.checked && st.ok;
+    if (s.type === 'gap') {
+      var ch = st.gapVal !== null ? s.options[st.gapVal] : null;
+      cls = 'slot' + (ch ? ' filled' : (st.checked ? '' : ' active')) + (st.checked ? (st.ok ? ' correct' : ' wrong') : '');
+      html += '<div class="prompt-card"><div class="prompt-stack"><div class="prompt-line">' +
+        (s.before ? bi(s.before[0], s.before[1]) : '') +
+        '<button class="' + cls + '" data-act="slot" data-i="0"' + (locked ? ' disabled' : '') + ' aria-label="' + U('slotAria') + '">' + (ch ? bi(ch[0], ch[1]) : '&nbsp;') + '</button>' +
+        (s.after ? bi(s.after[0], s.after[1]) : '') + '</div></div>' +
+        (s.sub ? '<div class="prompt-sub">«' + L(s.sub) + '»</div>' : '') + '</div>';
+    }
+    if (s.type === 'match') {
+      var act = st.checked ? -1 : activeIdx(st);
+      if (!state.tipDone) {
+        html += '<div class="tip"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="8" stroke="#5865F2" stroke-width="1.6"/><path d="M9 8v4.2M9 5.4v.1" stroke="#5865F2" stroke-width="1.8" stroke-linecap="round"/></svg><span>' + U('matchTip') + '</span></div>';
+      }
+      html += '<div class="prompt-card"><div class="match-list">';
+      s.rows.forEach(function (r, i) {
+        var v = st.matchVals[i];
+        cls = 'slot' + (v !== null ? ' filled' : '') + (i === act ? ' active' : '') + (st.checked ? (v === i ? ' correct' : ' wrong') : '');
+        html += '<div class="match-row">' + rowHtml(r) + '<button class="' + cls + '" data-act="slot" data-i="' + i + '"' + (locked ? ' disabled' : '') + ' aria-label="' + U('slotAria') + '">' + (v !== null ? optHtml(s.meanings[v]) : '&nbsp;') + '</button></div>';
+      });
+      html += '</div></div>';
+    }
+    if (s.type === 'order') {
+      var lineCls = 'order-line' + (st.orderVals.length ? ' has' : '') + (st.checked ? (st.ok ? ' correct' : ' wrong') : '');
+      html += '<div class="prompt-card"><div class="prompt-stack"><div class="prompt-line order-wrap"><span class="prompt-dash">—</span><div class="' + lineCls + '" role="group" aria-label="' + U('orderAria') + '">';
+      if (st.orderVals.length) {
+        st.orderVals.forEach(function (w) {
+          html += '<button class="pill" data-act="unplace" data-i="' + w + '"' + (locked ? ' disabled' : '') + '>' + bi(s.words[w][0], s.words[w][1]) + '</button>';
+        });
+      } else {
+        html += '<span class="order-empty">' + U('orderEmpty') + '</span>';
+      }
+      html += '</div></div></div><div class="prompt-sub">«' + L(s.target) + '»</div></div>';
+    }
+    if (s.type === 'choice') {
+      html += '<div class="prompt-card"><div class="prompt-big">' + L(s.askText) + '</div></div><div class="choice-list">';
+      s.options.forEach(function (o, i) {
+        cls = 'choice-btn';
+        if (st.checked) { if (i === s.answer && st.ok) cls += ' correct'; else if (i === st.choiceVal && !st.ok) cls += ' wrong'; }
+        else if (st.choiceVal === i) cls += ' selected';
+        html += '<button class="' + cls + '" data-act="opt" data-i="' + i + '"' + (locked ? ' disabled' : '') + '>' + optHtml(o) + '</button>';
+      });
+      html += '</div>';
+    }
+    return html;
+  }
+
+  function renderBank(s) {
+    var st = cur(), html = '', locked = st.checked && st.ok;
+    if (s.type === 'gap') s.options.forEach(function (o, i) {
+      html += '<button class="chip' + (st.gapVal === i ? ' used' : '') + '" data-act="chip" data-i="' + i + '"' + (locked ? ' disabled' : '') + '>' + bi(o[0], o[1]) + '</button>';
+    });
+    if (s.type === 'match') s.bank.forEach(function (m) {
+      html += '<button class="chip' + (st.matchVals.indexOf(m) !== -1 ? ' used' : '') + '" data-act="chip" data-i="' + m + '"' + (locked ? ' disabled' : '') + '>' + optHtml(s.meanings[m]) + '</button>';
+    });
+    if (s.type === 'order') s.bank.forEach(function (w) {
+      html += '<button class="chip' + (st.orderVals.indexOf(w) !== -1 ? ' used' : '') + '" data-act="chip" data-i="' + w + '"' + (locked ? ' disabled' : '') + '>' + bi(s.words[w][0], s.words[w][1]) + '</button>';
+    });
+    return html ? '<div class="word-bank">' + html + '</div>' : '';
+  }
+
+  function renderFinish() {
+    completed = true;
+    var acc = Math.round((firstTryCount() / PRACTICE) * 100), xp = 10 + firstTryCount() * 5;
+    $('content').innerHTML = '<div class="finish-wrap"><div class="trophy"><svg width="46" height="46" viewBox="0 0 46 46" fill="none" aria-hidden="true"><path d="M11 24.5 19.5 33 35 14" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+      '<h1 class="finish-title">' + U('finishTitle') + '</h1><p class="step-desc">' + U('finishSub') + '</p>' +
+      '<div class="finish-stats"><div class="stat-card"><b>+' + xp + ' XP</b><span>' + U('xp') + '</span></div><div class="stat-card"><b>' + acc + '%</b><span>' + U('firstTry') + '</span></div></div>' +
+      '<div class="card learned"><div class="group-label">' + U('learned') + '</div><div class="learned-tags">' +
+      LEARNED.map(function (w) { return '<span class="tag">' + L(w) + '</span>'; }).join('') + '</div></div>' +
+      '<details class="sources"><summary>' + U('sources') + '</summary><p>' + U('sourcesBody') + ' <span dir="auto">' + U('citation') + '</span></p></details></div>';
+    $('bottom').innerHTML = '<div class="action-row wrap"><button class="ghost-cta" data-act="toList">' + U('toList') + '</button><button class="cta-btn green" data-act="restart">' + U('restart') + '</button></div>';
+  }
+
+  function renderList() {
+    $('content').innerHTML = '<div class="step-kicker">' + U('listKicker') + '</div><h1 class="step-title">' + U('listTitle') + '</h1>' +
+      '<div class="lesson-card"><div class="lesson-ico">10</div><div class="lesson-info"><b>' + U('lessonName') + '</b>' + (completed ? '<span>' + U('done') + '</span>' : '') + '</div></div>' +
+      '<p class="step-desc">' + U('soon') + '</p>';
+    $('bottom').innerHTML = '<div class="action-row"><button class="cta-btn green" data-act="restart">' + U('restart') + '</button></div>';
+    $('content').scrollTop = 0;
+  }
+
+  function applyLang() {
+    var app = $('app');
+    app.setAttribute('lang', lang === 'tj' ? 'tg' : lang);
+    app.setAttribute('dir', lang === 'fa' ? 'rtl' : 'ltr');
+    $('stuckLbl').textContent = U('stuck');
+    $('stuckBtn').setAttribute('aria-label', U('stuck'));
+    $('exitBtn').setAttribute('aria-label', U('exitAria'));
+    $('backBtn').setAttribute('aria-label', U('backAria'));
+    $('progressTrack').setAttribute('aria-label', U('progressAria'));
+    Array.prototype.forEach.call($('langSeg').querySelectorAll('button'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false');
+    });
+  }
+
+  function render() {
+    applyLang();
+    var app = $('app'), isList = state.screen === 'list';
+    app.classList.toggle('is-list', isList);
+    if (isList) { renderList(); return; }
+
+    var s = STEPS[state.step], st = cur();
+    var pct = Math.round(((state.step + 1) / STEPS.length) * 100);
+    $('progressFill').style.width = pct + '%';
+    $('progressTrack').setAttribute('aria-valuenow', pct);
+    var hideBack = state.step === 0 || s.type === 'finish';
+    $('backBtn').classList.toggle('is-off', hideBack);
+    $('backBtn').setAttribute('aria-hidden', hideBack ? 'true' : 'false');
+    $('backBtn').tabIndex = hideBack ? -1 : 0;
+    if (s.type === 'finish') { renderFinish(); return; }
+
+    var catLabel = s.cat === 'grammar' ? U('grammar') : U('vocab');
+    var html = '<div class="step-kicker">' + catLabel + ' · ' + U('step') + ' ' + (state.step + 1) + ' ' + U('of') + ' ' + STEPS.length + '</div>' +
+      '<h1 class="step-title">' + L(s.title) + '</h1><p class="step-desc">' + L(s.desc) + '</p>' +
+      renderPractice(s);
+    var scroller = $('content'), key = 'lesson:' + state.step;
+    var keep = scroller.getAttribute('data-key') === key ? scroller.scrollTop : 0;
+    scroller.innerHTML = html;
+    scroller.setAttribute('data-key', key);
+    scroller.scrollTop = keep;
+
+    var bottom = renderBank(s);
+    if (st.checked) {
+      bottom += '<div class="feedback ' + (st.ok ? 'ok' : 'bad') + '" role="status"><div class="feedback-title">' + (st.ok ? U('great') : U('wrong')) + '</div>' +
+        '<button class="why-toggle" data-act="why">' + (st.whyOpen ? U('whyClose') : U('whyOpen')) + '</button>' +
+        (st.whyOpen ? '<div class="why-box">' + L(s.why) + '</div>' : '') + '</div>';
+    }
+    var cta;
+    if (!st.checked) cta = '<button class="util-btn" data-act="reset" aria-label="' + U('resetAria') + '">↺</button><button class="cta-btn" data-act="check"' + (isReady() ? '' : ' disabled') + '>' + U('check') + '</button>';
+    else if (st.ok) cta = '<button class="cta-btn green" data-act="next">' + U('next') + '</button>';
+    else cta = '<button class="cta-btn orange" data-act="retry">' + U('retry') + '</button>';
+    bottom += '<div class="action-row">' + cta + '</div>';
+    $('bottom').innerHTML = bottom;
+  }
+
+  function openModal(html) { $('modal').innerHTML = html; $('overlay').hidden = false; }
+  function closeModal() { $('overlay').hidden = true; }
+  function go(n) { state.step = n; render(); }
+
+  function onAction(act, i) {
+    var s = STEPS[state.step], st = cur(), locked = st.checked && st.ok;
+    if (act === 'hint') {
+      openModal('<h3>' + U('hintTitle') + '</h3><p>' + (s.hint ? L(s.hint) : '') + '</p><button class="cta-btn" data-act="close">' + U('gotIt') + '</button>');
+    } else if (act === 'exit') {
+      openModal('<h3>' + U('exitTitle') + '</h3><p>' + U('exitText') + '</p><button class="cta-btn" data-act="close">' + U('stay') + '</button><button class="ghost-btn" data-act="toList">' + U('exitLesson') + '</button>');
+    } else if (act === 'close') { closeModal();
+    } else if (act === 'restart') { closeModal(); init(); $('content').scrollTop = 0;
+    } else if (act === 'toList') { closeModal(); state.screen = 'list'; render();
+    } else if (act === 'back') { if (state.step > 0) go(state.step - 1);
+    } else if (act === 'next') { go(state.step + 1);
+    } else if (act === 'chip' && !locked) {
+      st.checked = false;
+      if (s.type === 'gap') st.gapVal = i;
+      else if (s.type === 'match') {
+        if (st.matchVals.indexOf(i) === -1) {
+          var a = activeIdx(st);
+          if (a !== -1) { st.matchVals[a] = i; st.matchActive = null; }
+        }
+      } else if (s.type === 'order') {
+        if (st.orderVals.indexOf(i) === -1) st.orderVals.push(i);
+      }
+      render();
+    } else if (act === 'slot' && !locked) {
+      st.checked = false;
+      if (s.type === 'gap') st.gapVal = null;
+      if (s.type === 'match') {
+        if (st.matchVals[i] !== null) { st.matchVals[i] = null; state.tipDone = true; }
+        st.matchActive = i;
+      }
+      render();
+    } else if (act === 'unplace' && !locked) {
+      st.checked = false;
+      st.orderVals = st.orderVals.filter(function (w) { return w !== i; });
+      render();
+    } else if (act === 'opt' && !locked) { st.checked = false; st.choiceVal = i; render();
+    } else if (act === 'reset' || act === 'retry') {
+      var tries = st.tries;
+      state.history[state.step] = freshStep(state.step);
+      state.history[state.step].tries = tries;
+      render();
+    } else if (act === 'check') {
+      if (!isReady()) return;
+      st.ok = evaluate(); st.checked = true; st.whyOpen = false;
+      if (!st.ok) st.tries += 1;
+      render();
+    } else if (act === 'why') { st.whyOpen = !st.whyOpen; render(); }
+  }
+
+  $('app').addEventListener('click', function (e) {
+    var lb = e.target.closest ? e.target.closest('[data-lang]') : null;
+    if (lb) {
+      lang = lb.getAttribute('data-lang');
+      try { localStorage.setItem('aria-lang', lang); } catch (err) {}
+      if (!$('overlay').hidden) closeModal();
+      render();
+      return;
+    }
+    var t = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!t || t.disabled) return;
+    var i = t.getAttribute('data-i');
+    onAction(t.getAttribute('data-act'), i === null ? null : parseInt(i, 10));
+  });
+  $('overlay').addEventListener('click', function (e) { if (e.target === $('overlay')) closeModal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+
+  init();
+})();
+</script>
+
+</body>
+</html>

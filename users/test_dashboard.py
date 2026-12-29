@@ -125,7 +125,12 @@ class LessonsTabTests(TestCase):
         self.assertContains(response, 'interface/js/lessons.js')
         self.assertContains(response, 'class="lesson-embed"')
         self.assertContains(response, 'lessons-shughni.html')
+        self.assertContains(response, 'id="course-toggle"')
+        self.assertNotContains(response, 'class="lang-seg"')
         self.assertNotContains(response, 'soon_badge')
+        content = response.content.decode()
+        self.assertLess(content.index('<div class="topbar-row">'), content.index('id="course-toggle"'))
+        self.assertLess(content.index('id="course-toggle"'), content.index('<div class="topbar-right">'))
 
 
 class DictionaryTabTests(TestCase):

@@ -677,6 +677,141 @@ class ChatApiTests(TestCase):
             ['Persisted message'],
         )
 
+    def test_direct_message_history_loads_ten_newest_then_pages_older(self):
+        conversation = self.create_conversation()
+        messages = [
+            ChatMessage.objects.create(
+                conversation=conversation,
+                sender=self.sender,
+                content=f'Direct message {index}',
+            )
+            for index in range(15)
+        ]
+        url = reverse('chats:messages', args=[conversation.pk])
+
+        recent = self.client.get(url).json()
+        self.assertEqual(
+            [message['content'] for message in recent['messages']],
+            [f'Direct message {index}' for index in range(5, 15)],
+        )
+        self.assertTrue(recent['has_more'])
+        self.assertEqual(recent['next_before'], messages[5].pk)
+
+        older = self.client.get(
+            url,
+            {'before': recent['next_before']},
+        ).json()
+        self.assertEqual(
+            [message['content'] for message in older['messages']],
+            [f'Direct message {index}' for index in range(5)],
+        )
+        self.assertFalse(older['has_more'])
+        self.assertIsNone(older['next_before'])
+        self.assertEqual(self.client.get(url, {'before': 'invalid'}).status_code, 400)
+        first_user, second_user = sorted(
+            (self.outsider, self.recipient),
+            key=lambda user: user.pk,
+        )
+        other_conversation = DirectConversation.objects.create(
+            first_user=first_user,
+            second_user=second_user,
+        )
+        foreign_message = ChatMessage.objects.create(
+            conversation=other_conversation,
+            sender=self.outsider,
+            content='Not part of this conversation',
+        )
+        self.assertEqual(
+            self.client.get(url, {'before': foreign_message.pk}).status_code,
+            400,
+        )
+
+    def test_chat_detail_html_renders_only_ten_recent_messages(self):
+        conversation = self.create_conversation()
+        for index in range(15):
+            ChatMessage.objects.create(
+                conversation=conversation,
+                sender=self.sender,
+                content=f'Visible message {index}',
+            )
+
+        response = self.client.get(
+            reverse('app'),
+            {
+                'tab': 'chats',
+                'folder': 'primary',
+                'chat': str(conversation.pk),
+            },
+        )
+
+        self.assertContains(response, 'data-has-older-messages="true"')
+        self.assertNotContains(response, 'Visible message 4')
+        for index in range(5, 15):
+            self.assertContains(response, f'Visible message {index}')
+
+    def test_chat_page_exposes_ten_recent_conversations_for_offline_prefetch(self):
+        now = timezone.now()
+        conversation_ids = []
+        for index in range(12):
+            peer = User.objects.create_user(username=f'offline-peer-{index}')
+            first_user, second_user = sorted(
+                (self.sender, peer),
+                key=lambda user: user.pk,
+            )
+            conversation = DirectConversation.objects.create(
+                first_user=first_user,
+                second_user=second_user,
+            )
+            ConversationMember.objects.create(
+                conversation=conversation,
+                user=self.sender,
+            )
+            ConversationMember.objects.create(
+                conversation=conversation,
+                user=peer,
+            )
+            message = ChatMessage.objects.create(
+                conversation=conversation,
+                sender=peer,
+                content=f'Recent message {index}',
+            )
+            ChatMessage.objects.filter(pk=message.pk).update(
+                created_at=now + timedelta(seconds=index),
+            )
+            conversation_ids.append(str(conversation.pk))
+
+        response = self.client.get(reverse('app'), {'tab': 'chats'})
+        prefetched = response.context['offline_chat_prefetch']
+
+        self.assertEqual(len(prefetched), 10)
+        self.assertIn(conversation_ids[-1], prefetched[0])
+        self.assertNotIn(conversation_ids[0], ''.join(prefetched))
+        self.assertContains(response, 'id="offline-chat-prefetch"')
+
+    def test_offline_chat_prefetch_does_not_mark_a_conversation_read(self):
+        conversation = self.create_conversation()
+        last_read_at = timezone.now() - timedelta(days=1)
+        ConversationMember.objects.filter(
+            conversation=conversation,
+            user=self.sender,
+        ).update(last_read_at=last_read_at)
+
+        self.client.get(
+            reverse('app'),
+            {
+                'tab': 'chats',
+                'folder': 'primary',
+                'chat': str(conversation.pk),
+            },
+            HTTP_X_ARIA_OFFLINE_PREFETCH='1',
+        )
+
+        membership = ConversationMember.objects.get(
+            conversation=conversation,
+            user=self.sender,
+        )
+        self.assertEqual(membership.last_read_at, last_read_at)
+
     def test_blocking_preserves_direct_chat_but_prevents_sending_and_requests(self):
         conversation = self.create_conversation()
         ChatMessage.objects.create(
@@ -950,6 +1085,42 @@ class ChatApiTests(TestCase):
         self.client.force_login(self.outsider)
         response = self.client.get(url)
         self.assertEqual(response.status_code, 404)
+
+    def test_group_message_history_loads_ten_newest_then_pages_older(self):
+        group = GroupConversation.objects.create(
+            creator=self.sender,
+            name='Paged practice',
+        )
+        GroupMember.objects.create(group=group, user=self.sender)
+        GroupMember.objects.create(group=group, user=self.recipient)
+        messages = [
+            GroupChatMessage.objects.create(
+                group=group,
+                sender=self.sender,
+                content=f'Group message {index}',
+            )
+            for index in range(15)
+        ]
+        url = reverse('chats:group-messages', args=[group.pk])
+
+        recent = self.client.get(url).json()
+        self.assertEqual(
+            [message['content'] for message in recent['messages']],
+            [f'Group message {index}' for index in range(5, 15)],
+        )
+        self.assertTrue(recent['has_more'])
+        self.assertEqual(recent['next_before'], messages[5].pk)
+
+        older = self.client.get(
+            url,
+            {'before': recent['next_before']},
+        ).json()
+        self.assertEqual(
+            [message['content'] for message in older['messages']],
+            [f'Group message {index}' for index in range(5)],
+        )
+        self.assertFalse(older['has_more'])
+        self.assertIsNone(older['next_before'])
 
 
 class ChatWebSocketTests(TestCase):

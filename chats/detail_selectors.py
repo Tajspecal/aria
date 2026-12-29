@@ -11,7 +11,7 @@ from chats.models import (
 )
 from users.models import ChannelSubscription, ProfileBlock
 
-from .api_common import _with_group_delivery_counts
+from .api_common import CHAT_MESSAGES_PAGE_SIZE, _with_group_delivery_counts
 from .presenters import (
     _chat_time,
     _direct_chat_data,
@@ -66,15 +66,21 @@ def _group_detail(user, chat_id):
             ),
             'role': group_member.role,
         })
-    group_messages = _with_group_delivery_counts(
-        group.messages.select_related(
-            'sender',
-            'sender__profile',
-        ).order_by(
-            '-created_at',
-            '-pk',
-        ),
-    )[:100][::-1]
+    group_messages = list(
+        _with_group_delivery_counts(
+            group.messages.select_related(
+                'sender',
+                'sender__profile',
+            ).order_by(
+                '-created_at',
+                '-pk',
+            ),
+        )[:CHAT_MESSAGES_PAGE_SIZE + 1],
+    )
+    selected_chat['has_more_messages'] = (
+        len(group_messages) > CHAT_MESSAGES_PAGE_SIZE
+    )
+    group_messages = group_messages[:CHAT_MESSAGES_PAGE_SIZE][::-1]
     selected_chat['messages'] = [
         {
             'side': (
@@ -190,6 +196,18 @@ def _direct_detail(user, chat_id, blocked_user_ids):
         blocker=user,
         blocked_id=other_user_id,
     ).exists()
+    direct_messages = list(
+        conversation.messages.select_related(
+            'sender',
+            'sender__profile',
+        ).order_by(
+            '-created_at',
+            '-pk',
+        )[:CHAT_MESSAGES_PAGE_SIZE + 1],
+    )
+    selected_chat['has_more_messages'] = (
+        len(direct_messages) > CHAT_MESSAGES_PAGE_SIZE
+    )
     selected_chat['messages'] = [
         {
             'side': 'outgoing' if item.sender_id == user.pk else 'incoming',
@@ -201,7 +219,7 @@ def _direct_detail(user, chat_id, blocked_user_ids):
                 'delivered' if item.delivered_at else 'sent'
             ) if item.sender_id == user.pk else '',
         }
-        for item in conversation.messages.order_by('-created_at', '-pk')[:100][::-1]
+        for item in direct_messages[:CHAT_MESSAGES_PAGE_SIZE][::-1]
     ]
     return selected_chat
 

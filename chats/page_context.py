@@ -288,7 +288,8 @@ def build_chat_page_context(request, profile, ui, active_tab):
             f'{reverse("app")}?{urlencode(selected_profile_params)}'
         )
 
-    _mark_chat_read(request.user, selected_chat)
+    if request.headers.get('X-Aria-Offline-Prefetch') != '1':
+        _mark_chat_read(request.user, selected_chat)
     chat_info_view, comments_view, selected_post, channel_comments = (
         _decorate_selected_chat(
             request,
@@ -299,6 +300,11 @@ def build_chat_page_context(request, profile, ui, active_tab):
         )
     )
     _decorate_chat_collections(chat_data, chat_folder, chat_params, ui)
+    offline_chat_prefetch = [
+        chat['detail_url']
+        for chat in chat_data['chats'][:10]
+        if chat.get('detail_url')
+    ] if active_tab == 'chats' and chat_folder == 'primary' else []
     chat_folders = [
         {
             'key': folder,
@@ -320,6 +326,7 @@ def build_chat_page_context(request, profile, ui, active_tab):
             else f'chat_filter_{chat_filter}'
         ],
         'chat_folders': chat_folders,
+        'offline_chat_prefetch': offline_chat_prefetch,
         'unread_counts': unread_counts,
         'chat_info_view': chat_info_view,
         'comments_view': comments_view,

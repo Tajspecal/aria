@@ -1,13 +1,18 @@
-const CACHE_NAME = 'aria-static-v17'; // Bump when shipping changes to cached static assets.
+const CACHE_NAME = 'aria-static-v17'; // Preserve existing offline data across worker updates.
 const APP_SHELL_URL = '/app/';
 const APP_CACHE_PREFIX = '/__aria_app_cache__/';
 const APP_IDENTITY_KEY = '/__aria_app_identity__';
 const APP_TABS = ['profile', 'lessons', 'games', 'dictionary', 'chats'];
+const APP_CHAT_LIST_URLS = [`${APP_SHELL_URL}?tab=chats&folder=channels`];
 const STATIC_PREFIX = '/static/interface/';
+const LESSON_STATIC_PREFIX = '/static/lessons/';
+const LESSON_DOCUMENT_URL = '/static/interface/lessons-shughni.html';
 const FONT_ORIGINS = new Set([
   'https://fonts.googleapis.com',
   'https://fonts.gstatic.com',
 ]);
+const MAX_CACHED_CHAT_ROUTES = 20;
+const MAX_CACHED_CHAT_APIS = 20;
 const PRECACHE_URLS = [
   '/static/interface/css/profile.css',
   '/static/interface/css/chats.css',
@@ -25,6 +30,9 @@ const PRECACHE_URLS = [
   '/static/interface/js/unread.js',
   '/static/interface/pwa/register.js',
   '/static/interface/pwa/manifest.webmanifest',
+  LESSON_DOCUMENT_URL,
+  '/static/lessons/lessons-shughni.css',
+  '/static/lessons/lessons-shughni.js',
   '/static/interface/img/aria-logo.svg',
   '/static/interface/pwa/icons/icon-192.png',
   '/static/interface/pwa/icons/icon-512.png',
@@ -58,6 +66,15 @@ self.addEventListener('activate', (event) => {
       ),
     ),
   );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const legacyChatKeys = (await cache.keys()).filter((key) => {
+      const keyUrl = new URL(key.url);
+      return keyUrl.origin === self.location.origin
+        && isChatApiCacheKey(keyUrl);
+    });
+    await Promise.all(legacyChatKeys.map((key) => cache.delete(key)));
+  })());
   event.waitUntil(self.clients.claim());
 });
 
@@ -74,6 +91,8 @@ self.addEventListener('message', (event) => {
 async function setAppIdentityAndCacheTabs(userId) {
   if (!userId) return;
   const cache = await caches.open(CACHE_NAME);
+  let chatListResponse = null;
+  let chatListResponseIsFresh = false;
   await cache.put(
     new Request(new URL(APP_IDENTITY_KEY, self.location.origin)),
     new Response(userId, { headers: { 'Content-Type': 'text/plain' } }),
@@ -86,6 +105,7 @@ async function setAppIdentityAndCacheTabs(userId) {
     const cachedTab = await cache.match(appCacheKey(userId, tab));
     if (cachedTab) {
       await cache.put(appRouteCacheKey(userId, url), cachedTab);
+      if (tab === 'chats') chatListResponse = cachedTab.clone();
       return;
     }
 
@@ -95,11 +115,140 @@ async function setAppIdentityAndCacheTabs(userId) {
       }));
       if (response.ok) {
         await cacheAppNavigationResponse(cache, userId, tab, response, url);
+        if (tab === 'chats') {
+          chatListResponse = response.clone();
+          chatListResponseIsFresh = true;
+        }
       }
     } catch (error) {
       console.warn('Aria could not cache app tab:', tab, error);
     }
   }));
+  await prefetchRecentChats(
+    cache,
+    userId,
+    chatListResponse,
+    chatListResponseIsFresh,
+  );
+  await Promise.all(APP_CHAT_LIST_URLS.map(async (route) => {
+    const url = new URL(route, self.location.origin);
+    if (await cache.match(appRouteCacheKey(userId, url))) return;
+    try {
+      const response = await fetch(new Request(url, {
+        credentials: 'same-origin',
+      }));
+      if (response.ok) {
+        await cacheAppNavigationResponse(cache, userId, 'chats', response, url);
+      } else {
+        console.warn(
+          'Aria could not cache a chat folder:',
+          route,
+          response.status,
+        );
+      }
+    } catch (error) {
+      console.warn('Aria could not cache a chat folder:', route, error);
+    }
+  }));
+}
+
+async function prefetchRecentChats(cache, userId, initialResponse, responseIsFresh) {
+  const listUrl = new URL(`${APP_SHELL_URL}?tab=chats`, self.location.origin);
+  let chatListResponse = initialResponse;
+  let chatListIsFresh = responseIsFresh;
+  if (!chatListIsFresh) {
+    try {
+      const response = await fetch(new Request(listUrl, {
+        credentials: 'same-origin',
+      }));
+      if (response.ok) {
+        await cacheAppNavigationResponse(
+          cache,
+          userId,
+          'chats',
+          response,
+          listUrl,
+        );
+        chatListResponse = response;
+        chatListIsFresh = true;
+      } else {
+        console.warn(
+          'Aria could not refresh the chat list for offline use:',
+          response.status,
+        );
+      }
+    } catch (error) {
+      console.warn('Aria could not refresh the chat list for offline use:', error);
+    }
+  }
+
+  if (!chatListResponse) {
+    chatListResponse = await cache.match(appRouteCacheKey(userId, listUrl))
+      || await cache.match(appCacheKey(userId, 'chats'));
+  }
+  if (!chatListResponse) return;
+
+  const html = await chatListResponse.text();
+  const marker = '<script id="offline-chat-prefetch" type="application/json">';
+  const dataStart = html.indexOf(marker);
+  if (dataStart === -1) return;
+  const jsonStart = dataStart + marker.length;
+  const jsonEnd = html.indexOf('</script>', jsonStart);
+  if (jsonEnd === -1) {
+    console.error('Aria could not read offline chat routes from the chat page.');
+    return;
+  }
+
+  let chatRoutes;
+  try {
+    chatRoutes = JSON.parse(html.slice(jsonStart, jsonEnd));
+  } catch (error) {
+    console.error('Aria could not parse offline chat routes:', error);
+    return;
+  }
+  if (!Array.isArray(chatRoutes)) {
+    console.error('Aria received invalid offline chat routes.');
+    return;
+  }
+
+  const routes = chatRoutes.slice(0, 10).map((route) =>
+    new URL(route, self.location.origin),
+  ).filter((url) =>
+    url.origin === self.location.origin
+    && isCacheableChatRoute(url)
+    && url.searchParams.has('chat'),
+  );
+  for (let index = 0; index < routes.length; index += 3) {
+    await Promise.all(routes.slice(index, index + 3).map(async (url) => {
+      const routeKey = appRouteCacheKey(userId, url);
+      if (!chatListIsFresh && await cache.match(routeKey)) return;
+      if (!chatListIsFresh) return;
+
+      try {
+        const response = await fetch(new Request(url, {
+          credentials: 'same-origin',
+          headers: { 'X-Aria-Offline-Prefetch': '1' },
+        }));
+        if (response.ok) {
+          await cacheAppNavigationResponse(
+            cache,
+            userId,
+            'chats',
+            response,
+            url,
+          );
+        } else {
+          console.warn(
+            'Aria could not pre-cache a recent chat:',
+            url.href,
+            response.status,
+          );
+        }
+      } catch (error) {
+        console.warn('Aria could not pre-cache a recent chat:', url.href, error);
+      }
+    }));
+  }
 }
 
 function appTabFromUrl(url) {
@@ -123,6 +272,7 @@ function appRouteCacheKey(userId, url) {
 }
 
 function isCacheableAppRoute(url) {
+  if (isCacheableChatRoute(url)) return true;
   if (url.pathname !== '/app/') return false;
   const params = [...url.searchParams.entries()];
   if (params.length === 0) return true;
@@ -138,6 +288,77 @@ function isCacheableAppRoute(url) {
     && params[0][1] === 'settings';
 }
 
+function isAppTabShellRoute(url) {
+  if (url.pathname !== '/app/') return false;
+  const params = [...url.searchParams.entries()];
+  return params.length === 0
+    || (
+      params.length === 1
+      && params[0][0] === 'tab'
+      && APP_TABS.includes(params[0][1])
+    );
+}
+
+function isCacheableChatRoute(url) {
+  if (url.pathname !== '/app/') return false;
+  const entries = [...url.searchParams.entries()];
+  const params = new Map(entries);
+  if (
+    params.size !== entries.length
+    || params.get('tab') !== 'chats'
+    || !['primary', 'channels'].includes(params.get('folder') || 'primary')
+    || !['all', 'unread', 'online'].includes(params.get('filter') || 'all')
+  ) {
+    return false;
+  }
+
+  const allowedParams = new Set([
+    'tab',
+    'folder',
+    'filter',
+    'chat',
+    'info',
+    'comments',
+  ]);
+  if (entries.some(([key]) => !allowedParams.has(key))) return false;
+
+  const chatId = params.get('chat');
+  const info = params.get('info');
+  const comments = params.get('comments');
+  if (chatId && !/^[A-Za-z0-9_-]{1,80}$/.test(chatId)) return false;
+  if (info && info !== '1') return false;
+  if (comments && !/^[A-Za-z0-9_-]{1,80}$/.test(comments)) return false;
+  return (!info && !comments) || Boolean(chatId);
+}
+
+async function trimCachedChatRoutes(cache, userId, currentKey) {
+  const routePrefix = `${APP_CACHE_PREFIX}${encodeURIComponent(userId)}/route/`;
+  const chatRoutes = [];
+  for (const key of await cache.keys()) {
+    const keyUrl = new URL(key.url);
+    if (
+      keyUrl.origin !== self.location.origin
+      || !keyUrl.pathname.startsWith(routePrefix)
+    ) {
+      continue;
+    }
+    const routeUrl = new URL(
+      decodeURIComponent(keyUrl.pathname.slice(routePrefix.length)),
+      self.location.origin,
+    );
+    if (isCacheableChatRoute(routeUrl)) chatRoutes.push(key);
+  }
+
+  while (chatRoutes.length > MAX_CACHED_CHAT_ROUTES) {
+    const oldestIndex = chatRoutes.findIndex(
+      (key) => key.url !== currentKey.url,
+    );
+    if (oldestIndex === -1) return;
+    await cache.delete(chatRoutes[oldestIndex]);
+    chatRoutes.splice(oldestIndex, 1);
+  }
+}
+
 async function currentAppIdentity(cache) {
   const identity = await cache.match(new Request(new URL(APP_IDENTITY_KEY, self.location.origin)));
   return identity ? (await identity.text()).trim() : '';
@@ -145,11 +366,15 @@ async function currentAppIdentity(cache) {
 
 async function cacheAppNavigationResponse(cache, userId, tab, response, url) {
   if (!userId || !response.ok) return;
-  if (!url.searchParams.has('view')) {
+  if (isAppTabShellRoute(url)) {
     await cache.put(appCacheKey(userId, tab), response.clone());
   }
   if (isCacheableAppRoute(url)) {
-    await cache.put(appRouteCacheKey(userId, url), response.clone());
+    const routeKey = appRouteCacheKey(userId, url);
+    await cache.put(routeKey, response.clone());
+    if (isCacheableChatRoute(url)) {
+      await trimCachedChatRoutes(cache, userId, routeKey);
+    }
   }
 }
 
@@ -163,6 +388,9 @@ async function appShellResponse(request) {
       const exactRouteResponse = await cache.match(appRouteCacheKey(userId, url));
       if (exactRouteResponse) return exactRouteResponse;
     }
+    if (isCacheableChatRoute(url) && url.searchParams.has('chat')) {
+      return null;
+    }
     const exactUserResponse = await cache.match(appCacheKey(userId, tab));
     if (exactUserResponse) return exactUserResponse;
 
@@ -170,7 +398,8 @@ async function appShellResponse(request) {
     const userAppKeys = (await cache.keys()).filter((key) => {
       const keyUrl = new URL(key.url);
       return keyUrl.origin === self.location.origin
-        && keyUrl.pathname.startsWith(userPrefix);
+        && keyUrl.pathname.startsWith(userPrefix)
+        && !keyUrl.pathname.startsWith(`${userPrefix}api/`);
     });
     for (const key of userAppKeys) {
       const cached = await cache.match(key);
@@ -271,6 +500,73 @@ async function cacheStaticAsset(request, cache, cacheKey) {
   return response;
 }
 
+function isCacheableStaticAsset(url) {
+  if (url.pathname === LESSON_DOCUMENT_URL) return true;
+  return (
+    (
+      url.pathname.startsWith(STATIC_PREFIX)
+      || url.pathname.startsWith(LESSON_STATIC_PREFIX)
+    )
+    && CACHEABLE_EXTENSIONS.test(url.pathname)
+  );
+}
+
+function isChatMessagesApi(url) {
+  return /^\/chats\/api\/(?:conversations|groups)\/[^/]+\/messages\/$/.test(
+    url.pathname,
+  );
+}
+
+function isChatApiCacheKey(url) {
+  if (isChatMessagesApi(url)) return true;
+  if (!url.pathname.startsWith(APP_CACHE_PREFIX)) return false;
+  const apiMarker = '/api/';
+  const apiIndex = url.pathname.indexOf(apiMarker);
+  if (apiIndex === -1) return false;
+  const apiUrl = new URL(
+    decodeURIComponent(url.pathname.slice(apiIndex + apiMarker.length)),
+    self.location.origin,
+  );
+  return isChatMessagesApi(apiUrl);
+}
+
+function chatApiCacheKey(userId, request) {
+  const url = new URL(request.url);
+  return new Request(
+    new URL(
+      `${APP_CACHE_PREFIX}${encodeURIComponent(userId)}/api/${encodeURIComponent(url.pathname + url.search)}`,
+      self.location.origin,
+    ),
+  );
+}
+
+async function trimCachedChatApis(cache, userId, currentKey) {
+  const apiPrefix = `${APP_CACHE_PREFIX}${encodeURIComponent(userId)}/api/`;
+  const chatRequests = [];
+  for (const key of await cache.keys()) {
+    const keyUrl = new URL(key.url);
+    if (
+      keyUrl.origin === self.location.origin
+      && keyUrl.pathname.startsWith(apiPrefix)
+      && isChatMessagesApi(new URL(
+        decodeURIComponent(keyUrl.pathname.slice(apiPrefix.length)),
+        self.location.origin,
+      ))
+    ) {
+      chatRequests.push(key);
+    }
+  }
+
+  while (chatRequests.length > MAX_CACHED_CHAT_APIS) {
+    const oldestIndex = chatRequests.findIndex(
+      (key) => key.url !== currentKey.url,
+    );
+    if (oldestIndex === -1) return;
+    await cache.delete(chatRequests[oldestIndex]);
+    chatRequests.splice(oldestIndex, 1);
+  }
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
@@ -286,6 +582,36 @@ self.addEventListener('fetch', (event) => {
   if (
     request.method === 'GET'
     && url.origin === self.location.origin
+    && isChatMessagesApi(url)
+  ) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const userId = await currentAppIdentity(cache);
+      const cacheKey = userId ? chatApiCacheKey(userId, request) : null;
+      const cachedResponse = cacheKey ? await cache.match(cacheKey) : null;
+      const refresh = fetch(request).then(async (response) => {
+        if (response.ok && cacheKey && userId) {
+          await cache.put(cacheKey, response.clone());
+          await trimCachedChatApis(cache, userId, cacheKey);
+        }
+        return response;
+      });
+
+      if (cachedResponse) {
+        event.waitUntil(refresh.catch((error) => {
+          console.warn('Aria could not refresh cached chat messages:', error);
+        }));
+        return cachedResponse;
+      }
+
+      return refresh;
+    })());
+    return;
+  }
+
+  if (
+    request.method === 'GET'
+    && url.origin === self.location.origin
     && request.headers.get('X-Requested-With') === 'XMLHttpRequest'
     && isCacheableAppRoute(url)
   ) {
@@ -293,7 +619,14 @@ self.addEventListener('fetch', (event) => {
       const cache = await caches.open(CACHE_NAME);
       const userId = await currentAppIdentity(cache);
       const cachedResponse = userId
-        ? await cache.match(appRouteCacheKey(userId, url))
+        ? (
+            await cache.match(appRouteCacheKey(userId, url))
+            || (
+              isAppTabShellRoute(url)
+                ? await cache.match(appCacheKey(userId, appTabFromUrl(url)))
+                : null
+            )
+          )
         : null;
       const refresh = fetch(request).then(async (response) => {
         if (response.ok) {
@@ -401,8 +734,7 @@ self.addEventListener('fetch', (event) => {
   if (
     request.method === 'GET'
     && !request.headers.has('range')
-    && url.pathname.startsWith(STATIC_PREFIX)
-    && CACHEABLE_EXTENSIONS.test(url.pathname)
+    && isCacheableStaticAsset(url)
   ) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {

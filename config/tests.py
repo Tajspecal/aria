@@ -47,3 +47,24 @@ class OfflineShellTests(SimpleTestCase):
         self.assertContains(response, "cache.match(appRouteCacheKey(userId, url))")
         self.assertContains(response, "event.waitUntil(refresh.catch((error) => {")
         self.assertContains(response, "if (cachedTab) {")
+        self.assertContains(response, "function isCacheableChatRoute(url)")
+        self.assertContains(response, "function isChatMessagesApi(url)")
+        self.assertContains(response, "async function prefetchRecentChats(")
+        self.assertContains(response, "chatRoutes.slice(0, 10)")
+        self.assertContains(
+            response,
+            "headers: { 'X-Aria-Offline-Prefetch': '1' }",
+        )
+        self.assertContains(response, "const MAX_CACHED_CHAT_ROUTES = 20;")
+        self.assertContains(response, "const MAX_CACHED_CHAT_APIS = 20;")
+        self.assertContains(
+            response,
+            "const APP_CHAT_LIST_URLS = [`${APP_SHELL_URL}?tab=chats&folder=channels`];",
+        )
+        self.assertContains(
+            response,
+            "const LESSON_DOCUMENT_URL = '/static/interface/lessons-shughni.html';",
+        )
+        self.assertContains(response, "'/static/lessons/lessons-shughni.css'")
+        self.assertContains(response, "'/static/lessons/lessons-shughni.js'")
+        self.assertContains(response, "const LESSON_STATIC_PREFIX = '/static/lessons/';")

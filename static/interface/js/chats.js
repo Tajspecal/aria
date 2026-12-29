@@ -624,6 +624,59 @@ function connectConversationSocket(container, initialIncomingMessageIds) {
 
 const messageContainer = document.getElementById('chat-messages');
 if (messageContainer) {
+  const messageFeed = messageContainer.closest('.messages-feed');
+  let hasOlderMessages = messageContainer.dataset.hasOlderMessages === 'true';
+  let loadingOlderMessages = false;
+  let requestedOlderMessages = false;
+
+  const loadOlderMessages = async () => {
+    const oldestMessageId = messageContainer.firstElementChild?.dataset.messageId;
+    if (
+      !hasOlderMessages
+      || !oldestMessageId
+      || loadingOlderMessages
+      || !messageFeed
+    ) {
+      return;
+    }
+
+    loadingOlderMessages = true;
+    messageFeed.setAttribute('aria-busy', 'true');
+    const previousHeight = messageFeed.scrollHeight;
+    const previousTop = messageFeed.scrollTop;
+    const historyUrl = new URL(messageContainer.dataset.messagesUrl, window.location.href);
+    historyUrl.searchParams.set('before', oldestMessageId);
+    requestedOlderMessages = true;
+    try {
+      const response = await fetch(historyUrl.href, {
+        credentials: 'same-origin',
+        signal: controller.signal,
+      });
+      if (!response.ok) {
+        throw new Error(`Unable to load older messages (${response.status}).`);
+      }
+
+      const data = await response.json();
+      data.messages.forEach(
+        message => appendMessage(messageContainer, message, false, false),
+      );
+      hasOlderMessages = Boolean(data.has_more);
+      refreshMessageTimes(messageContainer);
+      messageFeed.scrollTop = previousTop + messageFeed.scrollHeight - previousHeight;
+    } catch (error) {
+      if (error.name !== 'AbortError') showChatNotice(error.message);
+    } finally {
+      loadingOlderMessages = false;
+      messageFeed.removeAttribute('aria-busy');
+    }
+  };
+
+  if (messageFeed) {
+    messageFeed.addEventListener('scroll', () => {
+      if (messageFeed.scrollTop <= 32) loadOlderMessages();
+    }, { passive: true, signal: controller.signal });
+  }
+
   fetch(messageContainer.dataset.messagesUrl, {
     credentials: 'same-origin',
     signal: controller.signal,
@@ -633,13 +686,16 @@ if (messageContainer) {
       return response.json();
     })
     .then(data => {
-      messageContainer.replaceChildren();
+      if (!requestedOlderMessages) messageContainer.replaceChildren();
       data.messages.forEach(
         message => appendMessage(messageContainer, message, false, false),
       );
+      if (!requestedOlderMessages) {
+        hasOlderMessages = Boolean(data.has_more);
+      }
       messageContainer.classList.add('grouped-message-times');
       refreshMessageTimes(messageContainer);
-      scrollToLatestMessage(messageContainer);
+      if (!requestedOlderMessages) scrollToLatestMessage(messageContainer);
       connectConversationSocket(
         messageContainer,
         data.messages
@@ -651,7 +707,12 @@ if (messageContainer) {
       );
     })
     .catch(error => {
-      if (error.name !== 'AbortError') showChatNotice(error.message);
+      if (
+        error.name !== 'AbortError'
+        && !messageContainer.children.length
+      ) {
+        showChatNotice(error.message);
+      }
     });
 }
 

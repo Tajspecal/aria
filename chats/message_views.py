@@ -13,6 +13,7 @@ from .api_common import (
     MAX_MESSAGE_LENGTH,
     _api_login_required,
     _broadcast_message,
+    _chat_message_page,
     _conversation_for_user,
     _json_body,
     _serialize_message,
@@ -142,26 +143,30 @@ def conversation_messages(request, conversation_id):
         )
 
     if request.method == 'GET':
-        messages = list(
+        page = _chat_message_page(
             conversation.messages.select_related(
                 'sender',
                 'sender__profile',
-            ).order_by(
-                '-created_at',
-                '-pk',
-            )[:100],
+            ),
+            request.GET.get('before', ''),
         )
+        if page is None:
+            return JsonResponse(
+                {'error': _text(request.user, 'chat_api_error_invalid')},
+                status=400,
+            )
         ConversationMember.objects.filter(
             conversation=conversation,
             user=request.user,
         ).update(last_read_at=timezone.now())
-        messages.reverse()
         return JsonResponse({
             'conversation_id': str(conversation.pk),
             'messages': [
                 _serialize_message(message, request.user)
-                for message in messages
+                for message in page['messages']
             ],
+            'has_more': page['has_more'],
+            'next_before': page['next_before'],
         })
 
     body = _json_body(request)

@@ -82,6 +82,7 @@
     <div class="messages-feed" id="messages-feed">
       <div id="chat-messages"
            data-messages-url="{% if selected_chat.is_group %}{% url 'chats:group-messages' selected_chat.group_id %}{% else %}{% url 'chats:messages' selected_chat.conversation_id %}{% endif %}"
+           data-has-older-messages="{{ selected_chat.has_more_messages|yesno:'true,false' }}"
            data-user-id="{{ request.user.pk }}"
            data-socket-url="{% if selected_chat.is_group %}/ws/chats/groups/{{ selected_chat.group_id }}/{% else %}/ws/chats/{{ selected_chat.conversation_id }}/{% endif %}"
            data-group-chat="{{ selected_chat.is_group|yesno:'true,false' }}"

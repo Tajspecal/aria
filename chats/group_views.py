@@ -19,6 +19,7 @@ from .models import GroupChatMessage, GroupConversation, GroupMember
 from .api_common import (
     _api_login_required,
     _broadcast_group_message,
+    _chat_message_page,
     _json_body,
     _serialize_group_message,
     _text,
@@ -329,28 +330,32 @@ def group_messages(request, group_id):
         )
 
     if request.method == 'GET':
-        messages = list(
+        page = _chat_message_page(
             _with_group_delivery_counts(
                 group.messages.select_related(
                     'sender',
                     'sender__profile',
-                ).order_by(
-                    '-created_at',
-                    '-pk',
                 ),
-            )[:100],
+            ),
+            request.GET.get('before', ''),
         )
+        if page is None:
+            return JsonResponse(
+                {'error': _text(request.user, 'chat_api_error_invalid')},
+                status=400,
+            )
         GroupMember.objects.filter(
             group=group,
             user=request.user,
         ).update(last_read_at=timezone.now())
-        messages.reverse()
         return JsonResponse({
             'group_id': str(group.pk),
             'messages': [
                 _serialize_group_message(message, request.user)
-                for message in messages
+                for message in page['messages']
             ],
+            'has_more': page['has_more'],
+            'next_before': page['next_before'],
         })
 
     body = _json_body(request)

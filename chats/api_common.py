@@ -12,6 +12,7 @@ from users.translations import get_ui_text
 from .models import DirectConversation, GroupMember
 
 MAX_MESSAGE_LENGTH = 2000
+CHAT_MESSAGES_PAGE_SIZE = 10
 
 
 def _language_for(user):
@@ -124,6 +125,37 @@ def _with_group_delivery_counts(queryset):
             output_field=IntegerField(),
         ),
     )
+
+
+def _chat_message_page(queryset, before_id=''):
+    if before_id:
+        try:
+            before_id = int(before_id)
+        except (TypeError, ValueError):
+            return None
+        cursor = queryset.filter(pk=before_id).values('pk', 'created_at').first()
+        if cursor is None:
+            return None
+        queryset = queryset.filter(
+            Q(created_at__lt=cursor['created_at'])
+            | Q(
+                created_at=cursor['created_at'],
+                pk__lt=cursor['pk'],
+            ),
+        )
+
+    messages = list(
+        queryset.order_by('-created_at', '-pk')[:CHAT_MESSAGES_PAGE_SIZE + 1],
+    )
+    has_more = len(messages) > CHAT_MESSAGES_PAGE_SIZE
+    messages = messages[:CHAT_MESSAGES_PAGE_SIZE]
+    next_before = messages[-1].pk if has_more else None
+    messages.reverse()
+    return {
+        'messages': messages,
+        'has_more': has_more,
+        'next_before': next_before,
+    }
 
 
 def _broadcast_message(conversation_id, message):

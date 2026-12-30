@@ -7,11 +7,14 @@
 }
 
 html[data-active-tab="lessons"] .app-shell {
+  min-height: calc(100dvh + 80px);
   overflow-x: clip;
+  overflow-y: visible;
 }
 
 html[data-active-tab="lessons"] .topbar {
-  position: relative;
+  position: static !important;
+  top: auto;
   z-index: 30;
 }
 
@@ -30,11 +33,12 @@ html[data-active-tab="lessons"] .main-stage {
   height: 100%;
   border: 0;
   display: block;
+  overflow: hidden;
   background: #edf3fa;
 }
 
 .lesson-control-overlay {
-  position:absolute;
+  position:fixed;
   z-index:999;
   top:10px;
   right:10px;

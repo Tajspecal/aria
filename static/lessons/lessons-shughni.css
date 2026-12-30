@@ -7,11 +7,12 @@
   --grad:linear-gradient(135deg,#35BDF8 0%,#5865F2 50%,#7E42F5 100%);
   --sh:0 8px 24px -10px rgba(30,41,90,.25);
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar{display:none;width:0;height:0}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;background:#E8EDF5}
-body{font:14px/1.45 Inter,system-ui,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
+body{font:14px/1.45 Inter,system-ui,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent;overflow:hidden!important;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html{overflow:hidden!important;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 h1,h2,h3,.jk{font-family:'Plus Jakarta Sans',Inter,sans-serif}
 
@@ -60,7 +61,8 @@ svg text{font-family:Inter,sans-serif;pointer-events:none}
 .mt span{font-size:11px;color:var(--mute)}
 
 /* ---------- РЕЖИМ DUOLINGO (ВЕРТИКАЛЬНАЯ ДОРОЖКА) ---------- */
-.duo-view{position:absolute;inset:0;z-index:12;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 24px;scroll-behavior:smooth}
+.duo-view{position:absolute;inset:0;z-index:12;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 24px;scroll-behavior:smooth;scrollbar-width:none;-ms-overflow-style:none}
+.duo-view::-webkit-scrollbar{display:none}
 .duo-mod{margin-bottom:16px}
 .duo-banner{background:var(--grad);color:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 10px 22px -12px rgba(88,101,242,.7);margin-bottom:0;position:relative;overflow:hidden}
 .duo-banner::after{content:'';position:absolute;right:-18px;top:-18px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.12)}
@@ -172,7 +174,7 @@ svg text{font-family:Inter,sans-serif;pointer-events:none}
   gap:0!important;
 }
 .ctl{
-  position:absolute!important;
+  position:fixed!important;
   right:10px!important;
   top:10px!important;
   z-index:300!important;

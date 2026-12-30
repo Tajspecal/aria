@@ -1,4 +1,4 @@
-const W=816,H=627,CUR=2,ADDED_LESSONS=[1,2,3,4,5,6,7,8,9,10],$=id=>document.getElementById(id);
+const W=816,H=627,CUR=2,ADDED_LESSONS=[1,2,3,4,5,6,7,8,9,10,11,12],$=id=>document.getElementById(id);
 
 // ---------- ДАННЫЕ ----------
 const MODS=[
@@ -287,6 +287,10 @@ function openDuoSheet(i){
  $('duoSheet').classList.add('on');
  $('duoClose').onclick=()=>{ $('duoSheet').classList.remove('on'); $('duoSheet').hidden=true; document.querySelectorAll('.duo-node').forEach(b=>b.classList.remove('sel')); };
 }
+
+$('duoView').addEventListener('scroll',()=>{
+ window.parent?.postMessage({type:'aria-lessons-scroll', scrollTop:$('duoView').scrollTop}, window.location.origin);
+},{passive:true});
 
 $('duoView').addEventListener('click',e=>{
  const node=e.target.closest('.duo-node');

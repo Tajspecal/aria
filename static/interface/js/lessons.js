@@ -98,6 +98,12 @@ export function initializeLessonsPage() {
       setDuoModeState(Boolean(event.data.duoMode));
       return;
     }
+    if (event.data?.type === 'aria-lessons-scroll') {
+      const maxOuterScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const outerScroll = Math.min(maxOuterScroll, Math.max(0, Number(event.data.scrollTop || 0)));
+      window.scrollTo({top: outerScroll, behavior: 'auto'});
+      return;
+    }
     if (event.data?.type === 'aria-lessons-language') {
       const labels = {
         ru: ['Уроки', 'Игры', 'Словарь', 'Чаты', 'Профиль'],

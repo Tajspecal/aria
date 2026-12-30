@@ -334,12 +334,6 @@
         </button>
       </div>
       <button class="stuck-btn lesson-only" id="stuckBtn" data-act="hint"><span class="stuck-dot">?</span><span class="stuck-lbl" id="stuckLbl"></span></button>
-      <div class="lang-seg" id="langSeg" role="group" aria-label="Language" dir="ltr">
-        <button data-lang="ru" aria-pressed="true">RU</button>
-        <button data-lang="tj" aria-pressed="false">TJ</button>
-        <button data-lang="en" aria-pressed="false">EN</button>
-        <button data-lang="fa" aria-pressed="false">FA</button>
-      </div>
     </div>
     <div class="progress-track lesson-only" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="progressTrack">
       <div class="progress-fill" id="progressFill"></div>
@@ -1013,6 +1007,8 @@
   }
 
   function renderList() {
+    window.location.replace('/app/?tab=lessons');
+    return;
     $('content').innerHTML = '<div class="step-kicker">' + U('listKicker') + '</div><h1 class="step-title">' + U('listTitle') + '</h1>' +
       '<div class="lesson-card"><div class="lesson-ico">3</div><div class="lesson-info"><b>' + U('lessonName') + '</b>' + (completed ? '<span>' + U('done') + '</span>' : '') + '</div></div>' +
       '<p class="step-desc">' + U('soon') + '</p>';
@@ -1029,9 +1025,6 @@
     $('exitBtn').setAttribute('aria-label', U('exitAria'));
     $('backBtn').setAttribute('aria-label', U('backAria'));
     $('progressTrack').setAttribute('aria-label', U('progressAria'));
-    Array.prototype.forEach.call($('langSeg').querySelectorAll('button'), function (b) {
-      b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false');
-    });
   }
 
   function render() {
@@ -1085,7 +1078,7 @@
     if (act === 'hint') {
       openModal('<h3>' + U('hintTitle') + '</h3><p>' + (s.hint ? L(s.hint) : '') + '</p><button class="cta-btn" data-act="close">' + U('gotIt') + '</button>');
     } else if (act === 'exit') {
-      if (window.AriaLessonRuntime) window.AriaLessonRuntime.confirmExit();
+      if (window.AriaLessonRuntime) window.AriaLessonRuntime.leaveLesson();
     } else if (act === 'exitLesson') {
       if (window.AriaLessonRuntime) window.AriaLessonRuntime.leaveLesson();
     } else if (act === 'close') {
@@ -1140,14 +1133,6 @@
   }
 
   $('app').addEventListener('click', function (e) {
-    var lb = e.target.closest ? e.target.closest('[data-lang]') : null;
-    if (lb) {
-      lang = lb.getAttribute('data-lang');
-      try { localStorage.setItem('aria-lang', lang); } catch (err) {}
-      if (!$('overlay').hidden) closeModal();
-      render();
-      return;
-    }
     var t = e.target.closest ? e.target.closest('[data-act]') : null;
     if (!t || t.disabled) return;
     var i = t.getAttribute('data-i');

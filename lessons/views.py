@@ -105,3 +105,13 @@ def shughni_lesson_9_view(request):
 @login_required
 def shughni_lesson_10_view(request):
     return render(request, 'lessons/shughni_lesson_10.html')
+
+
+@login_required
+def shughni_lesson_11_view(request):
+    return render(request, 'lessons/shughni_lesson_11.html')
+
+
+@login_required
+def shughni_lesson_12_view(request):
+    return render(request, 'lessons/shughni_lesson_12.html')

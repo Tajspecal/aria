@@ -304,10 +304,10 @@
       }
     }
 
-    /* 1. STICKY TOP BAR */
+    /* 1. КОНТЕКСТНАЯ ВЕРХНЯЯ ПАНЕЛЬ */
     .topbar {
-      position: sticky;
-      top: 0;
+      position: static !important;
+      top: auto;
       z-index: 30;
       background: rgba(255, 255, 255, .95);
       backdrop-filter: blur(12px);

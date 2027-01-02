@@ -1,11 +1,22 @@
 <section class="profile-hero" style="background:{{ profile_theme }}">
-  <button type="button" class="hero-edit-btn" data-open-modal="profile-edit-modal" aria-label="Edit profile" title="{{ ui.edit_title }}">
-    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+  <a class="hero-settings-btn" id="hero-settings-btn" aria-label="Settings" title="{{ ui.settings_title }}" href="{% url 'app' %}?view=settings">
+    <svg class="hero-settings-bg" viewBox="0 0 40 40" aria-hidden="true">
+      <polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.36)" stroke-width="1.6" stroke-linejoin="round"/>
     </svg>
-  </button>
+    <svg class="hero-settings-gear" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+    </svg>
+  </a>
   <div class="hero-avatar">{{ profile_initial }}</div>
-  <h1 class="hero-name">{{ profile.display_name|default:request.user.username }}</h1>
+  <div class="hero-name-row">
+    <h1 class="hero-name">{{ profile.display_name|default:request.user.username }}</h1>
+    <button type="button" class="hero-edit-btn" data-open-modal="profile-edit-modal" aria-label="Edit profile" title="{{ ui.edit_title }}">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+      </svg>
+    </button>
+  </div>
   <div class="hero-subline">@{{ request.user.username }} • {{ ui.level_line }}</div>
   {% if profile_country.code != 'NONE' %}
     <div class="hero-country">

@@ -348,14 +348,12 @@
     }
 
     .hero-edit-btn {
-      position: absolute;
-      top: 14px;
-      inset-inline-end: 14px;
-      width: 36px;
-      height: 36px;
-      border-radius: 12px;
-      border: 1.5px solid rgba(255, 255, 255, .36);
-      background: rgba(255, 255, 255, .18);
+      flex: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      border: 0;
+      background: rgba(255, 255, 255, .16);
       color: #fff;
       display: grid;
       place-items: center;
@@ -364,6 +362,33 @@
 
     .hero-edit-btn:hover { background: rgba(255, 255, 255, .28); }
     .hero-edit-btn:active { transform: scale(.93); }
+
+    .hero-name-row {
+      max-width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .hero-settings-btn {
+      position: absolute;
+      top: 14px;
+      inset-inline-end: 14px;
+      width: 36px;
+      height: 36px;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      text-decoration: none;
+      transition: transform .12s;
+    }
+
+    .hero-settings-btn:hover { transform: scale(1.07); }
+    .hero-settings-btn:active { transform: scale(.93); }
+    .hero-settings-bg,
+    .hero-settings-gear { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .hero-settings-gear { width: 21px; height: 21px; margin: auto; }
 
     /* Буквенный круглый аватар без фото */
     .hero-avatar {

@@ -278,14 +278,23 @@ function openDuoSheet(i){
  const lbl={d:'Пройден',a:'Текущий урок',o:'Доступен',l:'Закрыт'}[st_];
  const btnText=st_=='l'?'🔒 СНАЧАЛА ПРОЙДИТЕ ПРЕДЫДУЩИЙ':st_=='d'?'ПОВТОРИТЬ УРОК':I18[lang][5];
  document.querySelectorAll('.duo-node').forEach(b=>b.classList.toggle('sel',+b.dataset.di===i));
- $('duoSheet').innerHTML=`<div class="duo-sheet-top"><span class="chip ${st_}">${lbl}</span><button class="duo-close" id="duoClose" aria-label="Закрыть">×</button></div>
+ const sheet=$('duoSheet');
+ sheet.innerHTML=`<div class="duo-sheet-top"><span class="chip ${st_}">${lbl}</span><button class="duo-close" id="duoClose" aria-label="Закрыть">×</button></div>
   <div class="m">Модуль ${m+1} · ${MODS[m][0]}</div>
-  <h3>Урок ${n} · ${LESSON_TITLES[i]}</h3>
+  <h3 id="duoSheetTitle">Урок ${n} · ${LESSON_TITLES[i]}</h3>
   <p>${LESSON_DESCRIPTIONS[i]}</p>
   <button class="go" type="button" data-open-lesson="${n}" ${st_=='l'?'disabled':''}>${btnText}</button>`;
- $('duoSheet').hidden=false;
- $('duoSheet').classList.add('on');
- $('duoClose').onclick=()=>{ $('duoSheet').classList.remove('on'); $('duoSheet').hidden=true; document.querySelectorAll('.duo-node').forEach(b=>b.classList.remove('sel')); };
+ sheet.setAttribute('aria-labelledby','duoSheetTitle');
+ sheet.hidden=false;
+ sheet.showModal();
+ $('duoClose').onclick=closeDuoSheet;
+}
+
+function closeDuoSheet(){
+ const sheet=$('duoSheet');
+ if(sheet.open) sheet.close();
+ sheet.hidden=true;
+ document.querySelectorAll('.duo-node').forEach(b=>b.classList.remove('sel'));
 }
 
 $('duoView').addEventListener('scroll',()=>{
@@ -302,8 +311,17 @@ $('duoView').addEventListener('click',e=>{
  }
 });
 $('duoSheet').addEventListener('click',e=>{
+ if(e.target===$('duoSheet')){
+  const bounds=$('duoSheet').getBoundingClientRect();
+  if(e.clientX<bounds.left||e.clientX>bounds.right||e.clientY<bounds.top||e.clientY>bounds.bottom) closeDuoSheet();
+  return;
+ }
  const button=e.target.closest('[data-open-lesson]');
  if(button&&!button.disabled) openLesson(+button.dataset.openLesson);
+});
+$('duoSheet').addEventListener('close',()=>{
+ $('duoSheet').hidden=true;
+ document.querySelectorAll('.duo-node').forEach(b=>b.classList.remove('sel'));
 });
 
 // Переключение между Картой Памира и Режимом Duolingo

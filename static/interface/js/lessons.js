@@ -72,18 +72,13 @@ export function initializeLessonsPage() {
     try {
       const frameDocument = frame.contentDocument;
       if (!frameDocument) return;
-      if (!frameDocument.getElementById('aria-embedded-lessons-style')) {
-        const style = frameDocument.createElement('style');
-        style.id = 'aria-embedded-lessons-style';
-        style.textContent = `
-          body { height: 100% !important; overflow: hidden !important; }
-          .app { max-width: none !important; width: 100% !important; height: 100% !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
-          .top, .nav { display: none !important; }
-          .duo-sheet { bottom: var(--lesson-bottom-nav-overlap, 0px); }
-        `;
-        frameDocument.head.appendChild(style);
-      }
-      syncEmbeddedSheetPosition();
+      const style = frameDocument.createElement('style');
+      style.textContent = `
+        body { height: 100dvh !important; overflow: hidden !important; }
+        .app { max-width: none !important; width: 100% !important; height: 100dvh !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+        .top, .nav { display: none !important; }
+      `;
+      frameDocument.head.appendChild(style);
     } catch (error) {
       console.error('Unable to configure embedded lessons interface.', error);
     }

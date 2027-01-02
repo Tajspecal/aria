@@ -2,12 +2,13 @@
   height: auto;
   min-height: 100vh;
   min-height: 100dvh;
-  overflow-x: clip;
-  overflow-y: visible;
+  overflow: visible;
 }
 
 .topbar {
-  position: relative;
+  position: sticky;
+  top: 0;
+  z-index: 30;
   flex: none;
   padding: 10px 14px;
 }

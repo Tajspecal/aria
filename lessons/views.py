@@ -1,10 +1,105 @@
+import json
+import re
+
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import redirect, render
+from django.http import HttpResponse, HttpResponseForbidden, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.http import require_http_methods
 
 from lessons.language_catalog import normalize_language_code
+from lessons.models import LessonContent
 from users.profile_data import ACTIVE_LANGUAGES, COUNTRIES
 from users.translations import AUTH_TEXT
 from users.models import Profile
+
+
+def _render_shughni_lesson(request, lesson_number):
+    visual_editor = request.GET.get('visual_editor') == '1'
+    if (
+        visual_editor
+        and not request.user.has_perm('lessons.change_lessoncontent')
+    ):
+        return HttpResponseForbidden()
+
+    source = LessonContent.objects.filter(
+        lesson_number=lesson_number,
+    ).values_list('legacy_source', flat=True).first()
+    if source:
+        if 'lesson-visual-editor.js' not in source:
+            editor_script = (
+                '<script src="/static/lessons/lesson-visual-editor.js?v=5"></script>'
+            )
+            source = source.replace(
+                '</body>',
+                f'{editor_script}</body>',
+                1,
+            )
+        response = HttpResponse(
+            source,
+            content_type='text/html; charset=utf-8',
+        )
+    else:
+        response = render(
+            request,
+            f'lessons/shughni_lesson_{lesson_number}.html',
+        )
+    if visual_editor:
+        response['X-Frame-Options'] = 'SAMEORIGIN'
+    return response
+
+
+@login_required
+@ensure_csrf_cookie
+@require_http_methods(['GET', 'POST'])
+def lesson_visual_overrides_view(request, lesson_number):
+    lesson = get_object_or_404(LessonContent, lesson_number=lesson_number)
+    if not isinstance(lesson.visual_overrides, dict):
+        return JsonResponse(
+            {'error': 'Хранилище визуальных изменений повреждено.'},
+            status=500,
+        )
+
+    if request.method == 'GET':
+        return JsonResponse({'overrides': lesson.visual_overrides})
+    if not request.user.has_perm('lessons.change_lessoncontent'):
+        return HttpResponseForbidden()
+
+    try:
+        payload = json.loads(request.body)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({'error': 'Некорректный JSON.'}, status=400)
+    if not isinstance(payload, dict):
+        return JsonResponse({'error': 'Ожидался объект изменений.'}, status=400)
+
+    language = payload.get('language')
+    step = payload.get('step')
+    node_path = payload.get('path')
+    original = payload.get('original')
+    text = payload.get('text')
+    if (
+        not isinstance(language, str)
+        or language not in {'ru', 'tg', 'en', 'fa'}
+        or not isinstance(step, str)
+        or not re.fullmatch(r'lesson:\d{1,3}', step)
+        or not isinstance(node_path, str)
+        or not re.fullmatch(r'\d+(?:\.\d+){0,64}', node_path)
+        or not isinstance(original, str)
+        or not isinstance(text, str)
+        or len(original) > 20000
+        or len(text) > 20000
+    ):
+        return JsonResponse({'error': 'Некорректные данные изменения.'}, status=400)
+
+    override_key = f'{language}|{step}|{node_path}'
+    overrides = dict(lesson.visual_overrides)
+    if text == original:
+        overrides.pop(override_key, None)
+    else:
+        overrides[override_key] = {'original': original, 'text': text}
+    lesson.visual_overrides = overrides
+    lesson.save(update_fields=('visual_overrides', 'updated_at'))
+    return JsonResponse({'ok': True})
 
 
 @login_required
@@ -59,99 +154,99 @@ def learn_view(request):
 
 @login_required
 def shughni_lesson_1_view(request):
-    return render(request, 'lessons/shughni_lesson_1.html')
+    return _render_shughni_lesson(request, 1)
 
 
 @login_required
 def shughni_lesson_2_view(request):
-    return render(request, 'lessons/shughni_lesson_2.html')
+    return _render_shughni_lesson(request, 2)
 
 
 @login_required
 def shughni_lesson_3_view(request):
-    return render(request, 'lessons/shughni_lesson_3.html')
+    return _render_shughni_lesson(request, 3)
 
 
 @login_required
 def shughni_lesson_4_view(request):
-    return render(request, 'lessons/shughni_lesson_4.html')
+    return _render_shughni_lesson(request, 4)
 
 
 @login_required
 def shughni_lesson_5_view(request):
-    return render(request, 'lessons/shughni_lesson_5.html')
+    return _render_shughni_lesson(request, 5)
 
 
 @login_required
 def shughni_lesson_6_view(request):
-    return render(request, 'lessons/shughni_lesson_6.html')
+    return _render_shughni_lesson(request, 6)
 
 
 @login_required
 def shughni_lesson_7_view(request):
-    return render(request, 'lessons/shughni_lesson_7.html')
+    return _render_shughni_lesson(request, 7)
 
 
 @login_required
 def shughni_lesson_8_view(request):
-    return render(request, 'lessons/shughni_lesson_8.html')
+    return _render_shughni_lesson(request, 8)
 
 
 @login_required
 def shughni_lesson_9_view(request):
-    return render(request, 'lessons/shughni_lesson_9.html')
+    return _render_shughni_lesson(request, 9)
 
 
 @login_required
 def shughni_lesson_10_view(request):
-    return render(request, 'lessons/shughni_lesson_10.html')
+    return _render_shughni_lesson(request, 10)
 
 
 @login_required
 def shughni_lesson_11_view(request):
-    return render(request, 'lessons/shughni_lesson_11.html')
+    return _render_shughni_lesson(request, 11)
 
 
 @login_required
 def shughni_lesson_12_view(request):
-    return render(request, 'lessons/shughni_lesson_12.html')
+    return _render_shughni_lesson(request, 12)
 
 
 @login_required
 def shughni_lesson_13_view(request):
-    return render(request, 'lessons/shughni_lesson_13.html')
+    return _render_shughni_lesson(request, 13)
 
 
 @login_required
 def shughni_lesson_14_view(request):
-    return render(request, 'lessons/shughni_lesson_14.html')
+    return _render_shughni_lesson(request, 14)
 
 
 @login_required
 def shughni_lesson_15_view(request):
-    return render(request, 'lessons/shughni_lesson_15.html')
+    return _render_shughni_lesson(request, 15)
 
 
 @login_required
 def shughni_lesson_16_view(request):
-    return render(request, 'lessons/shughni_lesson_16.html')
+    return _render_shughni_lesson(request, 16)
 
 
 @login_required
 def shughni_lesson_17_view(request):
-    return render(request, 'lessons/shughni_lesson_17.html')
+    return _render_shughni_lesson(request, 17)
 
 
 @login_required
 def shughni_lesson_18_view(request):
-    return render(request, 'lessons/shughni_lesson_18.html')
+    return _render_shughni_lesson(request, 18)
 
 
 @login_required
 def shughni_lesson_19_view(request):
-    return render(request, 'lessons/shughni_lesson_19.html')
+    return _render_shughni_lesson(request, 19)
 
 
 @login_required
 def shughni_lesson_20_view(request):
-    return render(request, 'lessons/shughni_lesson_20.html')
+    return _render_shughni_lesson(request, 20)

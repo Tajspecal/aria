@@ -1,0 +1,67 @@
+{% extends "admin/base_site.html" %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <style>
+    .lesson-visual-editor__controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .lesson-visual-editor__controls select {
+      min-width: 180px;
+      padding: 7px;
+    }
+    .lesson-visual-editor__instructions {
+      margin: 8px 0 14px;
+    }
+    .lesson-visual-editor__preview {
+      display: block;
+      width: 100%;
+      height: min(78vh, 900px);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: #f4f7fb;
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+  <div class="lesson-visual-editor">
+    <div class="lesson-visual-editor__controls">
+      <label for="lesson-choice">Урок:</label>
+      <select id="lesson-choice">
+        {% for item in lessons %}
+          <option
+            value="{{ item.number }}"
+            data-preview-url="{{ item.url }}"
+            {% if item.number == lesson_number %}selected{% endif %}
+          >{{ item.label }}</option>
+        {% endfor %}
+      </select>
+      <a href="{{ changelist_url }}">К списку уроков</a>
+    </div>
+    <p class="lesson-visual-editor__instructions">
+      Нажмите на текст, чтобы изменить его. Для перехода используйте стрелки «‹» и «›» сверху;
+      для изменения текста внутри кнопки нажмите Alt и щёлкните по ней.
+      Текстовые правки не меняют логику ответов.
+    </p>
+    <iframe
+      id="lesson-preview"
+      class="lesson-visual-editor__preview"
+      src="{{ preview_url }}"
+      title="Предпросмотр: {{ lesson_label }}"
+    ></iframe>
+  </div>
+  <script>
+    (function () {
+      var lessonChoice = document.getElementById('lesson-choice');
+      var preview = document.getElementById('lesson-preview');
+      lessonChoice.addEventListener('change', function () {
+        preview.src = lessonChoice.options[lessonChoice.selectedIndex].dataset.previewUrl;
+      });
+    })();
+  </script>
+{% endblock %}

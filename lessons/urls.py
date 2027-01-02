@@ -2,6 +2,7 @@ from django.urls import path
 from django.views.generic import RedirectView
 
 from .views import (
+    lesson_visual_overrides_view,
     learn_view,
     shughni_lesson_1_view,
     shughni_lesson_2_view,
@@ -29,6 +30,11 @@ from .views import (
 urlpatterns = [
     path('learn/', learn_view, name='learn'),
     path('lessons/', RedirectView.as_view(url='/app/?tab=lessons'), name='lessons'),
+    path(
+        'lessons/visual-overrides/<int:lesson_number>/',
+        lesson_visual_overrides_view,
+        name='lesson_visual_overrides',
+    ),
     path('lessons/shughni/1/', shughni_lesson_1_view, name='shughni_lesson_1'),
     path('lessons/shughni/2/', shughni_lesson_2_view, name='shughni_lesson_2'),
     path('lessons/shughni/3/', shughni_lesson_3_view, name='shughni_lesson_3'),

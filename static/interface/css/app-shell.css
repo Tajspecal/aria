@@ -46,12 +46,12 @@
 .bottom-nav {
   position: fixed;
   bottom: 0;
-  left: 0;
-  right: 0;
+  left: 50%;
+  right: auto;
   z-index: 40;
   width: 100%;
-  max-width: none;
-  transform: none;
+  max-width: 440px;
+  transform: translateX(-50%);
   border-radius: 0;
   border-left: 0;
   border-right: 0;
@@ -171,7 +171,10 @@
   }
 
   .bottom-nav {
-    border-radius: 0;
+    border-radius: 0 0 32px 32px;
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
   }
 }
 

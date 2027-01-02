@@ -470,7 +470,10 @@ function isAppNavigation(pathname) {
 }
 
 function getStaticCacheKey(url) {
-  return new Request(`${url.origin}${url.pathname}`);
+  const cacheUrl = new URL(`${url.origin}${url.pathname}`);
+  const version = url.searchParams.get('v');
+  if (version !== null) cacheUrl.searchParams.set('v', version);
+  return new Request(cacheUrl);
 }
 
 async function trimStaticCache(cache) {

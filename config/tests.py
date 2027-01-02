@@ -36,6 +36,8 @@ class OfflineShellTests(SimpleTestCase):
         self.assertEqual(response['Cache-Control'], 'no-cache')
         self.assertContains(response, "aria-static-v17")
         self.assertContains(response, "const APP_SHELL_URL = '/app/';")
+        self.assertContains(response, "const version = url.searchParams.get('v');")
+        self.assertContains(response, "cacheUrl.searchParams.set('v', version);")
         self.assertContains(
             response,
             "if (url.pathname === '/app/' && url.searchParams.has('tab')) return null;",

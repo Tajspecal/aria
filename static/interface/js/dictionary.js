@@ -465,7 +465,6 @@ export async function initializeDictionaryPage() {
     }
 
     function renderWordReviewScreen(mainStage) {
-      document.getElementById('topbar-subnav').innerHTML = '';
       mainStage.classList.remove('centered-view');
       mainStage.innerHTML = dictionaryScreenHeader(t('review_title')) +
         '<div class="review-submissions" id="review-submissions" aria-live="polite">' +
@@ -1250,9 +1249,9 @@ export async function initializeDictionaryPage() {
             '<span class="subnav-badge">' + totalSavedInDicts + '</span>' +
           '</button>' +
         '</div>';
-      document.getElementById('topbar-subnav').innerHTML = subnavHtml;
       mainStage.classList.remove('centered-view');
       mainStage.innerHTML =
+        subnavHtml +
         '<div class="dict-header">' +
           '<div class="dict-heading-copy">' +
             '<h1 class="dict-title">' + escapeHtml(t('dict_heading')) + '</h1>' +
@@ -1764,7 +1763,6 @@ export async function initializeDictionaryPage() {
       });
 
       const mainStage = document.getElementById('main-stage');
-      if (state.activeTab !== 'dictionary') document.getElementById('topbar-subnav').innerHTML = '';
       if (state.activeTab === 'dictionary') {
         renderDictionary(mainStage);
       } else {

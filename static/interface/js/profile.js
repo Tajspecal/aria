@@ -86,8 +86,12 @@ function updateSocialCounts() {
   }
 }
 
-const courseDrawer = document.getElementById('course-drawer');
-const courseToggle = document.getElementById('course-toggle');
+const courseDrawer = document.getElementById('course-language-trigger')
+  ? document.getElementById('course-drawer')
+  : null;
+const courseToggle = courseDrawer
+  ? document.getElementById('course-toggle')
+  : null;
 let courseDrawerCloseTimer = null;
 
 function setCourseFlag(containerId, countryCode, iso, showTag) {
@@ -208,7 +212,7 @@ function setCourseDrawerOpen(open) {
 }
 
 document.addEventListener('click', async event => {
-  if (event.target.closest('#course-toggle')) {
+  if (courseDrawer && event.target.closest('#course-toggle')) {
     setCourseDrawerOpen(courseDrawer.hidden);
     return;
   }
@@ -233,7 +237,7 @@ document.addEventListener('click', async event => {
   }
 
   const courseOption = event.target.closest('[data-course-select]');
-  if (courseOption) {
+  if (courseOption && courseDrawer) {
     selectCourseOption(courseOption);
     courseDrawer.querySelector('.course-sheet').requestSubmit();
     return;

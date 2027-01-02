@@ -133,6 +133,63 @@ class LessonsTabTests(TestCase):
         self.assertLess(content.index('id="course-toggle"'), content.index('<div class="topbar-right">'))
 
 
+class SharedAppShellTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username='shared_app_shell_user',
+            password='simple',
+        )
+        self.client.force_login(self.user)
+
+    def test_every_app_tab_uses_the_shared_header_and_course_picker(self):
+        for tab in ('lessons', 'games', 'dictionary', 'chats', 'profile'):
+            with self.subTest(tab=tab):
+                response = self.client.get(reverse('app'), {'tab': tab})
+                content = response.content.decode()
+
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(content.count('<header class="topbar">'), 1)
+                self.assertContains(response, 'id="course-toggle"')
+                self.assertContains(response, 'id="course-drawer"')
+                self.assertContains(response, 'interface/css/app-shell.css')
+
+    def test_bottom_navigation_is_outside_the_app_shell(self):
+        response = self.client.get(reverse('app'), {'tab': 'lessons'})
+        content = response.content.decode()
+
+        shell_close = content.index(
+            '</div>\n\n  <!-- НИЖНЯЯ НАВИГАЦИОННАЯ ПАНЕЛЬ',
+            content.index('<div class="app-shell"'),
+        )
+        navigation_open = content.index('<nav class="bottom-nav"')
+
+        self.assertLess(shell_close, navigation_open)
+
+    def test_course_selection_returns_to_the_current_tab(self):
+        for tab in ('lessons', 'games', 'dictionary', 'chats', 'profile'):
+            with self.subTest(tab=tab):
+                response = self.client.post(reverse('app'), {
+                    'action': 'select_course',
+                    'learning_language': 'sgh',
+                    'return_view': tab,
+                })
+
+                expected_url = (
+                    f'{reverse("app")}?tab={tab}' if tab != 'profile'
+                    else reverse('app')
+                )
+                self.assertRedirects(response, expected_url)
+
+    def test_course_selection_keeps_profile_settings_open(self):
+        response = self.client.post(reverse('app'), {
+            'action': 'select_course',
+            'learning_language': 'sgh',
+            'return_view': 'settings',
+        })
+
+        self.assertRedirects(response, f'{reverse("app")}?view=settings')
+
+
 class DictionaryTabTests(TestCase):
     def setUp(self):
         cache.clear()
@@ -144,9 +201,8 @@ class DictionaryTabTests(TestCase):
 
         self.assertContains(response, 'interface/css/dictionary.css')
         self.assertContains(response, 'interface/js/dictionary.js')
-        self.assertContains(response, 'id="topbar-subnav"')
         self.assertNotContains(response, 'dictionary-context-row')
-        self.assertNotContains(response, 'id="course-toggle"')
+        self.assertContains(response, 'id="course-toggle"')
         self.assertNotContains(response, 'data-subtab="likes"')
         self.assertContains(response, 'href="/app/?tab=lessons"')
         self.assertNotContains(response, 'interface/js/profile.js')

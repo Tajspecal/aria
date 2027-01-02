@@ -22,3 +22,15 @@ class ShughniLessonRouteTests(TestCase):
                     response,
                     f'lessons/shughni_lesson_{lesson_number}.html',
                 )
+
+    def test_module_three_and_four_lesson_routes_load(self):
+        for lesson_number in range(13, 21):
+            with self.subTest(lesson=lesson_number):
+                response = self.client.get(
+                    reverse(f'shughni_lesson_{lesson_number}')
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertTemplateUsed(
+                    response,
+                    f'lessons/shughni_lesson_{lesson_number}.html',
+                )

@@ -1,4 +1,4 @@
-const W=816,H=627,CUR=2,ADDED_LESSONS=[1,2,3,4,5,6,7,8,9,10,11,12],$=id=>document.getElementById(id);
+const W=816,H=627,CUR=2,ADDED_LESSONS=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],$=id=>document.getElementById(id);
 
 // ---------- ДАННЫЕ ----------
 const MODS=[

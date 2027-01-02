@@ -306,9 +306,7 @@
 
     /* 1. КОНТЕКСТНАЯ ВЕРХНЯЯ ПАНЕЛЬ */
     .topbar {
-      position: static !important;
-      top: auto;
-      z-index: 30;
+      position: relative;
       background: rgba(255, 255, 255, .95);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
@@ -2155,7 +2153,7 @@
     body { overscroll-behavior-y: none; }
 
     /* Top bar scrolls away to free the screen; search stays pinned instead */
-    .topbar { position: relative; padding-top: calc(10px + var(--safe-top)); }
+    .topbar { padding-top: 10px; }
     .main-stage { padding: 10px 14px calc(104px + var(--safe-bottom)); gap: 12px; }
     .bottom-nav { padding-bottom: calc(9px + var(--safe-bottom)); }
     .toast { bottom: calc(92px + var(--safe-bottom)); }
@@ -2309,7 +2307,7 @@
     .fp-reset { align-self: flex-start; border: 0; background: transparent; color: #5865F2; font-weight: 800; font-size: 13px; padding: 4px 2px; min-height: 32px; }
 
     .topbar-subnav:empty { display: none; }
-    .topbar .subnav-pills { margin: 0; }
+    .main-stage > .subnav-pills { margin: 0; }
 
     /* ===== MY COLLECTIONS ===== */
     .my-dicts-wrap { display: flex; flex-direction: column; gap: 10px; }

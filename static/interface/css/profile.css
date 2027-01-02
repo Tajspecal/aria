@@ -85,9 +85,7 @@
 
     /* 1. КОНТЕКСТНАЯ ВЕРХНЯЯ ПАНЕЛЬ */
     .topbar {
-      position: static !important;
-      top: auto;
-      z-index: 30;
+      position: relative;
       background: var(--topbar-bg);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);

@@ -15,6 +15,14 @@ from .views import (
     shughni_lesson_10_view,
     shughni_lesson_11_view,
     shughni_lesson_12_view,
+    shughni_lesson_13_view,
+    shughni_lesson_14_view,
+    shughni_lesson_15_view,
+    shughni_lesson_16_view,
+    shughni_lesson_17_view,
+    shughni_lesson_18_view,
+    shughni_lesson_19_view,
+    shughni_lesson_20_view,
 )
 
 
@@ -33,4 +41,12 @@ urlpatterns = [
     path('lessons/shughni/10/', shughni_lesson_10_view, name='shughni_lesson_10'),
     path('lessons/shughni/11/', shughni_lesson_11_view, name='shughni_lesson_11'),
     path('lessons/shughni/12/', shughni_lesson_12_view, name='shughni_lesson_12'),
+    path('lessons/shughni/13/', shughni_lesson_13_view, name='shughni_lesson_13'),
+    path('lessons/shughni/14/', shughni_lesson_14_view, name='shughni_lesson_14'),
+    path('lessons/shughni/15/', shughni_lesson_15_view, name='shughni_lesson_15'),
+    path('lessons/shughni/16/', shughni_lesson_16_view, name='shughni_lesson_16'),
+    path('lessons/shughni/17/', shughni_lesson_17_view, name='shughni_lesson_17'),
+    path('lessons/shughni/18/', shughni_lesson_18_view, name='shughni_lesson_18'),
+    path('lessons/shughni/19/', shughni_lesson_19_view, name='shughni_lesson_19'),
+    path('lessons/shughni/20/', shughni_lesson_20_view, name='shughni_lesson_20'),
 ]

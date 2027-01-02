@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="ru" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aria — Урок 13 · Шугнанский (Послелоги и погода)</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans:wght@500;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f4fb;
+    --stage: #e9e6f6;
+    --card: #ffffff;
+    --line: #e4e1f2;
+    --ink: #151428;
+    --muted: #6e6c88;
+    --brand: #5865f2;
+    --brand-ink: #3c35a8;
+    --brand-soft: #f1f2ff;
+    --cyan: #35bdf8;
+    --grad: linear-gradient(135deg, #35bdf8 0%, #5865f2 50%, #7e42f5 100%);
+    --green: #16a34a;
+    --green-dark: #15803d;
+    --green-soft: #dcfce7;
+    --green-border: #86efac;
+    --orange: #ea580c;
+    --orange-dark: #c2410c;
+    --orange-soft: #ffedd5;
+    --orange-border: #fdba74;
+    --dark: #1a1831;
+    --dark-line: #2f2b57;
+    --disabled: #e2e0ee;
+    --disabled-ink: #9893b0;
+    --shadow: 0 18px 42px -18px rgba(34, 26, 84, 0.22);
+    --radius: 22px;
+    --font: 'Manrope', 'Noto Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--stage); color: var(--ink); font-family: var(--font); overflow: hidden; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+  button:focus-visible, summary:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+  .app {
+    max-width: 440px; height: 100%; margin: 0 auto; background: var(--bg);
+    display: flex; flex-direction: column; position: relative; overflow: hidden;
+  }
+  .app[dir="rtl"] { font-family: 'Vazirmatn', var(--font); }
+  @media (min-width: 640px) {
+    .app { height: min(880px, calc(100% - 32px)); margin-top: 16px; border-radius: 28px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+  }
+
+  /* Верхняя панель */
+  .top {
+    background: var(--card); border-bottom: 1px solid var(--line);
+    padding-block: 10px;
+    padding-left: max(14px, env(safe-area-inset-left, 0px));
+    padding-right: max(14px, env(safe-area-inset-right, 0px));
+    display: flex; flex-direction: column; gap: 10px; z-index: 20;
+  }
+  .top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .nav-left { display: flex; align-items: center; gap: 6px; flex: none; }
+
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 11px;
+    background: var(--bg); border: 1px solid var(--line);
+    color: var(--muted); font-size: 16px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; flex: none;
+  }
+  .icon-btn:active { transform: scale(0.92); }
+  .icon-btn svg { display: block; }
+  .app[dir="rtl"] .icon-btn.back svg { transform: scaleX(-1); }
+  .is-off { visibility: hidden; }
+  .app.is-list .lesson-only { visibility: hidden; }
+
+  .stuck-btn {
+    display: inline-flex; align-items: center; gap: 6px; min-width: 0;
+    padding: 6px 12px; border-radius: 999px;
+    background: #f1edff; border: 1px solid #dcd4ff; color: #5338e8;
+    font-size: 12.5px; font-weight: 800; white-space: nowrap;
+  }
+  .stuck-btn:active { transform: scale(0.95); }
+  .stuck-dot {
+    width: 17px; height: 17px; border-radius: 50%; flex: none;
+    background: var(--grad); color: #fff; font-size: 11px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .stuck-lbl { overflow: hidden; text-overflow: ellipsis; }
+
+  .lang-seg { display: flex; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 2px; gap: 2px; flex: none; }
+  .lang-seg button { padding: 5px 7px; border-radius: 8px; font-size: 10.5px; font-weight: 800; color: var(--muted); }
+  .lang-seg button[aria-pressed="true"] { background: var(--grad); color: #fff; }
+
+  @media (max-width: 359px) {
+    .stuck-lbl { display: none; }
+    .stuck-btn { padding: 6px 8px; }
+    .lang-seg button { padding: 5px 5px; }
+  }
+
+  .progress-track { width: 100%; height: 9px; border-radius: 999px; background: #e6e3f3; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 999px; background: var(--grad); transition: width 0.4s cubic-bezier(0.3, 0.8, 0.2, 1); }
+
+  /* Содержимое шага */
+  .content {
+    flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding-block: 18px 24px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .step-kicker { font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--brand); }
+  .step-title { margin: 0; font-size: 21px; font-weight: 800; line-height: 1.25; text-wrap: balance; }
+  .step-desc { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--muted); font-weight: 500; }
+  .app[dir="rtl"] .step-title, .app[dir="rtl"] .step-desc, .app[dir="rtl"] .why-box, .app[dir="rtl"] .modal p, .app[dir="rtl"] .tip { line-height: 1.75; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px 16px; box-shadow: 0 8px 24px -18px rgba(34, 26, 84, 0.28);
+  }
+
+  /* Двуязычная запись шугнанских слов */
+  .bi { direction: ltr; unicode-bidi: isolate; font-family: var(--font); display: inline-flex; flex-direction: column; align-items: center; line-height: 1.15; vertical-align: middle; text-align: center; }
+  .bi .lat { font-size: 17px; font-weight: 800; color: var(--ink); overflow-wrap: anywhere; }
+  .bi .cyr { font-size: 11.5px; font-weight: 600; color: var(--muted); margin-top: 3px; overflow-wrap: anywhere; }
+
+  /* Адаптивные SVG-диаграммы (без русских слов внутри SVG) */
+  .diag-box {
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    padding: 12px 10px; box-shadow: 0 8px 24px -18px rgba(34, 26, 84, 0.25);
+  }
+  .diag-box svg { width: 100%; height: auto; display: block; }
+
+  /* Переводные подписи под диаграммой (локализуются на RU/TJ/EN/FA) */
+  .legend-list { display: flex; flex-direction: column; gap: 7px; }
+  .legend-row {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .legend-row .sh { direction: ltr; unicode-bidi: isolate; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+  .legend-row .sh b { font-size: 13.5px; font-weight: 800; color: var(--brand-ink); line-height: 1.2; }
+  .legend-row .sh small { font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1.2; margin-top: 2px; }
+  .legend-row .tr { font-size: 13px; font-weight: 700; color: var(--ink); text-align: end; }
+
+  /* Тёмная карточка задания */
+  .prompt-card {
+    background: var(--dark); color: #f8fafc; border-radius: 20px; padding: 18px 16px;
+    border: 1px solid var(--dark-line); box-shadow: 0 12px 28px -16px rgba(20, 18, 43, 0.58);
+  }
+  .prompt-card .bi .lat { color: #fff; }
+  .prompt-card .bi .cyr { color: #b7b3d8; }
+  .prompt-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .prompt-dash { font-size: 20px; font-weight: 800; color: #818cf8; }
+  .prompt-sub { margin-top: 10px; font-size: 13px; color: #b7b3d8; font-weight: 500; }
+  .prompt-stack { display: flex; flex-direction: column; gap: 14px; }
+  .prompt-big { font-size: 19px; font-weight: 800; line-height: 1.35; }
+
+  .tip {
+    display: flex; align-items: center; gap: 8px; font-size: 12.5px; line-height: 1.4; font-weight: 700;
+    color: var(--brand-ink); background: var(--brand-soft); border: 1px solid #d9dcff; border-radius: 12px; padding: 8px 11px;
+  }
+  .tip svg { flex: none; }
+
+  .slot {
+    min-width: 96px; min-height: 44px; padding: 6px 12px; border-radius: 12px;
+    border: 2px dashed #6b66a8; background: rgba(255, 255, 255, 0.06); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center; text-align: center;
+    font-weight: 800; font-size: 14px; line-height: 1.2;
+    transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+  }
+  .slot.filled { border-style: solid; border-color: #818cf8; background: rgba(88, 101, 242, 0.28); }
+  .slot.active { border-style: solid; border-color: var(--cyan); background: rgba(53, 189, 248, 0.16); box-shadow: 0 0 0 4px rgba(53, 189, 248, 0.3); animation: pulse 1.5s ease-in-out infinite; }
+  .slot.correct { border-color: #22c55e; background: rgba(34, 197, 94, 0.26); color: #86efac; }
+  .slot.wrong { border-color: #f97316; background: rgba(249, 115, 22, 0.24); color: #fed7aa; }
+  .slot.correct .bi .lat, .slot.correct .bi .cyr { color: #86efac; }
+  .slot.wrong .bi .lat, .slot.wrong .bi .cyr { color: #fed7aa; }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(53, 189, 248, 0.2); } 50% { box-shadow: 0 0 0 6px rgba(53, 189, 248, 0.38); } }
+
+  .match-list { display: flex; flex-direction: column; gap: 14px; }
+  .match-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 12px; }
+  .match-row > .bi { align-items: flex-start; text-align: start; }
+  .match-row .match-lbl { font-size: 13.5px; font-weight: 700; color: #f1f0fb; line-height: 1.25; }
+  .match-row .slot { width: 100%; min-width: 0; }
+
+  /* Сборка фразы */
+  .order-wrap { flex-wrap: nowrap; }
+  .order-line {
+    flex: 1; min-width: 0; min-height: 56px; padding: 6px; border-radius: 14px; direction: ltr;
+    border: 2px dashed #6b66a8; background: rgba(255, 255, 255, 0.06);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    transition: border-color 0.16s ease, background 0.16s ease;
+  }
+  .order-line.has { border-style: solid; border-color: #818cf8; background: rgba(88, 101, 242, 0.2); }
+  .order-line.correct { border-style: solid; border-color: #22c55e; background: rgba(34, 197, 94, 0.22); }
+  .order-line.wrong { border-style: solid; border-color: #f97316; background: rgba(249, 115, 22, 0.2); }
+  .order-empty { color: #b7b3d8; font-size: 13px; font-weight: 600; padding: 0 8px; }
+  .pill { padding: 6px 12px; border-radius: 12px; background: #fff; border: 2px solid var(--line); box-shadow: 0 3px 0 #cfcbe6; }
+  .pill:active { transform: translateY(2px); box-shadow: 0 1px 0 #cfcbe6; }
+  .prompt-card .pill .bi .lat { color: var(--ink); }
+  .prompt-card .pill .bi .cyr { color: var(--muted); }
+  .pill:disabled { cursor: default; }
+
+  /* Варианты ответа */
+  .choice-list { display: flex; flex-direction: column; gap: 10px; }
+  .choice-btn {
+    width: 100%; text-align: start; padding: 13px 15px; border-radius: 16px;
+    background: var(--card); border: 2px solid var(--line);
+    font-size: 15px; font-weight: 800; box-shadow: 0 3px 0 #e4e1f2;
+    transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .choice-btn .bi { align-items: flex-start; text-align: start; }
+  .choice-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #e4e1f2; }
+  .choice-btn.selected { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-ink); box-shadow: 0 3px 0 #c7d2fe; }
+  .choice-btn.correct { border-color: var(--green); background: var(--green-soft); color: var(--green-dark); box-shadow: 0 3px 0 var(--green-border); }
+  .choice-btn.wrong { border-color: var(--orange); background: var(--orange-soft); color: var(--orange-dark); box-shadow: 0 3px 0 var(--orange-border); }
+  .choice-btn:disabled { cursor: default; }
+
+  /* Нижняя панель и банк слов */
+  .bottom {
+    background: var(--card); border-top: 1px solid var(--line);
+    padding-top: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    padding-left: max(14px, env(safe-area-inset-left, 0px));
+    padding-right: max(14px, env(safe-area-inset-right, 0px));
+    display: flex; flex-direction: column; gap: 10px; z-index: 25;
+  }
+  .word-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; direction: ltr; }
+  .chip {
+    padding: 8px 14px; border-radius: 14px; background: var(--card);
+    border: 2px solid var(--line); box-shadow: 0 3px 0 #dedaf0; min-width: 0;
+    font-size: 14px; font-weight: 800; line-height: 1.2;
+  }
+  .chip:active { transform: translateY(2px); box-shadow: 0 1px 0 #dedaf0; }
+  .chip.used { background: #f1effa; border-color: #eae7f5; box-shadow: none; pointer-events: none; color: transparent; }
+  .chip.used .lat, .chip.used .cyr { color: transparent; }
+  .chip:disabled { cursor: default; }
+
+  .action-row { display: flex; align-items: center; gap: 8px; }
+  .action-row.wrap { flex-wrap: wrap; }
+  .util-btn {
+    width: 46px; height: 48px; border-radius: 14px; background: var(--bg);
+    border: 1.5px solid var(--line); color: var(--muted); font-size: 18px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; flex: none;
+  }
+  .util-btn:active { transform: scale(0.94); }
+
+  .cta-btn {
+    flex: 1; min-width: 0; min-height: 48px; padding: 8px 10px; border-radius: 14px; background: var(--grad); color: #fff;
+    font-size: 14px; font-weight: 800; letter-spacing: 0.04em; line-height: 1.15; text-transform: uppercase;
+    box-shadow: 0 10px 20px -10px rgba(88, 101, 242, 0.78);
+  }
+  .cta-btn:active { transform: scale(0.98); }
+  .cta-btn:disabled { background: var(--disabled); color: var(--disabled-ink); box-shadow: none; cursor: not-allowed; }
+  .cta-btn.green { background: linear-gradient(180deg, #22c55e, #16a34a); box-shadow: 0 4px 0 var(--green-dark), 0 10px 20px -10px rgba(22, 163, 74, 0.65); }
+  .cta-btn.orange { background: linear-gradient(180deg, #f97316, #ea580c); box-shadow: 0 4px 0 var(--orange-dark), 0 10px 20px -10px rgba(234, 88, 12, 0.6); }
+  .action-row.wrap .cta-btn, .ghost-cta { flex: 1 1 150px; }
+  .ghost-cta {
+    min-width: 0; min-height: 48px; padding: 8px 10px; border-radius: 14px; background: var(--card);
+    border: 2px solid var(--line); color: var(--brand-ink);
+    font-size: 13px; font-weight: 800; letter-spacing: 0.04em; line-height: 1.15; text-transform: uppercase;
+    box-shadow: 0 3px 0 #dedaf0;
+  }
+  .ghost-cta:active { transform: translateY(2px); box-shadow: 0 1px 0 #dedaf0; }
+
+  /* Обратная связь */
+  .feedback { border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; animation: slideUp 0.22s cubic-bezier(0.25, 0.9, 0.3, 1); }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .feedback.ok { background: var(--green-soft); border: 1.5px solid var(--green-border); color: var(--green-dark); }
+  .feedback.bad { background: var(--orange-soft); border: 1.5px solid var(--orange-border); color: var(--orange-dark); }
+  .feedback-title { font-size: 15.5px; font-weight: 800; }
+  .why-toggle { text-align: start; font-size: 12.5px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; align-self: flex-start; }
+  .why-box { background: rgba(255, 255, 255, 0.8); border-radius: 12px; padding: 8px 10px; font-size: 12.5px; line-height: 1.45; color: var(--ink); font-weight: 600; max-height: 30vh; overflow-y: auto; }
+
+  /* Финал и список уроков */
+  .finish-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 20px 10px; gap: 14px; }
+  .finish-wrap > :first-child { margin-top: auto; }
+  .finish-wrap > :last-child { margin-bottom: auto; }
+  .trophy {
+    width: 88px; height: 88px; border-radius: 28px; background: var(--grad); flex: none;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 16px 34px -12px rgba(88, 101, 242, 0.7);
+  }
+  .finish-title { margin: 0; font-size: 26px; font-weight: 800; }
+  .finish-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; margin-top: 6px; }
+  .stat-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 10px; }
+  .stat-card b { display: block; font-size: 22px; font-weight: 800; color: var(--brand); }
+  .stat-card span { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .learned { width: 100%; text-align: start; }
+  .group-label { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--brand); padding: 0 0 8px; }
+  .learned-tags { display: flex; flex-wrap: wrap; gap: 6px; direction: ltr; }
+  .tag { padding: 5px 10px; border-radius: 999px; background: var(--brand-soft); border: 1px solid #d9dcff; color: var(--brand-ink); font-size: 12.5px; font-weight: 800; }
+
+  .sources { width: 100%; text-align: start; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 0 14px; }
+  .sources summary { cursor: pointer; padding: 12px 0; font-size: 13px; font-weight: 800; color: var(--muted); list-style: none; display: flex; align-items: center; justify-content: space-between; }
+  .sources summary::-webkit-details-marker { display: none; }
+  .sources summary::after { content: '+'; font-size: 18px; line-height: 1; color: var(--brand); }
+  .sources[open] summary::after { content: '\2212'; }
+  .sources p { margin: 0 0 12px; font-size: 12.5px; line-height: 1.55; color: var(--muted); font-weight: 600; }
+
+  .lesson-card { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; box-shadow: 0 8px 24px -18px rgba(34, 26, 84, 0.28); }
+  .lesson-ico { width: 42px; height: 42px; border-radius: 14px; background: var(--grad); color: #fff; font-weight: 800; font-size: 18px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .lesson-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .lesson-info b { font-size: 14.5px; font-weight: 800; line-height: 1.3; }
+  .lesson-info span { font-size: 12px; font-weight: 800; color: var(--green-dark); }
+
+  /* Модальное окно */
+  .overlay { position: absolute; inset: 0; background: rgba(21, 20, 40, 0.45); display: flex; align-items: flex-end; justify-content: center; padding: 12px; z-index: 50; }
+  .modal { width: 100%; background: var(--card); border-radius: 24px; padding: 18px 16px; box-shadow: 0 20px 50px -15px rgba(21, 20, 40, 0.4); animation: slideUp 0.2s ease; display: flex; flex-direction: column; gap: 10px; }
+  .modal h3 { margin: 0; font-size: 17px; font-weight: 800; }
+  .modal p { margin: 0 0 4px; font-size: 13.5px; line-height: 1.5; color: var(--muted); font-weight: 500; }
+  .modal .cta-btn { flex: none; width: 100%; }
+  .ghost-btn { min-height: 44px; border-radius: 14px; border: 1.5px solid var(--line); color: var(--muted); font-size: 13px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; width: 100%; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .progress-fill, .feedback, .modal { transition: none; animation: none; }
+    .slot.active { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app" lang="ru" dir="ltr">
+  <header class="top">
+    <div class="top-row">
+      <div class="nav-left">
+        <button class="icon-btn lesson-only" id="exitBtn" data-act="exit" aria-label="✕">✕</button>
+        <button class="icon-btn back lesson-only" id="backBtn" data-act="back" aria-label="‹">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M11 3 5 9l6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <button class="stuck-btn lesson-only" id="stuckBtn" data-act="hint"><span class="stuck-dot">?</span><span class="stuck-lbl" id="stuckLbl"></span></button>
+      <div class="lang-seg" id="langSeg" role="group" aria-label="Language" dir="ltr">
+        <button data-lang="ru" aria-pressed="true">RU</button>
+        <button data-lang="tj" aria-pressed="false">TJ</button>
+        <button data-lang="en" aria-pressed="false">EN</button>
+        <button data-lang="fa" aria-pressed="false">FA</button>
+      </div>
+    </div>
+    <div class="progress-track lesson-only" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="progressTrack">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </header>
+  <main class="content" id="content"></main>
+  <footer class="bottom" id="bottom"></footer>
+  <div class="overlay" id="overlay" hidden><div class="modal" id="modal"></div></div>
+</div>
+
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function T(ru, tj, en, fa) { return { ru: ru, tj: tj, en: en, fa: fa }; }
+  var lang = 'ru';
+  try { var saved = localStorage.getItem('aria-lang'); if (saved && /^(ru|tj|en|fa)$/.test(saved)) lang = saved; } catch (e) {}
+  function L(o) { return typeof o === 'string' ? o : (o[lang] || o.ru); }
+  function bi(lat, cyr) { return '<span class="bi"><span class="lat">' + lat + '</span>' + (cyr ? '<span class="cyr">' + cyr + '</span>' : '') + '</span>'; }
+
+  /* Строки интерфейса */
+  var UI = {
+    stuck: T('Застряли?', 'Душворӣ?', 'Stuck?', 'گیر کرده‌اید؟'),
+    grammar: T('Грамматика', 'Грамматика', 'Grammar', 'دستور زبان'),
+    vocab: T('Лексика', 'Луғат', 'Vocabulary', 'واژگان'),
+    step: T('Шаг', 'Қадам', 'Step', 'گام'),
+    of: T('из', 'аз', 'of', 'از'),
+    next: T('Продолжить', 'Идома', 'Continue', 'ادامه'),
+    check: T('Проверить', 'Санҷидан', 'Check', 'بررسی'),
+    retry: T('Попробовать снова', 'Бори дигар кӯшиш кунед', 'Try again', 'دوباره تلاش کنید'),
+    restart: T('Пройти ещё раз', 'Бори дигар гузаштан', 'Restart lesson', 'شروع دوباره درس'),
+    toList: T('К списку уроков', 'Ба рӯйхати дарсҳо', 'Back to lessons', 'بازگشت به فهرست درس‌ها'),
+    great: T('Невероятная работа!', 'Кори аъло!', 'Great work!', 'عالی بود!'),
+    wrong: T('Не совсем так', 'Комилан дуруст нест', 'Not quite', 'کاملاً درست نیست'),
+    whyOpen: T('Хотите узнать почему?', 'Мехоҳед бидонед, чаро?', 'Want to know why?', 'می‌خواهید دلیلش را بدانید؟'),
+    whyClose: T('Скрыть объяснение', 'Пинҳон кардани шарҳ', 'Hide explanation', 'پنهان کردن توضیح'),
+    hintTitle: T('Подсказка к шагу', 'Кӯмак барои қадам', 'Hint for this step', 'راهنمای این گام'),
+    gotIt: T('Понятно', 'Фаҳмо', 'Got it', 'متوجه شدم'),
+    exitTitle: T('Выйти из урока?', 'Аз дарс мебароед?', 'Leave the lesson?', 'از درس خارج می‌شوید؟'),
+    exitText: T('Прогресс этого прохождения не сохранится. Вы можете остаться или выйти к списку уроков.', 'Пешрафти ин гузариш нигоҳ дошта намешавад. Шумо метавонед бимонед ё ба рӯйхати дарсҳо бароед.', 'Progress from this run will not be saved. You can stay or leave to the lessons list.', 'پیشرفت این دور ذخیره نمی‌شود. می‌توانید بمانید یا به فهرست درس‌ها بروید.'),
+    stay: T('Остаться в уроке', 'Дар дарс мондан', 'Stay in the lesson', 'ماندن در درس'),
+    exitLesson: T('Выйти из урока', 'Баромадан аз дарс', 'Leave lesson', 'خروج از درس'),
+    finishTitle: T('Урок 13 пройден!', 'Дарси 13 анҷом ёфт!', 'Lesson 13 complete!', 'درس ۱۳ تمام شد!'),
+    finishSub: T('Вы выучили слова о погоде и времени суток, а также послелоги -nd / -and, -rd / -ard, qati, bādi и -ǯa.', 'Шумо калимаҳои обу ҳаво, вақти рӯз ва пасояндҳои -nd / -and, -rd / -ard, qati, bādi ва -ǯa-ро омӯхтед.', 'You learned weather and time-of-day words along with the postpositions -nd / -and, -rd / -ard, qati, bādi and -ǯa.', 'واژه‌های آب‌وهوا، زمان‌های روز و پسوندهای -nd / -and، -rd / -ard، qati، bādi و -ǯa را یاد گرفتید.'),
+    xp: T('Опыт', 'Таҷриба', 'Experience', 'تجربه'),
+    firstTry: T('С первой попытки', 'Бо бори аввал', 'First try', 'در تلاش اول'),
+    learned: T('Вы выучили', 'Шумо омӯхтед', 'You learned', 'یاد گرفتید'),
+    sources: T('Источники', 'Манбаъҳо', 'Sources', 'منابع'),
+    sourcesBody: T('Основа урока — слова, фразы и примеры из книг:', 'Асоси дарс — калимаҳо ва ибораҳо аз китобҳои зерин:', 'The lesson is based on words, phrases and examples from:', 'پایهٔ درس واژه‌ها، عبارت‌ها و مثال‌های زیر است:'),
+    citation: T('Сергиенко А. А. Русско-шугнанский и англо-шугнанский разговорник (2021, с. 6, 24, 30–31, 36–37, 50–55); Mueller K. S. Deixis in Shughni (2015, §3.2, §4.3); Olson K. Selected Topics in Shughni Grammar (2022).', 'Сергиенко А. А. Русско-шугнанский и англо-шугнанский разговорник (2021, с. 6, 24, 30–31, 36–37, 50–55); Mueller K. S. Deixis in Shughni (2015, §3.2, §4.3); Olson K. Selected Topics in Shughni Grammar (2022).', 'Sergienko A. A. Russian-Shughni and English-Shughni Phrasebook (2021, pp. 6, 24, 30–31, 36–37, 50–55); Mueller K. S. Deixis in Shughni (2015, §3.2, §4.3); Olson K. Selected Topics in Shughni Grammar (2022).', 'Sergienko A. A. Russian-Shughni and English-Shughni Phrasebook (2021, pp. 6, 24, 30–31, 36–37, 50–55); Mueller K. S. Deixis in Shughni (2015, §3.2, §4.3); Olson K. Selected Topics in Shughni Grammar (2022).'),
+    listKicker: T('Курс шугнанского', 'Курси шуғнонӣ', 'Shughni course', 'دورهٔ شغنانی'),
+    listTitle: T('Уроки', 'Дарсҳо', 'Lessons', 'درس‌ها'),
+    lessonName: T('Урок 13. Послелоги и погода', 'Дарси 13. Пасояндҳо ва обу ҳаво', 'Lesson 13. Postpositions and weather', 'درس ۱۳. پسوندها و آب‌وهوا'),
+    done: T('Пройден', 'Анҷом ёфт', 'Completed', 'تکمیل شد'),
+    soon: T('Остальные уроки появятся позже.', 'Дарсҳои дигар баъдтар пайдо мешаванд.', 'More lessons will appear later.', 'درس‌های بعدی بعداً اضافه می‌شوند.'),
+    slotAria: T('Место для ответа', 'Ҷои ҷавоб', 'Answer slot', 'جای پاسخ'),
+    resetAria: T('Сбросить ответ', 'Тоза кардани ҷавоб', 'Clear answer', 'پاک کردن پاسخ'),
+    exitAria: T('Выйти из урока', 'Баромадан аз дарс', 'Leave the lesson', 'خروج از درس'),
+    backAria: T('Назад', 'Бозгашт', 'Back', 'بازگشت'),
+    progressAria: T('Прогресс урока', 'Пешрафти дарс', 'Lesson progress', 'پیشرفت درس'),
+    orderAria: T('Ваш ответ', 'Ҷавоби шумо', 'Your answer', 'پاسخ شما'),
+    orderEmpty: T('Нажмите на слова внизу', 'Ба калимаҳои поён пахш кунед', 'Tap the words below', 'روی واژه‌های پایین بزنید'),
+    matchDesc: T('Нажмите на слово внизу: оно встанет в подсвеченное окошко.', 'Ба калимаи поён пахш кунед: он ба ҷои бо ранг ҷудошуда меафтад.', 'Tap a word below: it drops into the highlighted slot.', 'روی واژهٔ پایین بزنید: در جای پررنگ‌شده قرار می‌گیرد.'),
+    matchTip: T('Нажмите на слово в окошке, чтобы убрать его.', 'Барои гирифтани калима ба он дар ҷой пахш кунед.', 'Tap a word in a slot to take it out.', 'برای برداشتن واژه، روی آن در جایش بزنید.')
+  };
+  function U(k) { return L(UI[k]); }
+
+  /* 7 адаптивных inline SVG-диаграмм — БЕЗ русских слов внутри SVG! */
+  function diagWeather() {
+    var items = [
+      ['borůn', 'борẙн', '🌧'],
+      ['xīr', 'хӣр', '☀'],
+      ['žiniǯ', 'жиниҷ', '❄'],
+      ['abrejen', 'абрейен', '☁'],
+      ['tuman', 'туман', '🌫'],
+      ['garm', 'гарм', '🔥'],
+      ['šito', 'шито', '🧊']
+    ];
+    var g = '';
+    items.forEach(function (it, i) {
+      var col = i < 6 ? i % 3 : 1;
+      var row = i < 6 ? Math.floor(i / 3) : 2;
+      var x = 10 + col * 115;
+      var y = 8 + row * 46;
+      g += '<rect x="' + x + '" y="' + y + '" width="108" height="38" rx="10" fill="' + (i % 2 ? '#f5f4fb' : '#f1f2ff') + '" stroke="#e4e1f2"/>' +
+        '<text x="' + (x + 54) + '" y="' + (y + 17) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#151428">' + it[0] + '</text>' +
+        '<text x="' + (x + 54) + '" y="' + (y + 31) + '" text-anchor="middle" font-size="10.5" font-weight="600" fill="#6e6c88">' + it[1] + '</text>';
+    });
+    return '<div class="diag-box"><svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg">' + g + '</svg></div>';
+  }
+
+  function diagNd() {
+    var rows = [
+      ['mu-nd', 'му-нд'],
+      ['tu-nd', 'ту-нд'],
+      ['tam-and', 'там-анд'],
+      ['tu-nd waxt yast-o?', '?'],
+      ['mu-nd temperatura', '●']
+    ];
+    var g = '<rect x="10" y="6" width="340" height="28" rx="9" fill="#1a1831"/>' +
+      '<text x="180" y="25" text-anchor="middle" font-size="13" font-weight="800" fill="#35bdf8">X + -nd / -and</text>';
+    rows.forEach(function (r, i) {
+      var y = 40 + i * 26;
+      g += '<rect x="10" y="' + y + '" width="340" height="22" rx="7" fill="' + (i % 2 ? '#f5f4fb' : '#f1f2ff') + '" stroke="#e4e1f2"/>' +
+        '<text x="22" y="' + (y + 15) + '" font-size="12" font-weight="800" fill="#3c35a8">' + r[0] + '</text>' +
+        '<text x="338" y="' + (y + 15) + '" text-anchor="end" font-size="11" font-weight="700" fill="#6e6c88">' + r[1] + '</text>';
+    });
+    return '<div class="diag-box"><svg viewBox="0 0 360 174" xmlns="http://www.w3.org/2000/svg">' + g + '</svg></div>';
+  }
+
+  function diagRd() {
+    var rows = [
+      ['mu-rd jordam darkor', '→'],
+      ['mu-rd šito', '→'],
+      ['māš-ard', '→'],
+      ['tu awqot-ard', '→'],
+      ['γinik-ard-o čorik-ard?', '?']
+    ];
+    var g = '<rect x="10" y="6" width="340" height="28" rx="9" fill="#5865f2"/>' +
+      '<text x="180" y="25" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">X + -rd / -ard</text>';
+    rows.forEach(function (r, i) {
+      var y = 40 + i * 26;
+      g += '<rect x="10" y="' + y + '" width="340" height="22" rx="7" fill="' + (i % 2 ? '#f5f4fb' : '#f1f2ff') + '" stroke="#e4e1f2"/>' +
+        '<text x="22" y="' + (y + 15) + '" font-size="12" font-weight="800" fill="#151428">' + r[0] + '</text>' +
+        '<text x="338" y="' + (y + 15) + '" text-anchor="end" font-size="12" font-weight="800" fill="#5865f2">' + r[1] + '</text>';
+    });
+    return '<div class="diag-box"><svg viewBox="0 0 360 174" xmlns="http://www.w3.org/2000/svg">' + g + '</svg></div>';
+  }
+
+  function diagWhen() {
+    var items = [
+      ['sarāke', 'сарāке'],
+      ['nur', 'нур'],
+      ['šič', 'шич'],
+      ['x̌umne', 'х̌умне'],
+      ['x̌ab', 'х̌аб']
+    ];
+    var g = '<line x1="20" y1="68" x2="340" y2="68" stroke="#c7d2fe" stroke-width="4" stroke-linecap="round"/>';
+    items.forEach(function (it, i) {
+      var x = 36 + i * 72;
+      g += '<circle cx="' + x + '" cy="68" r="8" fill="' + (i === 2 ? '#5865f2' : '#35bdf8') + '"/>' +
+        '<text x="' + x + '" y="' + (i % 2 === 0 ? 34 : 102) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#151428">' + it[0] + '</text>' +
+        '<text x="' + x + '" y="' + (i % 2 === 0 ? 48 : 116) + '" text-anchor="middle" font-size="10.5" font-weight="600" fill="#6e6c88">' + it[1] + '</text>';
+    });
+    return '<div class="diag-box"><svg viewBox="0 0 360 132" xmlns="http://www.w3.org/2000/svg">' + g + '</svg></div>';
+  }
+
+  function diagQati() {
+    var rows = [
+      ['xuš-um tu-qati balad sitow', '+'],
+      ['māš-qati', '+'],
+      ['mošin-qati', '+']
+    ];
+    var g = '<rect x="10" y="6" width="340" height="28" rx="9" fill="#16a34a"/>' +
+      '<text x="180" y="25" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">X + qati  (+)</text>';
+    rows.forEach(function (r, i) {
+      var y = 42 + i * 30;
+      g += '<rect x="10" y="' + y + '" width="340" height="24" rx="8" fill="#dcfce7" stroke="#86efac"/>' +
+        '<text x="22" y="' + (y + 16) + '" font-size="12" font-weight="800" fill="#15803d">' + r[0] + '</text>' +
+        '<text x="338" y="' + (y + 16) + '" text-anchor="end" font-size="13" font-weight="800" fill="#15803d">' + r[1] + '</text>';
+    });
+    return '<div class="diag-box"><svg viewBox="0 0 360 136" xmlns="http://www.w3.org/2000/svg">' + g + '</svg></div>';
+  }
+
+  function diagBadiJa() {
+    return '<div class="diag-box"><svg viewBox="0 0 360 126" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect x="10" y="8" width="166" height="110" rx="14" fill="#f1f2ff" stroke="#c7d2fe"/>' +
+      '<text x="93" y="28" text-anchor="middle" font-size="13" font-weight="800" fill="#3c35a8">bādi</text>' +
+      '<circle cx="62" cy="56" r="10" fill="#5865f2"/>' +
+      '<path d="M78 56 H106 M98 50 L106 56 L98 62" stroke="#5865f2" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="122" cy="56" r="10" fill="#1a1831"/>' +
+      '<text x="93" y="88" text-anchor="middle" font-size="11.5" font-weight="800" fill="#151428">uz-um bādi tu</text>' +
+      '<text x="93" y="106" text-anchor="middle" font-size="11" font-weight="600" fill="#6e6c88">oxirůn čāy?</text>' +
+      '<rect x="184" y="8" width="166" height="110" rx="14" fill="#ffedd5" stroke="#fdba74"/>' +
+      '<text x="267" y="28" text-anchor="middle" font-size="13" font-weight="800" fill="#c2410c">-ǯa</text>' +
+      '<text x="267" y="58" text-anchor="middle" font-size="11.5" font-weight="800" fill="#151428">tu-ǯa gīgurd nist-o?</text>' +
+      '<text x="267" y="84" text-anchor="middle" font-size="11.5" font-weight="800" fill="#151428">tu-ǯa čilim nist-o?</text>' +
+      '<text x="267" y="104" text-anchor="middle" font-size="11" font-weight="700" fill="#c2410c">✕ / ?</text>' +
+      '</svg></div>';
+  }
+
+  function diagWeatherPhrases() {
+    var rows = [
+      'nur garm-o?',
+      'nur šito-yo?',
+      'aǯab garm! / aǯab šito!',
+      'x̌umne ta carāng-in avo sůd?',
+      'šič carāng-in avo tared?'
+    ];
+    var g = '';
+    rows.forEach(function (r, i) {
+      var y = 6 + i * 26;
+      g += '<rect x="10" y="' + y + '" width="340" height="21" rx="8" fill="' + (i % 2 ? '#1a1831' : '#f1f2ff') + '"/>' +
+        '<text x="180" y="' + (y + 14.5) + '" text-anchor="middle" font-size="11.5" font-weight="800" fill="' + (i % 2 ? '#35bdf8' : '#3c35a8') + '">' + r + '</text>';
+    });
+    return '<div class="diag-box"><svg viewBox="0 0 360 140" xmlns="http://www.w3.org/2000/svg">' + g + '</svg></div>';
+  }
+
+  function legendHtml(list) {
+    return '<div class="legend-list">' + list.map(function (it) {
+      return '<div class="legend-row"><div class="sh"><b>' + it[0] + '</b>' + (it[1] ? '<small>' + it[1] + '</small>' : '') + '</div><div class="tr">' + L(it[2]) + '</div></div>';
+    }).join('') + '</div>';
+  }
+
+  /* 16 шагов (9 Грамматика, 6 Лексика, 1 финал) */
+  var STEPS = [
+    /* 1 — theory, vocab */
+    {
+      type: 'theory', cat: 'vocab',
+      title: T('Погода', 'Обу ҳаво', 'Weather', 'آب‌وهوا'),
+      desc: T('Основные слова для описания погоды.', 'Калимаҳои асосӣ барои тасвири обу ҳаво.', 'Key words to describe the weather.', 'واژه‌های اصلی برای توصیف آب‌وهوا.'),
+      diag: diagWeather(),
+      legend: [
+        ['borůn', 'борẙн', T('дождь', 'борон', 'rain', 'باران')],
+        ['xīr', 'хӣр', T('солнце / солнечно', 'офтоб / офтобӣ', 'sun / sunny', 'آفتاب / آفتابی')],
+        ['žiniǯ', 'жиниҷ', T('снег', 'барф', 'snow', 'برف')],
+        ['abrejen', 'абрейен', T('облака', 'абрҳо', 'clouds', 'ابرها')],
+        ['tuman', 'туман', T('туман', 'туман', 'fog', 'مه')],
+        ['garm', 'гарм', T('жарко', 'гарм', 'hot', 'گرم')],
+        ['šito', 'шито', T('холодно', 'хунук', 'cold', 'سرد')]
+      ],
+      hint: T('borůn — дождь, xīr — солнце, žiniǯ — снег, abrejen — облака, šito — холодно.', 'borůn — борон, xīr — офтоб, žiniǯ — барф, abrejen — абрҳо, šito — хунук.', 'Review the weather words above.', 'واژه‌های آب‌وهوا را مرور کنید.')
+    },
+    /* 2 — match, vocab */
+    {
+      type: 'match', cat: 'vocab',
+      title: T('Погода', 'Обу ҳаво', 'Weather', 'آب‌وهوا'),
+      desc: UI.matchDesc,
+      rows: [['borůn', 'борẙн'], ['xīr', 'хӣр'], ['žiniǯ', 'жиниҷ'], ['abrejen', 'абрейен'], ['šito', 'шито']],
+      meanings: [
+        T('дождь', 'борон', 'rain', 'باران'),
+        T('солнце / солнечно', 'офтоб / офтобӣ', 'sun / sunny', 'آفتاب / آفتابی'),
+        T('снег', 'барф', 'snow', 'برف'),
+        T('облака', 'абрҳо', 'clouds', 'ابرها'),
+        T('холодно', 'хунук', 'cold', 'سرد')
+      ],
+      bank: [3, 0, 4, 1, 2],
+      why: T('borůn — дождь, xīr — солнце/солнечно, žiniǯ — снег, abrejen — облака, šito — холодно.', 'borůn — борон, xīr — офтоб, žiniǯ — барф, abrejen — абрҳо, šito — хунук.', 'Match each weather word with its meaning.', 'هر واژهٔ آب‌وهوا را با معنای آن جفت کنید.'),
+      hint: T('Повторите карточку 1.', 'Картаи 1-ро такрор кунед.', 'Review card 1.', 'کارت ۱ را مرور کنید.')
+    },
+    /* 3 — theory, grammar */
+    {
+      type: 'theory', cat: 'grammar',
+      title: T('Послелог -nd / -and', 'Пасоянди -nd / -and', 'Postposition -nd / -and', 'پسوند -nd / -and'),
+      desc: T('Окончание -nd / -and значит «у, в, при» и идёт после слова.', 'Пасванди -nd / -and маънои «дар назди, дар» дорад.', 'The ending -nd / -and means "at, by, with (have)" and follows the word.', 'پایانهٔ -nd / -and معنی «نزد، در» دارد و پس از واژه می‌آید.'),
+      diag: diagNd(),
+      legend: [
+        ['mu-nd', 'му-нд', T('у меня', 'дар ман', 'I have', 'نزد من / من دارم')],
+        ['tu-nd', 'ту-нд', T('у тебя / у вас', 'дар ту / шумо', 'you have', 'نزد تو / شما')],
+        ['tam-and', 'там-анд', T('у вас (вежл.)', 'дар шумо', 'you have (polite)', 'نزد شما (محترمانه)')],
+        ['tu-nd waxt yast-o?', 'ту-нд wахт йаст-о?', T('у вас есть время?', 'шумо вақт доред?', 'do you have time?', 'وقت دارید؟')],
+        ['mu-nd temperatura', 'му-нд температура', T('у меня температура', 'ман таб дорам', 'I have a fever', 'تب دارم')],
+        ['uzum …-yand tavallud suðǯ', 'узум …-йанд таваллуд суðҷ', T('я родился в …', 'ман дар … таваллуд шудаам', 'I was born in ...', 'در … به دنیا آمدم')]
+      ],
+      hint: T('-nd / -and показывает, у кого что есть.', '-nd / -and соҳибиятро нишон медиҳад.', '-nd / -and shows who has something.', '-nd / -and نشان می‌دهد چه کسی چیزی دارد.')
+    },
+    /* 4 — gap, grammar */
+    {
+      type: 'gap', cat: 'grammar',
+      title: T('У вас есть время?', 'Шумо вақт доред?', 'Do you have time?', 'وقت دارید؟'),
+      desc: T('Вставьте нужный послелог.', 'Пасоянди дурустро гузоред.', 'Insert the right postposition.', 'پسوند درست را بگذارید.'),
+      before: ['tu-', 'ту-'],
+      after: ['waxt yast-o?', 'wахт йаст-о?'],
+      sub: T('у вас есть время?', 'шумо вақт доред?', 'do you have time?', 'وقت دارید؟'),
+      options: [['-nd', '-нд'], ['-rd', '-рд'], ['qati', 'қати']],
+      answer: 0,
+      why: T('tu-nd («у вас») + waxt («время») + yast-o? («есть?»).', 'tu-nd («дар шумо») + waxt («вақт») + yast-o? («ҳаст?»).', 'tu-nd ("you have") + waxt ("time") + yast-o?.', 'tu-nd («شما دارید») + waxt («وقت») + yast-o?.'),
+      hint: T('Повторите карточки 3 и 5.', 'Картаҳои 3 ва 5-ро такрор кунед.', 'Review cards 3 and 5.', 'کارت‌های ۳ و ۵ را مرور کنید.')
+    },
+    /* 5 — theory, grammar */
+    {
+      type: 'theory', cat: 'grammar',
+      title: T('Послелог -rd / -ard', 'Пасоянди -rd / -ard', 'Postposition -rd / -ard', 'پسوند -rd / -ard'),
+      desc: T('Окончание -rd / -ard значит «мне, кому, для».', 'Пасванди -rd / -ard маънои «ба ман, барои» дорад.', 'The ending -rd / -ard means "to/for me, for".', 'پایانهٔ -rd / -ard معنی «به من، برای» دارد.'),
+      diag: diagRd(),
+      legend: [
+        ['mu-rd jordam darkor', 'му-рд йордам даркор', T('мне нужна помощь', 'ба ман кӯмак лозим аст', 'I need help', 'به کمک نیاز دارم')],
+        ['mu-rd šito', 'му-рд шито', T('мне холодно', 'ман хунук хӯрдам', 'I am cold', 'سردم است')],
+        ['māš-ard', 'мāш-ард', T('нам', 'ба мо', 'to / for us', 'به ما / برای ما')],
+        ['qulluʁ tu awqot-ard', 'қуллуғ ту аwқот-ард', T('спасибо за угощение', 'ташаккур барои зиёфат', 'thanks for the meal', 'ممنون بابت غذا')],
+        ['yam γinik-ard-o čorik-ard?', 'йам γиник-ард-о чорик-ард?', T('для женщин или мужчин?', 'барои занон ё мардон?', 'for women or men?', 'برای زنان یا مردان؟')]
+      ],
+      hint: T('-rd / -ard означает «кому, для кого».', '-rd / -ard маънои «ба кӣ, барои» дорад.', '-rd / -ard means "to / for".', '-rd / -ard معنی «به / برای» دارد.')
+    },
+    /* 6 — order, grammar */
+    {
+      type: 'order', cat: 'grammar',
+      title: T('Мне нужна помощь', 'Ба ман кӯмак лозим аст', 'I need help', 'به کمک نیاز دارم'),
+      desc: T('Соберите фразу. Нажимайте на слова по порядку.', 'Ибораро ҷамъ кунед.', 'Build the phrase. Tap the words in order.', 'عبارت را بسازید.'),
+      target: T('мне нужна помощь', 'ба ман кӯмак лозим аст', 'I need help', 'به کمک نیاز دارم'),
+      words: [['mu-rd', 'му-рд'], ['jordam', 'йордам'], ['darkor', 'даркор'], ['tu-nd', 'ту-нд'], ['qati', 'қати']],
+      bank: [3, 1, 4, 0, 2],
+      answer: [0, 1, 2],
+      why: T('mu-rd («мне») + jordam («помощь») + darkor («нужна»).', 'mu-rd («ба ман») + jordam («кӯмак») + darkor («лозим»).', 'mu-rd ("to me") + jordam ("help") + darkor ("needed").', 'mu-rd («به من») + jordam («کمک») + darkor («لازم»).'),
+      hint: T('Повторите карточки 3 и 5.', 'Картаҳои 3 ва 5-ро такрор кунед.', 'Review cards 3 and 5.', 'کارت‌های ۳ و ۵ را مرور کنید.')
+    },
+    /* 7 — theory, vocab */
+    {
+      type: 'theory', cat: 'vocab',
+      title: T('Когда: время суток и дни', 'Кай: вақти рӯз ва рӯзҳо', 'When: time of day', 'کی: زمان‌های روز'),
+      desc: T('Запомните слова, чтобы говорить о времени.', 'Калимаҳои вақтро дар хотир гиред.', 'Learn the words for talking about when.', 'واژه‌های زمان را یاد بگیرید.'),
+      diag: diagWhen(),
+      legend: [
+        ['nur', 'нур', T('сегодня', 'имрӯз', 'today', 'امروز')],
+        ['x̌umne', 'х̌умне', T('завтра', 'фардо', 'tomorrow', 'فردا')],
+        ['šič', 'шич', T('сейчас', 'ҳоло', 'now', 'الان / اکنون')],
+        ['sarāke', 'сарāке', T('утром', 'субҳ', 'in the morning', 'صبح')],
+        ['x̌ab', 'х̌аб', T('вечер / ночь (x̌ab salům!, tu x̌ab xuš!)', 'бегоҳ / шаб', 'evening / night', 'عصر / شب')]
+      ],
+      hint: T('nur — сегодня, x̌umne — завтра, šič — сейчас, sarāke — утром, x̌ab — вечер/ночь.', 'nur — имрӯз, x̌umne — фардо, šič — ҳоло, sarāke — субҳ, x̌ab — шаб.', 'Review the timeline words.', 'واژه‌های روی خط زمان را مرور کنید.')
+    },
+    /* 8 — match, vocab */
+    {
+      type: 'match', cat: 'vocab',
+      title: T('Когда?', 'Кай?', 'When?', 'کی؟'),
+      desc: UI.matchDesc,
+      rows: [['nur', 'нур'], ['x̌umne', 'х̌умне'], ['šič', 'шич'], ['sarāke', 'сарāке'], ['x̌ab', 'х̌аб']],
+      meanings: [
+        T('сегодня', 'имрӯз', 'today', 'امروز'),
+        T('завтра', 'фардо', 'tomorrow', 'فردا'),
+        T('сейчас', 'ҳоло', 'now', 'الان'),
+        T('утром', 'субҳ', 'in the morning', 'صبح'),
+        T('вечер / ночь', 'бегоҳ / шаб', 'evening / night', 'عصر / شب')
+      ],
+      bank: [3, 0, 4, 1, 2],
+      why: T('nur — сегодня, x̌umne — завтра, šič — сейчас, sarāke — утром, x̌ab — вечер/ночь.', 'nur — имрӯз, x̌umne — фардо, šič — ҳоло, sarāke — субҳ, x̌ab — шаб.', 'Match each time word with its meaning.', 'هر واژهٔ زمان را با معنای آن جفت کنید.'),
+      hint: T('Повторите карточку 7.', 'Картаи 7-ро такрор кунед.', 'Review card 7.', 'کارت ۷ را مرور کنید.')
+    },
+    /* 9 — theory, grammar */
+    {
+      type: 'theory', cat: 'grammar',
+      title: T('Послелог qati — «с, вместе с»', 'Пасоянди qati — «бо»', 'Postposition qati — "with"', 'پسوند qati — «با»'),
+      desc: T('qati ставится после слова, как и другие послелоги.', 'qati пас аз калима меояд.', 'qati comes after the noun or pronoun.', 'qati پس از اسم یا ضمیر می‌آید.'),
+      diag: diagQati(),
+      legend: [
+        ['xuš-um tu-qati balad sitow', 'хуш-ум ту-қати балад ситоw', T('рад с вами познакомиться', 'аз шиносоӣ бо шумо шодам', 'nice to meet you', 'از آشنایی با شما خوشبختم')],
+        ['māš-qati', 'мāш-қати', T('с нами', 'бо мо', 'with us', 'با ما')],
+        ['carāng mošin-qati to … tīm?', 'царāнг мошин-қати то … тӣм?', T('как доехать на машине до …?', 'бо мошин то … чӣ тавр равам?', 'how to drive to ...?', 'چطور با ماشین تا … بروم؟')]
+      ],
+      hint: T('qati означает «с, вместе с».', 'qati маънои «бо» дорад.', 'qati means "with".', 'qati یعنی «با».')
+    },
+    /* 10 — gap, grammar */
+    {
+      type: 'gap', cat: 'grammar',
+      title: T('Рад с вами познакомиться', 'Аз шиносоӣ бо шумо шодам', 'Nice to meet you', 'از آشنایی با شما خوشبختم'),
+      desc: T('Вставьте нужный послелог.', 'Пасоянди дурустро гузоред.', 'Insert the right postposition.', 'پسوند درست را بگذارید.'),
+      before: ['xuš-um tu-', 'хуш-ум ту-'],
+      after: ['balad sitow', 'балад ситоw'],
+      sub: T('рад с вами познакомиться', 'аз шиносоӣ бо шумо шодам', 'nice to meet you', 'از آشنایی با شما خوشبختم'),
+      options: [['qati', 'қати'], ['-nd', '-нд'], ['-rd', '-рд']],
+      answer: 0,
+      why: T('tu-qati означает «с вами»: xuš-um tu-qati balad sitow.', 'tu-qati маънои «бо шумо» дорад.', 'tu-qati means "with you".', 'tu-qati یعنی «با شما».'),
+      hint: T('Повторите карточку 9.', 'Картаи 9-ро такрор кунед.', 'Review card 9.', 'کارت ۹ را مرور کنید.')
+    },
+    /* 11 — theory, grammar */
+    {
+      type: 'theory', cat: 'grammar',
+      title: T('bādi «за» и -ǯa «при себе»', 'bādi «паси» ва -ǯa «дар худ»', 'bādi "behind" and -ǯa "on hand"', 'bādi «پشت سر» و -ǯa «همراه»'),
+      desc: T('bādi используют в очереди, а -ǯa — когда спрашивают о вещи при себе.', 'bādi барои навбат, -ǯa барои чизи ҳоло дар назди касе буда.', 'Use bādi for standing in line, and -ǯa for temporary possession (on hand).', 'bādi برای صف و -ǯa برای چیزی که الان همراه شخص است به کار می‌رود.'),
+      diag: diagBadiJa(),
+      legend: [
+        ['uz-um bādi tu', 'уз-ум бāди ту', T('я за вами (в очереди)', 'ман паси шумоям', 'I am behind you (in line)', 'من پشت سر شما هستم')],
+        ['oxirůn čāy?', 'охирẙн чāй?', T('кто последний?', 'охирин кӣ аст?', 'who is last?', 'نفر آخر کیست؟')],
+        ['tu-ǯa gīgurd nist-o?', 'ту-ҷа гӣгурд нист-о?', T('у вас не будет спички?', 'гӯгирд надоред?', 'do you have a match?', 'کبریت ندارید؟')],
+        ['tu-ǯa čilim nist-o?', 'ту-ҷа чилим нист-о?', T('у вас не найдётся сигареты?', 'сигор надоред?', 'could you spare a cigarette?', 'سیگار ندارید؟')]
+      ],
+      hint: T('bādi — за (в очереди), -ǯa — при себе.', 'bādi — паси (дар навбат), -ǯa — дар худ.', 'bādi = behind in line; -ǯa = on hand right now.', 'bādi پشت سر و -ǯa همراه شخص.')
+    },
+    /* 12 — choice, grammar */
+    {
+      type: 'choice', cat: 'grammar',
+      title: T('Временное обладание -ǯa', 'Пасоянди -ǯa', 'Using -ǯa', 'کاربرد -ǯa'),
+      desc: T('Выберите верный перевод вопроса.', 'Тарҷумаи дурустро интихоб кунед.', 'Choose the right translation.', 'ترجمهٔ درست را انتخاب کنید.'),
+      askText: T('Что значит «tu-ǯa gīgurd nist-o?»', '«tu-ǯa gīgurd nist-o?» чӣ маъно дорад?', 'What does "tu-ǯa gīgurd nist-o?" mean?', '«tu-ǯa gīgurd nist-o?» چه معنی دارد؟'),
+      options: [
+        T('у вас не будет спички?', 'гӯгирд надоред?', 'do you have a match?', 'کبریت ندارید؟'),
+        T('где вы живёте?', 'дар куҷо зиндагӣ мекунед?', 'where do you live?', 'کجا زندگی می‌کنید؟'),
+        T('вы работаете?', 'кор мекунед?', 'do you work?', 'کار می‌کنید؟'),
+        T('сколько вам лет?', 'чандсола ҳастед?', 'how old are you?', 'چند سالتان است؟')
+      ],
+      answer: 0,
+      why: T('tu-ǯa — «у вас (сейчас при себе)», gīgurd — «спички», nist-o? — «нет ли?».', 'tu-ǯa — «дар назди шумо», gīgurd — «гӯгирд», nist-o? — «нест?».', 'tu-ǯa ("on you") + gīgurd ("match") + nist-o?.', 'tu-ǯa («همراه شما») + gīgurd («کبریت») + nist-o?.'),
+      hint: T('Повторите карточку 11.', 'Картаи 11-ро такрор кунед.', 'Review card 11.', 'کارت ۱۱ را مرور کنید.')
+    },
+    /* 13 — theory, vocab */
+    {
+      type: 'theory', cat: 'vocab',
+      title: T('Фразы о погоде', 'Ибораҳо оид ба обу ҳаво', 'Weather phrases', 'عبارت‌های آب‌وهوا'),
+      desc: T('Запоминайте готовые вопросы о погоде целиком.', 'Саволҳои тайёрро пурра дар хотир гиред.', 'Learn the weather questions as whole phrases.', 'پرسش‌های آمادهٔ آب‌وهوا را یکجا یاد بگیرید.'),
+      diag: diagWeatherPhrases(),
+      legend: [
+        ['nur garm-o?', 'нур гарм-о?', T('сегодня жарко?', 'имрӯз гарм аст?', 'is it hot today?', 'امروز گرم است؟')],
+        ['nur šito-yo?', 'нур шито-йо?', T('сегодня холодно?', 'имрӯз хунук аст?', 'is it cold today?', 'امروز سرد است؟')],
+        ['aǯab garm! / aǯab šito!', 'аҷаб гарм! / аҷаб шито!', T('как жарко! / как холодно!', 'чӣ гарм! / чӣ хунук!', 'so hot! / so cold!', 'چقدر گرم! / چقدر سرد!')],
+        ['x̌umne ta carāng-in avo sůd?', 'х̌умне та царāнг-ин аво сẙд?', T('какая погода будет завтра?', 'фардо обу ҳаво чӣ гуна мешавад?', 'what will the weather be tomorrow?', 'هوای فردا چطور خواهد شد؟')],
+        ['šič carāng-in avo tared?', 'шич царāнг-ин аво таред?', T('какая сейчас погода?', 'ҳоло обу ҳаво чӣ гуна аст?', 'what is the weather now?', 'الان هوا چطور است؟')]
+      ],
+      hint: T('x̌umne ta carāng-in avo sůd? — какая погода будет завтра?', 'x̌umne — фардо.', 'Look for x̌umne ("tomorrow").', 'به x̌umne («فردا») توجه کنید.')
+    },
+    /* 14 — choice, vocab */
+    {
+      type: 'choice', cat: 'vocab',
+      title: T('Прогноз на завтра', 'Обу ҳавои фардо', 'Tomorrow\'s weather', 'آب‌وهوای فردا'),
+      desc: T('Выберите правильный вопрос.', 'Саволи дурустро интихоб кунед.', 'Choose the right question.', 'پرسش درست را انتخاب کنید.'),
+      askText: T('Как спросить «какая погода будет завтра?»', '«Фардо обу ҳаво чӣ гуна мешавад?» чӣ мешавад?', 'How do you ask "what will the weather be tomorrow?"', 'چگونه می‌پرسند «هوای فردا چطور خواهد شد؟»'),
+      options: [['x̌umne ta carāng-in avo sůd?', 'х̌умне та царāнг-ин аво сẙд?'], ['nur garm-o?', 'нур гарм-о?'], ['aǯab šito!', 'аҷаб шито!'], ['šič carāng-in avo tared?', 'шич царāнг-ин аво таред?']],
+      answer: 0,
+      why: T('x̌umne значит «завтра»: x̌umne ta carāng-in avo sůd?.', 'x̌umne маънои «фардо» дорад.', 'x̌umne means "tomorrow".', 'x̌umne یعنی «فردا».'),
+      hint: T('Повторите карточку 13.', 'Картаи 13-ро такрор кунед.', 'Review card 13.', 'کارت ۱۳ را مرور کنید.')
+    },
+    /* 15 — order, grammar */
+    {
+      type: 'order', cat: 'grammar',
+      title: T('Я за вами', 'Ман паси шумоям', 'I am behind you', 'من پشت سر شما هستم'),
+      desc: T('Соберите фразу. Нажимайте на слова по порядку.', 'Ибораро ҷамъ кунед.', 'Build the phrase. Tap the words in order.', 'عبارت را بسازید.'),
+      target: T('я за вами', 'ман паси шумоям', 'I am behind you', 'من پشت سر شما هستم'),
+      words: [['uz-um', 'уз-ум'], ['bādi', 'бāди'], ['tu', 'ту'], ['mu-nd', 'му-нд'], ['qati', 'қати']],
+      bank: [3, 1, 4, 0, 2],
+      answer: [0, 1, 2],
+      why: T('uz-um («я») + bādi («за») + tu («вами»).', 'uz-um («ман») + bādi («паси») + tu («шумо»).', 'uz-um ("I") + bādi ("behind") + tu ("you").', 'uz-um («من») + bādi («پشت سر») + tu («شما»).'),
+      hint: T('Повторите карточку 11.', 'Картаи 11-ро такрор кунед.', 'Review card 11.', 'کارت ۱۱ را مرور کنید.')
+    },
+    /* 16 — finish */
+    { type: 'finish' }
+  ];
+
+  var LEARNED = [
+    T('погода', 'обу ҳаво', 'weather', 'آب‌وهوا'),
+    '-nd',
+    '-rd',
+    'qati',
+    'bādi',
+    '-ǯa',
+    T('время суток', 'вақти рӯз', 'time of day', 'زمان‌های روز'),
+    T('фразы о погоде', 'ибораҳои обу ҳаво', 'weather phrases', 'عبارت‌های آب‌وهوا')
+  ];
+  var PRACTICE = STEPS.filter(function (s) { return s.type !== 'finish' && s.type !== 'theory'; }).length;
+  var state, completed = false;
+
+  function freshStep(i) {
+    var s = STEPS[i];
+    var f = { checked: false, ok: false, whyOpen: false, tries: 0, gapVal: null, choiceVal: null, matchVals: [], matchActive: null, orderVals: [] };
+    if (s && s.type === 'match') for (var k = 0; k < s.rows.length; k++) f.matchVals.push(null);
+    return f;
+  }
+  function cur() {
+    if (!state.history[state.step]) state.history[state.step] = freshStep(state.step);
+    return state.history[state.step];
+  }
+  function init() { state = { step: 0, screen: 'lesson', history: {}, tipDone: false }; render(); }
+
+  function activeIdx(st) {
+    if (st.matchActive !== null && st.matchVals[st.matchActive] === null) return st.matchActive;
+    return st.matchVals.indexOf(null);
+  }
+  function isReady() {
+    var s = STEPS[state.step], st = cur();
+    if (s.type === 'gap') return st.gapVal !== null;
+    if (s.type === 'choice') return st.choiceVal !== null;
+    if (s.type === 'order') return st.orderVals.length > 0;
+    if (s.type === 'match') return st.matchVals.every(function (v) { return v !== null; });
+    return true;
+  }
+  function evaluate() {
+    var s = STEPS[state.step], st = cur();
+    if (s.type === 'gap') return st.gapVal === s.answer;
+    if (s.type === 'choice') return st.choiceVal === s.answer;
+    if (s.type === 'order') return st.orderVals.length === s.answer.length && s.answer.every(function (a, k) { return a === st.orderVals[k]; });
+    return st.matchVals.every(function (v, i) { return v === i; });
+  }
+  function firstTryCount() {
+    var n = 0;
+    STEPS.forEach(function (s, i) {
+      if (s.type === 'finish' || s.type === 'theory') return;
+      var h = state.history[i];
+      if (h && h.ok && h.tries === 0) n += 1;
+    });
+    return n;
+  }
+
+  function optHtml(o) { return Array.isArray(o) ? bi(o[0], o[1]) : L(o); }
+  function rowHtml(r) { return Array.isArray(r) ? bi(r[0], r[1]) : '<span class="match-lbl">' + L(r) + '</span>'; }
+
+  function renderTheory(s) {
+    return (s.diag || '') + (s.legend ? legendHtml(s.legend) : '');
+  }
+
+  function renderPractice(s) {
+    var st = cur(), html = '', cls, locked = st.checked && st.ok;
+    if (s.type === 'gap') {
+      var ch = st.gapVal !== null ? s.options[st.gapVal] : null;
+      cls = 'slot' + (ch ? ' filled' : (st.checked ? '' : ' active')) + (st.checked ? (st.ok ? ' correct' : ' wrong') : '');
+      html += '<div class="prompt-card"><div class="prompt-stack"><div class="prompt-line">' +
+        (s.before ? bi(s.before[0], s.before[1]) : '') +
+        '<button class="' + cls + '" data-act="slot" data-i="0"' + (locked ? ' disabled' : '') + ' aria-label="' + U('slotAria') + '">' + (ch ? bi(ch[0], ch[1]) : '&nbsp;') + '</button>' +
+        (s.after ? bi(s.after[0], s.after[1]) : '') + '</div></div>' +
+        (s.sub ? '<div class="prompt-sub">«' + L(s.sub) + '»</div>' : '') + '</div>';
+    }
+    if (s.type === 'match') {
+      var act = st.checked ? -1 : activeIdx(st);
+      if (!state.tipDone) {
+        html += '<div class="tip"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="8" stroke="#5865F2" stroke-width="1.6"/><path d="M9 8v4.2M9 5.4v.1" stroke="#5865F2" stroke-width="1.8" stroke-linecap="round"/></svg><span>' + U('matchTip') + '</span></div>';
+      }
+      html += '<div class="prompt-card"><div class="match-list">';
+      s.rows.forEach(function (r, i) {
+        var v = st.matchVals[i];
+        cls = 'slot' + (v !== null ? ' filled' : '') + (i === act ? ' active' : '') + (st.checked ? (v === i ? ' correct' : ' wrong') : '');
+        html += '<div class="match-row">' + rowHtml(r) + '<button class="' + cls + '" data-act="slot" data-i="' + i + '"' + (locked ? ' disabled' : '') + ' aria-label="' + U('slotAria') + '">' + (v !== null ? optHtml(s.meanings[v]) : '&nbsp;') + '</button></div>';
+      });
+      html += '</div></div>';
+    }
+    if (s.type === 'order') {
+      var lineCls = 'order-line' + (st.orderVals.length ? ' has' : '') + (st.checked ? (st.ok ? ' correct' : ' wrong') : '');
+      html += '<div class="prompt-card"><div class="prompt-stack"><div class="prompt-line order-wrap"><span class="prompt-dash">—</span><div class="' + lineCls + '" role="group" aria-label="' + U('orderAria') + '">';
+      if (st.orderVals.length) {
+        st.orderVals.forEach(function (w) {
+          html += '<button class="pill" data-act="unplace" data-i="' + w + '"' + (locked ? ' disabled' : '') + '>' + bi(s.words[w][0], s.words[w][1]) + '</button>';
+        });
+      } else {
+        html += '<span class="order-empty">' + U('orderEmpty') + '</span>';
+      }
+      html += '</div></div></div><div class="prompt-sub">«' + L(s.target) + '»</div></div>';
+    }
+    if (s.type === 'choice') {
+      html += '<div class="prompt-card"><div class="prompt-big">' + L(s.askText) + '</div></div><div class="choice-list">';
+      s.options.forEach(function (o, i) {
+        cls = 'choice-btn';
+        if (st.checked) { if (i === s.answer && st.ok) cls += ' correct'; else if (i === st.choiceVal && !st.ok) cls += ' wrong'; }
+        else if (st.choiceVal === i) cls += ' selected';
+        html += '<button class="' + cls + '" data-act="opt" data-i="' + i + '"' + (locked ? ' disabled' : '') + '>' + optHtml(o) + '</button>';
+      });
+      html += '</div>';
+    }
+    return html;
+  }
+
+  function renderBank(s) {
+    var st = cur(), html = '', locked = st.checked && st.ok;
+    if (s.type === 'gap') s.options.forEach(function (o, i) {
+      html += '<button class="chip' + (st.gapVal === i ? ' used' : '') + '" data-act="chip" data-i="' + i + '"' + (locked ? ' disabled' : '') + '>' + bi(o[0], o[1]) + '</button>';
+    });
+    if (s.type === 'match') s.bank.forEach(function (m) {
+      html += '<button class="chip' + (st.matchVals.indexOf(m) !== -1 ? ' used' : '') + '" data-act="chip" data-i="' + m + '"' + (locked ? ' disabled' : '') + '>' + optHtml(s.meanings[m]) + '</button>';
+    });
+    if (s.type === 'order') s.bank.forEach(function (w) {
+      html += '<button class="chip' + (st.orderVals.indexOf(w) !== -1 ? ' used' : '') + '" data-act="chip" data-i="' + w + '"' + (locked ? ' disabled' : '') + '>' + bi(s.words[w][0], s.words[w][1]) + '</button>';
+    });
+    return html ? '<div class="word-bank">' + html + '</div>' : '';
+  }
+
+  function renderFinish() {
+    completed = true;
+    var acc = Math.round((firstTryCount() / PRACTICE) * 100), xp = 10 + firstTryCount() * 5;
+    $('content').innerHTML = '<div class="finish-wrap"><div class="trophy"><svg width="46" height="46" viewBox="0 0 46 46" fill="none" aria-hidden="true"><path d="M11 24.5 19.5 33 35 14" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+      '<h1 class="finish-title">' + U('finishTitle') + '</h1><p class="step-desc">' + U('finishSub') + '</p>' +
+      '<div class="finish-stats"><div class="stat-card"><b>+' + xp + ' XP</b><span>' + U('xp') + '</span></div><div class="stat-card"><b>' + acc + '%</b><span>' + U('firstTry') + '</span></div></div>' +
+      '<div class="card learned"><div class="group-label">' + U('learned') + '</div><div class="learned-tags">' +
+      LEARNED.map(function (w) { return '<span class="tag">' + L(w) + '</span>'; }).join('') + '</div></div>' +
+      '<details class="sources"><summary>' + U('sources') + '</summary><p>' + U('sourcesBody') + ' <span dir="auto">' + U('citation') + '</span></p></details></div>';
+    $('bottom').innerHTML = '<div class="action-row wrap"><button class="ghost-cta" data-act="toList">' + U('toList') + '</button><button class="cta-btn green" data-act="restart">' + U('restart') + '</button></div>';
+  }
+
+  function renderList() {
+    $('content').innerHTML = '<div class="step-kicker">' + U('listKicker') + '</div><h1 class="step-title">' + U('listTitle') + '</h1>' +
+      '<div class="lesson-card"><div class="lesson-ico">13</div><div class="lesson-info"><b>' + U('lessonName') + '</b>' + (completed ? '<span>' + U('done') + '</span>' : '') + '</div></div>' +
+      '<p class="step-desc">' + U('soon') + '</p>';
+    $('bottom').innerHTML = '<div class="action-row"><button class="cta-btn green" data-act="restart">' + U('restart') + '</button></div>';
+    $('content').scrollTop = 0;
+  }
+
+  function applyLang() {
+    var app = $('app');
+    app.setAttribute('lang', lang === 'tj' ? 'tg' : lang);
+    app.setAttribute('dir', lang === 'fa' ? 'rtl' : 'ltr');
+    $('stuckLbl').textContent = U('stuck');
+    $('stuckBtn').setAttribute('aria-label', U('stuck'));
+    $('exitBtn').setAttribute('aria-label', U('exitAria'));
+    $('backBtn').setAttribute('aria-label', U('backAria'));
+    $('progressTrack').setAttribute('aria-label', U('progressAria'));
+    Array.prototype.forEach.call($('langSeg').querySelectorAll('button'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false');
+    });
+  }
+
+  function render() {
+    applyLang();
+    var app = $('app'), isList = state.screen === 'list';
+    app.classList.toggle('is-list', isList);
+    if (isList) { renderList(); return; }
+
+    var s = STEPS[state.step], st = cur();
+    var pct = Math.round(((state.step + 1) / STEPS.length) * 100);
+    $('progressFill').style.width = pct + '%';
+    $('progressTrack').setAttribute('aria-valuenow', pct);
+    var hideBack = state.step === 0 || s.type === 'finish';
+    $('backBtn').classList.toggle('is-off', hideBack);
+    $('backBtn').setAttribute('aria-hidden', hideBack ? 'true' : 'false');
+    $('backBtn').tabIndex = hideBack ? -1 : 0;
+    if (s.type === 'finish') { renderFinish(); return; }
+
+    var catLabel = s.cat === 'grammar' ? U('grammar') : U('vocab');
+    var html = '<div class="step-kicker">' + catLabel + ' · ' + U('step') + ' ' + (state.step + 1) + ' ' + U('of') + ' ' + STEPS.length + '</div>' +
+      '<h1 class="step-title">' + L(s.title) + '</h1><p class="step-desc">' + L(s.desc) + '</p>' +
+      (s.type === 'theory' ? renderTheory(s) : renderPractice(s));
+    var scroller = $('content'), key = 'lesson:' + state.step;
+    var keep = scroller.getAttribute('data-key') === key ? scroller.scrollTop : 0;
+    scroller.innerHTML = html;
+    scroller.setAttribute('data-key', key);
+    scroller.scrollTop = keep;
+
+    var bottom = '';
+    if (s.type === 'theory') {
+      bottom = '<div class="action-row"><button class="cta-btn" data-act="next">' + U('next') + '</button></div>';
+    } else {
+      bottom = renderBank(s);
+      if (st.checked) {
+        bottom += '<div class="feedback ' + (st.ok ? 'ok' : 'bad') + '" role="status"><div class="feedback-title">' + (st.ok ? U('great') : U('wrong')) + '</div>' +
+          '<button class="why-toggle" data-act="why">' + (st.whyOpen ? U('whyClose') : U('whyOpen')) + '</button>' +
+          (st.whyOpen ? '<div class="why-box">' + L(s.why) + '</div>' : '') + '</div>';
+      }
+      var cta;
+      if (!st.checked) cta = '<button class="util-btn" data-act="reset" aria-label="' + U('resetAria') + '">↺</button><button class="cta-btn" data-act="check"' + (isReady() ? '' : ' disabled') + '>' + U('check') + '</button>';
+      else if (st.ok) cta = '<button class="cta-btn green" data-act="next">' + U('next') + '</button>';
+      else cta = '<button class="cta-btn orange" data-act="retry">' + U('retry') + '</button>';
+      bottom += '<div class="action-row">' + cta + '</div>';
+    }
+    $('bottom').innerHTML = bottom;
+  }
+
+  function openModal(html) { $('modal').innerHTML = html; $('overlay').hidden = false; }
+  function closeModal() { $('overlay').hidden = true; }
+  function go(n) { state.step = n; render(); }
+
+  function onAction(act, i) {
+    var s = STEPS[state.step], st = cur(), locked = st.checked && st.ok;
+    if (act === 'hint') {
+      openModal('<h3>' + U('hintTitle') + '</h3><p>' + (s.hint ? L(s.hint) : '') + '</p><button class="cta-btn" data-act="close">' + U('gotIt') + '</button>');
+    } else if (act === 'exit') {
+      openModal('<h3>' + U('exitTitle') + '</h3><p>' + U('exitText') + '</p><button class="cta-btn" data-act="close">' + U('stay') + '</button><button class="ghost-btn" data-act="toList">' + U('exitLesson') + '</button>');
+    } else if (act === 'close') { closeModal();
+    } else if (act === 'restart') { closeModal(); init(); $('content').scrollTop = 0;
+    } else if (act === 'toList') { closeModal(); state.screen = 'list'; render();
+    } else if (act === 'back') { if (state.step > 0) go(state.step - 1);
+    } else if (act === 'next') { go(state.step + 1);
+    } else if (act === 'chip' && !locked) {
+      st.checked = false;
+      if (s.type === 'gap') st.gapVal = i;
+      else if (s.type === 'match') {
+        if (st.matchVals.indexOf(i) === -1) {
+          var a = activeIdx(st);
+          if (a !== -1) { st.matchVals[a] = i; st.matchActive = null; }
+        }
+      } else if (s.type === 'order') {
+        if (st.orderVals.indexOf(i) === -1) st.orderVals.push(i);
+      }
+      render();
+    } else if (act === 'slot' && !locked) {
+      st.checked = false;
+      if (s.type === 'gap') st.gapVal = null;
+      if (s.type === 'match') {
+        if (st.matchVals[i] !== null) { st.matchVals[i] = null; state.tipDone = true; }
+        st.matchActive = i;
+      }
+      render();
+    } else if (act === 'unplace' && !locked) {
+      st.checked = false;
+      st.orderVals = st.orderVals.filter(function (w) { return w !== i; });
+      render();
+    } else if (act === 'opt' && !locked) { st.checked = false; st.choiceVal = i; render();
+    } else if (act === 'reset' || act === 'retry') {
+      var tries = st.tries;
+      state.history[state.step] = freshStep(state.step);
+      state.history[state.step].tries = tries;
+      render();
+    } else if (act === 'check') {
+      if (!isReady()) return;
+      st.ok = evaluate(); st.checked = true; st.whyOpen = false;
+      if (!st.ok) st.tries += 1;
+      render();
+    } else if (act === 'why') { st.whyOpen = !st.whyOpen; render(); }
+  }
+
+  $('app').addEventListener('click', function (e) {
+    var lb = e.target.closest ? e.target.closest('[data-lang]') : null;
+    if (lb) {
+      lang = lb.getAttribute('data-lang');
+      try { localStorage.setItem('aria-lang', lang); } catch (err) {}
+      if (!$('overlay').hidden) closeModal();
+      render();
+      return;
+    }
+    var t = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!t || t.disabled) return;
+    var i = t.getAttribute('data-i');
+    onAction(t.getAttribute('data-act'), i === null ? null : parseInt(i, 10));
+  });
+  $('overlay').addEventListener('click', function (e) { if (e.target === $('overlay')) closeModal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+
+  init();
+})();
+</script>
+
+</body>
+</html>

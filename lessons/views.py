@@ -115,3 +115,43 @@ def shughni_lesson_11_view(request):
 @login_required
 def shughni_lesson_12_view(request):
     return render(request, 'lessons/shughni_lesson_12.html')
+
+
+@login_required
+def shughni_lesson_13_view(request):
+    return render(request, 'lessons/shughni_lesson_13.html')
+
+
+@login_required
+def shughni_lesson_14_view(request):
+    return render(request, 'lessons/shughni_lesson_14.html')
+
+
+@login_required
+def shughni_lesson_15_view(request):
+    return render(request, 'lessons/shughni_lesson_15.html')
+
+
+@login_required
+def shughni_lesson_16_view(request):
+    return render(request, 'lessons/shughni_lesson_16.html')
+
+
+@login_required
+def shughni_lesson_17_view(request):
+    return render(request, 'lessons/shughni_lesson_17.html')
+
+
+@login_required
+def shughni_lesson_18_view(request):
+    return render(request, 'lessons/shughni_lesson_18.html')
+
+
+@login_required
+def shughni_lesson_19_view(request):
+    return render(request, 'lessons/shughni_lesson_19.html')
+
+
+@login_required
+def shughni_lesson_20_view(request):
+    return render(request, 'lessons/shughni_lesson_20.html')

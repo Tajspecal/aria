@@ -4,6 +4,83 @@ let navigationController = null;
 const scrollPositions = new Map();
 const moduleCache = new Map();
 
+function initializeCoursePicker() {
+  const courseDrawer = document.getElementById('course-drawer');
+  const courseToggle = document.getElementById('course-toggle');
+  if (!courseDrawer || !courseToggle) return () => {};
+
+  const controller = new AbortController();
+  let closeTimer = null;
+  const setCourseDrawerOpen = open => {
+    const sheet = courseDrawer.querySelector('.course-sheet');
+    clearTimeout(closeTimer);
+
+    if (open) {
+      const bounds = courseToggle.getBoundingClientRect();
+      const menuWidth = Math.min(360, window.innerWidth - 16);
+      courseDrawer.style.top = `${bounds.bottom + 8}px`;
+      courseDrawer.style.left = `${Math.max(8, Math.min(bounds.left, window.innerWidth - menuWidth - 8))}px`;
+      courseDrawer.style.width = `${menuWidth}px`;
+      courseDrawer.style.setProperty(
+        '--course-picker-max-height',
+        `${Math.max(180, window.innerHeight - bounds.bottom - 16)}px`,
+      );
+      courseDrawer.hidden = false;
+      courseDrawer.classList.remove('is-closing');
+      sheet.classList.remove('is-closing');
+    } else {
+      courseDrawer.classList.add('is-closing');
+      sheet.classList.add('is-closing');
+      closeTimer = setTimeout(() => {
+        courseDrawer.hidden = true;
+        courseDrawer.classList.remove('is-closing');
+        sheet.classList.remove('is-closing');
+      }, 180);
+    }
+
+    courseToggle.setAttribute('aria-expanded', String(open));
+  };
+
+  document.addEventListener('click', event => {
+    const target = event.target;
+    if (target.closest('#course-toggle')) {
+      setCourseDrawerOpen(courseDrawer.hidden);
+      return;
+    }
+    const courseOption = target.closest('[data-course-select]');
+    if (courseOption) {
+      document.getElementById('course-selection-value').value = courseOption.dataset.courseIso;
+      courseDrawer.querySelector('.course-sheet').requestSubmit();
+      return;
+    }
+
+    if (!courseDrawer.hidden && !target.closest('#course-drawer')) {
+      setCourseDrawerOpen(false);
+    }
+  }, { signal: controller.signal });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !courseDrawer.hidden) setCourseDrawerOpen(false);
+  }, { signal: controller.signal });
+
+  document.addEventListener('input', event => {
+    if (event.target.id !== 'course-language-search') return;
+    const query = event.target.value.trim().toLocaleLowerCase();
+    let visibleCount = 0;
+    document.querySelectorAll('[data-course-option]').forEach(option => {
+      const matches = option.dataset.courseSearch.toLocaleLowerCase().includes(query);
+      option.hidden = !matches;
+      if (matches) visibleCount += 1;
+    });
+    document.getElementById('course-language-empty').hidden = visibleCount > 0;
+  }, { signal: controller.signal });
+
+  return () => {
+    controller.abort();
+    clearTimeout(closeTimer);
+  };
+}
+
 function loadModule(url) {
   const normalizedUrl = new URL(url, window.location.origin).href;
   if (!moduleCache.has(normalizedUrl)) {
@@ -20,28 +97,43 @@ function isAppUrl(url) {
 async function initializePage(documentNode) {
   const root = documentNode.documentElement;
   const activeTab = root.dataset.activeTab;
-  if (activeTab === 'dictionary') {
-    const module = await loadModule(root.dataset.pageModule);
-    return module.initializeDictionaryPage();
-  }
-  if (activeTab === 'lessons') {
-    const module = await loadModule(root.dataset.pageModule);
-    return module.initializeLessonsPage();
-  }
-  if (activeTab === 'games') {
-    const module = await loadModule(root.dataset.pageModule);
-    return module.initializeGamesPage();
+  const disposeCoursePicker = initializeCoursePicker();
+  let disposePage = () => {};
+  let disposeProfile = null;
+
+  try {
+    if (activeTab === 'dictionary') {
+      const module = await loadModule(root.dataset.pageModule);
+      disposePage = await module.initializeDictionaryPage();
+    } else if (activeTab === 'lessons') {
+      const module = await loadModule(root.dataset.pageModule);
+      disposePage = await module.initializeLessonsPage();
+    } else if (activeTab === 'games') {
+      const module = await loadModule(root.dataset.pageModule);
+      disposePage = await module.initializeGamesPage();
+    } else {
+      const profileModule = await loadModule(root.dataset.profileModule);
+      disposeProfile = profileModule.initializeProfilePage();
+      if (activeTab === 'chats') {
+        const chatModule = await loadModule(root.dataset.pageModule);
+        const disposeChats = chatModule.initializeChatPage();
+        disposePage = () => {
+          disposeChats();
+          disposeProfile();
+        };
+      } else {
+        disposePage = disposeProfile;
+      }
+    }
+  } catch (error) {
+    if (disposeProfile) disposeProfile();
+    disposeCoursePicker();
+    throw error;
   }
 
-  const profileModule = await loadModule(root.dataset.profileModule);
-  const disposeProfile = profileModule.initializeProfilePage();
-  if (activeTab !== 'chats') return disposeProfile;
-
-  const chatModule = await loadModule(root.dataset.pageModule);
-  const disposeChats = chatModule.initializeChatPage();
   return () => {
-    disposeChats();
-    disposeProfile();
+    disposePage();
+    disposeCoursePicker();
   };
 }
 

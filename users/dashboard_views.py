@@ -96,6 +96,11 @@ def app_view(request, dictionary_screen=None):
                 return HttpResponseBadRequest('Неизвестный язык обучения.')
             profile.learning_language = value
             profile.save()
+            return_view = request.POST.get('return_view')
+            if return_view == 'settings':
+                return _redirect_to_app(settings_view=True)
+            if return_view in {'profile', 'lessons', 'games', 'dictionary', 'chats'}:
+                return _redirect_to_app(tab=return_view)
             return _redirect_to_app(tab='lessons')
         else:
             return HttpResponseBadRequest('Неизвестное действие.')

@@ -39,7 +39,6 @@
 
 .main-stage:has(.lesson-embed) {
   min-height: 0;
-  margin-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
   overflow: hidden;
 }
 

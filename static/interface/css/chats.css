@@ -372,10 +372,6 @@
       transition: background .15s, color .15s, border-color .15s;
     }
 
-    .chat-pill-tab .unread-badge {
-      background: #E11D48;
-    }
-
     .chat-pill-tab.active {
       background: var(--grad-diag);
       color: #FFFFFF;

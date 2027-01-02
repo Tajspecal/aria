@@ -177,8 +177,30 @@
   }
 }
 
-@media (max-width: 360px) {
-  .topbar .brand-name {
-    display: none;
+@media (max-width: 420px) {
+  html[data-active-tab="lessons"] .app-shell .topbar-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 8px;
+    row-gap: 8px;
+  }
+
+  html[data-active-tab="lessons"] .app-shell .brand-group {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  html[data-active-tab="lessons"] .app-shell .course-pill {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: start;
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  html[data-active-tab="lessons"] .app-shell .topbar-right {
+    grid-column: 2;
+    grid-row: 1;
   }
 }

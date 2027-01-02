@@ -1,0 +1,383 @@
+.lesson-comments-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.lesson-comments-button:active {
+  transform: scale(.95);
+}
+
+.lesson-comments-count {
+  color: #5338e8;
+}
+
+.lesson-comments-label {
+  display: none;
+}
+
+.lesson-comments-dialog {
+  position: fixed;
+  inset: auto 0 0;
+  width: min(440px, 100%);
+  height: min(78dvh, 760px);
+  max-width: none;
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 8px);
+  margin: 0 auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 20px 20px 0 0;
+  background: var(--card, #fff);
+  color: var(--ink, #151428);
+  box-shadow: 0 -12px 40px rgba(21, 20, 40, .2);
+}
+
+.lesson-comments-dialog::backdrop {
+  background: rgba(21, 20, 40, .42);
+  backdrop-filter: blur(2px);
+}
+
+.lesson-comments-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.lesson-comments-header {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 16px 18px;
+  border-bottom: 1px solid var(--line, #e4e1f2);
+}
+
+.lesson-comments-handle {
+  width: 36px;
+  height: 5px;
+  border-radius: 999px;
+  background: #d8d5e3;
+}
+
+.lesson-comments-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.lesson-comments-close {
+  position: absolute;
+  top: 30px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bg, #f4f3fa);
+  color: var(--muted, #6d6a86);
+  font-size: 20px;
+}
+
+.lesson-comments-toolbar {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--line, #e4e1f2);
+}
+
+.lesson-comments-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 3px 0;
+  color: var(--muted, #6d6a86);
+  font: inherit;
+  font-size: 14px;
+}
+
+.lesson-comments-sort::after {
+  content: '⌄';
+  color: var(--muted, #6d6a86);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.lesson-comments-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.lesson-comment {
+  display: flex;
+  gap: 12px;
+  padding: 16px 2px;
+  border-bottom: 1px solid var(--line, #e4e1f2);
+}
+
+.lesson-comment-avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #b98775;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.lesson-comment:nth-child(4n + 2) .lesson-comment-avatar {
+  background: #7489a0;
+}
+
+.lesson-comment:nth-child(4n + 3) .lesson-comment-avatar {
+  background: #9885ae;
+}
+
+.lesson-comment:nth-child(4n + 4) .lesson-comment-avatar {
+  background: #79977e;
+}
+
+.lesson-comment-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.lesson-comment-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 7px;
+  font-size: 14px;
+}
+
+.lesson-comment-meta strong {
+  overflow: hidden;
+  color: var(--ink, #151428);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lesson-comment-meta time {
+  flex: none;
+  color: var(--muted, #6d6a86);
+  font-size: 12px;
+}
+
+.lesson-comment-menu {
+  position: relative;
+  flex: none;
+  margin-left: auto;
+}
+
+.lesson-comment-menu summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--muted, #6d6a86);
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+  list-style: none;
+}
+
+.lesson-comment-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.lesson-comment-menu[open] summary {
+  background: var(--bg, #f4f3fa);
+}
+
+.lesson-comment-menu-items {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 2;
+  min-width: 150px;
+  padding: 4px;
+  border: 1px solid var(--line, #e4e1f2);
+  border-radius: 12px;
+  background: var(--card, #fff);
+  box-shadow: 0 8px 22px rgba(21, 20, 40, .16);
+}
+
+.lesson-comment-menu-items button {
+  display: block;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: var(--ink, #151428);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+}
+
+.lesson-comment-menu-items button:hover {
+  background: var(--bg, #f4f3fa);
+}
+
+.lesson-comment-actions {
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.lesson-comment-reply-button {
+  padding: 4px 0;
+  color: #5865d8;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.lesson-comment-replies {
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+  padding-left: 10px;
+  border-left: 2px solid var(--line, #e4e1f2);
+}
+
+.lesson-comment-reply {
+  padding: 10px 0;
+  border-bottom: 0;
+}
+
+.lesson-comment-reply .lesson-comment-avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 15px;
+}
+
+.lesson-comment-reply .lesson-comment-meta {
+  font-size: 13px;
+}
+
+.lesson-comment-reply .lesson-comment-content {
+  font-size: 13px;
+}
+
+.lesson-comments-replying-to {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted, #6d6a86);
+  font-size: 12px;
+}
+
+.lesson-comments-replying-to[hidden] {
+  display: none;
+}
+
+.lesson-comments-replying-to button {
+  flex: none;
+  color: var(--muted, #6d6a86);
+  font-size: 18px;
+}
+
+.lesson-comment-content {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink, #151428);
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+
+.lesson-comments-status {
+  flex: none;
+  padding: 10px 16px;
+  color: var(--muted, #6d6a86);
+  font-size: 13px;
+  text-align: center;
+}
+
+.lesson-comments-form {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line, #e4e1f2);
+  background: var(--card, #fff);
+}
+
+.lesson-comments-input {
+  width: 100%;
+  min-height: 76px;
+  max-height: 150px;
+  padding: 10px 12px;
+  resize: vertical;
+  border: 1px solid var(--line, #e4e1f2);
+  border-radius: 12px;
+  background: var(--card, #fff);
+  color: var(--ink, #151428);
+  font: inherit;
+  font-size: 14px;
+}
+
+.lesson-comments-input::placeholder {
+  color: var(--muted, #6d6a86);
+}
+
+.lesson-comments-input:focus {
+  outline: 2px solid #7e70ed;
+  outline-offset: 1px;
+}
+
+.lesson-comments-submit {
+  min-height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #35bdf8 0%, #5865f2 50%, #7e42f5 100%);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.lesson-comments-submit:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+@media (max-width: 390px) {
+  .lesson-comments-dialog {
+    width: 100%;
+  }
+
+  .lesson-comment-meta {
+    gap: 6px;
+  }
+}

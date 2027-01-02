@@ -595,6 +595,14 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (
+    url.origin === self.location.origin
+    && /^\/lessons\/api\/comments\/\d+\/$/.test(url.pathname)
+  ) {
+    event.respondWith(fetch(request));
+    return;
+  }
+
+  if (
     request.method === 'GET'
     && url.origin === self.location.origin
     && isChatMessagesApi(url)

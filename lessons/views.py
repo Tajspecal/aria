@@ -4,11 +4,15 @@ import re
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.templatetags.static import static
+from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from lessons.language_catalog import normalize_language_code
-from lessons.models import LessonContent
+from lessons.models import LessonComment, LessonContent
 from users.profile_data import ACTIVE_LANGUAGES, COUNTRIES
 from users.translations import AUTH_TEXT
 from users.models import Profile
@@ -46,7 +50,204 @@ def _render_shughni_lesson(request, lesson_number):
         )
     if visual_editor:
         response['X-Frame-Options'] = 'SAMEORIGIN'
+    response.content = _inject_lesson_comments_assets(
+        response.content.decode(response.charset),
+        lesson_number,
+    ).encode(response.charset)
     return response
+
+
+def _inject_lesson_comments_assets(source, lesson_number):
+    stylesheet = (
+        f'<link rel="stylesheet" href="{static("lessons/lesson-comments.css")}?v=4">'
+    )
+    script = (
+        f'<script src="{static("lessons/lesson-comments.js")}?v=4" '
+        f'data-api-url="{reverse("lesson_comments", args=(lesson_number,))}"></script>'
+    )
+    if re.search(r'</head\s*>', source, re.IGNORECASE):
+        source = re.sub(
+            r'</head\s*>',
+            f'{stylesheet}</head>',
+            source,
+            count=1,
+            flags=re.IGNORECASE,
+        )
+    else:
+        source = stylesheet + source
+    if re.search(r'</body\s*>', source, re.IGNORECASE):
+        source = re.sub(
+            r'</body\s*>',
+            f'{script}</body>',
+            source,
+            count=1,
+            flags=re.IGNORECASE,
+        )
+    else:
+        source += script
+    return source
+
+
+@login_required
+@never_cache
+@ensure_csrf_cookie
+@require_http_methods(['GET', 'POST'])
+def lesson_comments_view(request, lesson_number):
+    lesson = get_object_or_404(LessonContent, lesson_number=lesson_number)
+
+    if request.method == 'GET':
+        rows = list(
+            LessonComment.objects.filter(
+                lesson=lesson,
+            ).select_related('user')
+        )
+        comments_by_id = {}
+        for comment in rows:
+            data = _lesson_comment_payload(comment, request.user)
+            data['replies'] = []
+            comments_by_id[comment.pk] = data
+        for comment in rows:
+            if comment.reply_to_id in comments_by_id:
+                comments_by_id[comment.reply_to_id]['replies'].append(
+                    comments_by_id[comment.pk]
+                )
+        comments = [
+            comments_by_id[comment.pk]
+            for comment in rows
+            if comment.reply_to_id is None
+        ]
+        return JsonResponse({
+            'comments': comments,
+            'count': _lesson_comment_count(lesson),
+        })
+
+    payload, error = _lesson_comment_request_payload(request)
+    if error:
+        return error
+
+    reply_to = None
+    reply_to_id = payload.get('reply_to')
+    if reply_to_id is not None:
+        if type(reply_to_id) is not int:
+            return JsonResponse(
+                {'error': 'Некорректный комментарий для ответа.'},
+                status=400,
+            )
+        reply_to = get_object_or_404(
+            LessonComment,
+            pk=reply_to_id,
+            lesson=lesson,
+            reply_to__isnull=True,
+            is_deleted=False,
+        )
+
+    comment = LessonComment.objects.create(
+        lesson=lesson,
+        user=request.user,
+        reply_to=reply_to,
+        content=payload['content'],
+    )
+    return JsonResponse({
+        'comment': _lesson_comment_payload(comment, request.user),
+        'count': _lesson_comment_count(lesson),
+    }, status=201)
+
+
+@login_required
+@never_cache
+@ensure_csrf_cookie
+@require_http_methods(['PATCH', 'DELETE'])
+def lesson_comment_detail_view(request, lesson_number, comment_id):
+    lesson = get_object_or_404(LessonContent, lesson_number=lesson_number)
+    comment = get_object_or_404(
+        LessonComment,
+        pk=comment_id,
+        lesson=lesson,
+        is_deleted=False,
+    )
+    if comment.user_id != request.user.pk:
+        return JsonResponse(
+            {'error': 'Можно изменять только собственные комментарии.'},
+            status=403,
+        )
+
+    if request.method == 'DELETE':
+        if (
+            comment.reply_to_id is None
+            and comment.replies.filter(is_deleted=False).exists()
+        ):
+            comment.content = ''
+            comment.is_deleted = True
+            comment.save(update_fields=('content', 'is_deleted'))
+        else:
+            comment.delete()
+        return JsonResponse({'count': _lesson_comment_count(lesson)})
+
+    payload, error = _lesson_comment_request_payload(request)
+    if error:
+        return error
+    comment.content = payload['content']
+    comment.save(update_fields=('content',))
+    return JsonResponse({
+        'comment': _lesson_comment_payload(comment, request.user),
+        'count': _lesson_comment_count(lesson),
+    })
+
+
+def _lesson_comment_request_payload(request):
+    try:
+        payload = json.loads(request.body)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return None, JsonResponse({'error': 'Некорректный JSON.'}, status=400)
+    if not isinstance(payload, dict) or not isinstance(payload.get('content'), str):
+        return None, JsonResponse(
+            {'error': 'Некорректные данные комментария.'},
+            status=400,
+        )
+
+    content = payload['content'].strip()
+    if not content:
+        return None, JsonResponse(
+            {'error': 'Комментарий не может быть пустым.'},
+            status=400,
+        )
+    if len(content) > 1000:
+        return None, JsonResponse(
+            {'error': 'Комментарий не должен превышать 1000 символов.'},
+            status=400,
+        )
+    payload['content'] = content
+    return payload, None
+
+
+def _lesson_comment_payload(comment, user):
+    return {
+        'id': comment.pk,
+        'name': _lesson_comment_author(comment.user),
+        'content': comment.content,
+        'created_at': timezone.localtime(
+            comment.created_at,
+        ).strftime('%Y-%m-%d %H:%M'),
+        'reply_to': comment.reply_to_id,
+        'is_deleted': comment.is_deleted,
+        'is_owner': comment.user_id == user.pk,
+    }
+
+
+def _lesson_comment_count(lesson):
+    return LessonComment.objects.filter(
+        lesson=lesson,
+        is_deleted=False,
+    ).count()
+
+
+def _lesson_comment_author(user):
+    profile = getattr(user, 'profile', None)
+    return (
+        (profile.display_name if profile else '')
+        or user.get_full_name()
+        or user.username
+    )
 
 
 @login_required

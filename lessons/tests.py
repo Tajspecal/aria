@@ -4,7 +4,7 @@ from django.test import TestCase
 from django.contrib.auth.models import User
 from django.urls import reverse
 
-from .models import LessonContent
+from .models import LessonComment, LessonContent
 
 
 class ShughniLessonRouteTests(TestCase):
@@ -29,6 +29,10 @@ class ShughniLessonRouteTests(TestCase):
                 self.assertContains(
                     response,
                     '/static/lessons/lesson-visual-editor.js?v=5',
+                )
+                self.assertContains(
+                    response,
+                    '/static/lessons/lesson-comments.js?v=4',
                 )
 
     def test_module_three_and_four_lesson_routes_load(self):
@@ -64,6 +68,8 @@ class LessonContentTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'data-admin-edited="true"')
+        self.assertContains(response, 'lesson-comments.css')
+        self.assertContains(response, 'data-api-url="/lessons/api/comments/1/"')
         self.assertTemplateNotUsed(response, 'lessons/shughni_lesson_1.html')
 
     def test_visual_editor_iframe_is_same_origin_only_for_editors(self):
@@ -114,6 +120,170 @@ class LessonContentTests(TestCase):
         self.assertEqual(
             response.json()['overrides'],
             lesson.visual_overrides,
+        )
+
+
+class LessonCommentTests(TestCase):
+    def setUp(self):
+        self.lesson = LessonContent.objects.get(lesson_number=2)
+        self.user = User.objects.create_user(
+            username='lesson_comment_user',
+            password='simple',
+        )
+        self.client.force_login(self.user)
+        self.url = reverse('lesson_comments', args=(self.lesson.lesson_number,))
+
+    def test_comments_are_listed_with_a_count_per_lesson(self):
+        LessonComment.objects.create(
+            lesson=self.lesson,
+            user=self.user,
+            content='Первый комментарий',
+        )
+        LessonComment.objects.create(
+            lesson=LessonContent.objects.get(lesson_number=1),
+            user=self.user,
+            content='Комментарий к другому уроку',
+        )
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('no-store', response['Cache-Control'])
+        self.assertEqual(response.json()['count'], 1)
+        self.assertEqual(
+            response.json()['comments'][0]['content'],
+            'Первый комментарий',
+        )
+
+    def test_users_can_post_comments_and_receive_the_updated_count(self):
+        response = self.client.post(
+            self.url,
+            data=json.dumps({'content': '  Полезное обсуждение  '}),
+            content_type='application/json',
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()['comment']['content'], 'Полезное обсуждение')
+        self.assertEqual(response.json()['count'], 1)
+        self.assertTrue(
+            LessonComment.objects.filter(
+                lesson=self.lesson,
+                user=self.user,
+                content='Полезное обсуждение',
+            ).exists()
+        )
+
+    def test_empty_and_oversized_comments_are_rejected(self):
+        for content in ('   ', 'x' * 1001):
+            with self.subTest(content_length=len(content)):
+                response = self.client.post(
+                    self.url,
+                    data=json.dumps({'content': content}),
+                    content_type='application/json',
+                )
+                self.assertEqual(response.status_code, 400)
+        self.assertFalse(LessonComment.objects.exists())
+
+    def test_comments_can_be_replied_to_and_are_returned_as_threads(self):
+        parent = LessonComment.objects.create(
+            lesson=self.lesson,
+            user=self.user,
+            content='Основной комментарий',
+        )
+
+        response = self.client.post(
+            self.url,
+            data=json.dumps({
+                'content': 'Ответ на комментарий',
+                'reply_to': parent.pk,
+            }),
+            content_type='application/json',
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()['comment']['reply_to'], parent.pk)
+        thread = self.client.get(self.url).json()
+        self.assertEqual(thread['count'], 2)
+        self.assertEqual(
+            thread['comments'][0]['replies'][0]['content'],
+            'Ответ на комментарий',
+        )
+
+    def test_users_can_edit_and_delete_only_their_own_comments(self):
+        comment = LessonComment.objects.create(
+            lesson=self.lesson,
+            user=self.user,
+            content='Мой комментарий',
+        )
+        detail_url = reverse(
+            'lesson_comment_detail',
+            args=(self.lesson.lesson_number, comment.pk),
+        )
+
+        response = self.client.patch(
+            detail_url,
+            data=json.dumps({'content': 'Исправленный комментарий'}),
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 200)
+        comment.refresh_from_db()
+        self.assertEqual(comment.content, 'Исправленный комментарий')
+
+        other_user = User.objects.create_user(
+            username='other_lesson_comment_user',
+            password='simple',
+        )
+        self.client.force_login(other_user)
+        requests = (
+            (
+                self.client.patch,
+                {
+                    'data': json.dumps({'content': 'Чужое изменение'}),
+                    'content_type': 'application/json',
+                },
+            ),
+            (self.client.delete, {}),
+        )
+        for method, kwargs in requests:
+            with self.subTest(method=method.__name__):
+                response = method(detail_url, **kwargs)
+                self.assertEqual(response.status_code, 403)
+
+        self.client.force_login(self.user)
+        response = self.client.delete(detail_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(LessonComment.objects.filter(pk=comment.pk).exists())
+
+    def test_deleting_a_comment_preserves_its_replies(self):
+        parent = LessonComment.objects.create(
+            lesson=self.lesson,
+            user=self.user,
+            content='Комментарий с ответом',
+        )
+        reply = LessonComment.objects.create(
+            lesson=self.lesson,
+            user=self.user,
+            reply_to=parent,
+            content='Ответ, который нужно сохранить',
+        )
+        detail_url = reverse(
+            'lesson_comment_detail',
+            args=(self.lesson.lesson_number, parent.pk),
+        )
+
+        response = self.client.delete(detail_url)
+
+        self.assertEqual(response.status_code, 200)
+        parent.refresh_from_db()
+        self.assertTrue(parent.is_deleted)
+        self.assertEqual(parent.content, '')
+        self.assertTrue(LessonComment.objects.filter(pk=reply.pk).exists())
+        thread = self.client.get(self.url).json()
+        self.assertEqual(thread['count'], 1)
+        self.assertTrue(thread['comments'][0]['is_deleted'])
+        self.assertEqual(
+            thread['comments'][0]['replies'][0]['content'],
+            'Ответ, который нужно сохранить',
         )
 
 
